@@ -70,5 +70,6 @@ Hỏi người dùng mục tiêu cho từng nhóm. Người dùng chưa có con 
    - Trạng thái trong ERD và từ điển khớp `enum.md`.
    - Quyền trong bảng endpoint khớp `rbac-matrix.md`.
 2. Báo cáo ngắn: số module, số luồng đã vẽ, số model, số endpoint đã liệt kê, toàn bộ mục "Chưa chốt" phát sinh.
-3. Nhắc người dùng đọc lại và tự duyệt `system-architecture.md`, `database-design.md`, `api-conventions.md`, `api-spec.md`, `non-functional-requirements.md`.
-4. Bước tiếp theo là giai đoạn 4, hệ thống agent. Xem `KIT.md`.
+3. Gợi ý người dùng chạy `/challenge architecture` để phản biện kiến trúc và truy vết từ quy tắc nghiệp vụ tới endpoint, bảng dữ liệu trước khi duyệt.
+4. Nhắc người dùng đọc lại và tự duyệt `system-architecture.md`, `database-design.md`, `api-conventions.md`, `api-spec.md`, `non-functional-requirements.md`.
+5. Bước tiếp theo là giai đoạn 4, hệ thống agent. Xem `KIT.md`.

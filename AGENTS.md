@@ -20,6 +20,7 @@ Quy ước chung cho mọi AI agent làm việc trong repo này. Nền tảng ch
 | Skill            | Dùng khi                                                          |
 | ---------------- | ----------------------------------------------------------------- |
 | `kickoff`        | Bắt đầu dự án mới: phỏng vấn để chốt sản phẩm, nghiệp vụ, vai trò |
+| `challenge`      | Phản biện tài liệu mỗi giai đoạn trước khi duyệt: truy vết, tìm lỗ hổng, hỏi ngược |
 | `tech-decision`  | Chọn công nghệ: điền `STACK.md` từ preset hoặc từ đầu, viết ADR   |
 | `architecture`   | Soạn nháp kiến trúc, module, ERD, khung API từ tài liệu đã duyệt  |
 | `adr`            | Ghi một quyết định kỹ thuật hoặc thay thế ADR đã chốt             |

@@ -84,5 +84,6 @@ Story là phần duy nhất bạn được soạn nháp chủ động, vì nó s
 
 1. Kiểm tra chéo: vai trò trong story khớp `rbac-matrix.md`, trạng thái trong `business-rules.md` khớp `enum.md`, mỗi tính năng MVP có ít nhất một story.
 2. Báo cáo ngắn gồm: file đã điền, số vai trò, số enum, số quy tắc, số story, và **toàn bộ danh sách "Chưa chốt"** gom từ các file.
-3. Nhắc người dùng đọc lại 5 file và tự đổi `status: draft` thành `status: approved` cho file đã ổn.
-4. Bước tiếp theo là giai đoạn 2, chọn công nghệ. Xem `KIT.md`.
+3. Gợi ý người dùng chạy `/challenge` để phản biện bộ tài liệu trước khi duyệt. Bước kiểm tra chéo ở trên chỉ bắt lỗi lệch tên, không thay được phản biện.
+4. Nhắc người dùng đọc lại 5 file và tự đổi `status: draft` thành `status: approved` cho file đã ổn.
+5. Bước tiếp theo là giai đoạn 2, chọn công nghệ. Xem `KIT.md`.

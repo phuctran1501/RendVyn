@@ -55,4 +55,5 @@ Container, padding, layout từng vùng, điều hướng trên điện thoại.
 1. Chạy `node scripts/design/contrast.mjs`, dán kết quả vào báo cáo.
 2. Nhắc: khi dự án có code, token trong frontmatter phải được chép sang file ghi ở trường `source`, và hai nơi luôn sửa cùng lúc.
 3. Báo cáo ngắn: hướng bản sắc, màu chính, font, kết quả tương phản, các mục còn "Chưa điền" hoặc "Chưa chốt".
-4. Nhắc người dùng đọc lại và tự đổi `status: approved`. Bước tiếp theo là liệt kê trang trong `docs/ui-ux/page-map.md` rồi dùng `/page-spec`.
+4. Gợi ý người dùng chạy `/challenge design` sau khi đã có `page-map.md` và spec trang, để phản biện giao diện và truy vết từ story tới trang.
+5. Nhắc người dùng đọc lại và tự đổi `status: approved`. Bước tiếp theo là liệt kê trang trong `docs/ui-ux/page-map.md` rồi dùng `/page-spec`.

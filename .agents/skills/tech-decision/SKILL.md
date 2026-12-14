@@ -65,5 +65,6 @@ Nhiều hạng mục nhỏ liên quan nhau, ví dụ toàn bộ thư viện FE, 
 
 1. Kiểm tra chéo: mọi hạng mục ADR đã có ADR; thư viện trong "Thư viện được phép" khớp bảng Lựa chọn; không còn ô trống mà không nằm trong "Chưa chốt".
 2. Báo cáo ngắn: preset dùng hay không, các hạng mục đã đổi so với preset, danh sách ADR đã viết, toàn bộ mục "Chưa chốt".
-3. Nhắc người dùng đọc lại, tự đổi `STACK.md` sang `approved` và ADR sang `accepted`.
-4. Bước tiếp theo là giai đoạn 3, kiến trúc. Xem `KIT.md`.
+3. Gợi ý người dùng chạy `/challenge stack` để phản biện lựa chọn công nghệ trước khi duyệt.
+4. Nhắc người dùng đọc lại, tự đổi `STACK.md` sang `approved` và ADR sang `accepted`.
+5. Bước tiếp theo là giai đoạn 3, kiến trúc. Xem `KIT.md`.
