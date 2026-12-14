@@ -1,18 +1,11 @@
 ---
 status: draft
-updated: 2026-12-08
+updated: 2026-12-14
 ---
 
 # Product
 
 <!-- impeccable:product-schema 1 -->
-<!--
-Hướng dẫn điền:
-- Chạy /kickoff để agent phỏng vấn và điền giúp, hoặc tự điền.
-- Thay mỗi dòng "_Chưa điền._" bằng nội dung thật. Không để lại ví dụ minh họa.
-- Điểm chưa quyết được thì ghi vào mục "Chưa chốt" ở cuối file, không đoán.
-- Đọc lại xong thì tự đổi status ở đầu file thành approved.
--->
 
 ## Platform
 
@@ -20,45 +13,58 @@ web
 
 ## Users
 
-<!-- Mỗi vai trò một gạch đầu dòng: là ai, cần gì, làm được gì. Tên mã vai trò khớp docs/architecture/rbac-matrix.md. -->
+Một tài khoản `CUSTOMER` có thể đồng thời trở thành `SELLER` sau khi hoàn thành đăng ký mở cửa hàng và được `ADMIN` phê duyệt; các vai trò không loại trừ lẫn nhau.
 
-_Chưa điền._
+- `GUEST`: Khách chưa đăng nhập; xem danh mục sản phẩm và cửa hàng, tìm kiếm/lọc/so sánh sản phẩm, xem chi tiết, hình ảnh và mô hình 3D sản phẩm, xem đánh giá, trải nghiệm không gian 3D mẫu, xem không gian được công khai và đăng ký tài khoản.
+- `CUSTOMER`: Khách hàng có tài khoản; thực hiện mọi chức năng của `GUEST`, quản lý thông tin cá nhân và địa chỉ nhận hàng, tạo và quản lý nhiều không gian sống (bằng `GUIDED_SCAN`, `IMAGE_UPLOAD`, `MANUAL_BUILDER`), lưu và so sánh nhiều phương án thiết kế, đặt thử nội thất, dùng AI hỗ trợ thiết kế/tìm kiếm sản phẩm bằng hình ảnh/chọn sản phẩm theo phong cách và ngân sách, kiểm tra tương thích vật lý, quản lý yêu thích và giỏ hàng, chuyển sản phẩm từ bản thiết kế sang giỏ hàng, đặt hàng (không bắt buộc dùng AI/3D), thanh toán, theo dõi/hủy/đổi trả đơn hàng, đánh giá sản phẩm đã mua và đăng ký trở thành `SELLER`.
+- `SELLER`: Nhà bán hàng (cá nhân hoặc doanh nghiệp); đăng ký mở cửa hàng kèm thông tin xác minh và chờ `ADMIN` phê duyệt; quản lý cửa hàng, sản phẩm, biến thể (màu sắc, chất liệu, kích thước, giá bán), hình ảnh và mô hình 3D gắn sản phẩm, tồn kho, mã giảm giá cấp cửa hàng; tiếp nhận và xử lý đơn hàng, quản lý giao hàng (cập nhật vận chuyển thủ công) và lắp đặt nếu có, xử lý hủy/đổi trả/hoàn tiền, phản hồi đánh giá và xem báo cáo doanh thu, hiệu quả kinh doanh.
+- `ADMIN`: Quản trị viên vận hành nền tảng; quản lý tài khoản người dùng, xét duyệt đăng ký `SELLER`, quản lý và kiểm duyệt cửa hàng, quản lý danh mục và thương hiệu, kiểm duyệt sản phẩm/hình ảnh/mô hình 3D, tạo khuyến mãi toàn nền tảng, quản lý giao dịch, xử lý báo cáo vi phạm/khiếu nại, hỗ trợ giải quyết tranh chấp giữa `CUSTOMER` và `SELLER`, quản lý chính sách/quy định nền tảng và theo dõi thống kê, tình trạng hệ thống.
 
 ## Product Purpose
 
-<!-- Sản phẩm giải quyết vấn đề gì, cho ai. Thành công trông như thế nào, nói bằng hành vi người dùng. -->
+RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng chuyên về nội thất, tích hợp AI và mô phỏng không gian 3D, giúp khách hàng trải nghiệm sản phẩm trong không gian sống trước khi quyết định mua hàng. RENDVYN không phải công cụ thiết kế nội thất đơn thuần mà là nền tảng thương mại điện tử lấy trải nghiệm không gian sống làm trung tâm.
 
-_Chưa điền._
+- **Vấn đề của khách hàng được giải quyết:** Khó biết sản phẩm có vừa kích thước căn phòng hay không; khó hình dung trong không gian thực tế; khó phối màu sắc, kiểu dáng, phong cách; khó phát hiện va chạm, vật cản và diện tích sinh hoạt; mất thời gian tìm kiếm/so sánh nhiều cửa hàng; khó kiểm soát ngân sách cả phòng; tốn chi phí đổi trả/vận chuyển khi mua nhầm. (Khắc phục tình trạng thiết kế tham khảo tách rời khỏi hàng có sẵn để mua.)
+- **Vấn đề của nhà bán hàng được giải quyết:** Khó giúp khách hàng hình dung sản phẩm trong không gian thật; tốn nhiều thời gian tư vấn kích thước/màu sắc/bố trí; mất khách do thiếu tự tin khi mua; phát sinh đơn đổi trả vì không phù hợp; khó tiếp cận khách ngoài phạm vi cửa hàng vật lý.
 
 ## Positioning
 
-<!-- Khác gì cách người dùng đang làm hiện nay hoặc sản phẩm tương tự. Nếu có AI: AI được làm gì và không được làm gì. -->
-
-_Chưa điền._
+- **Thu thập không gian nhẹ và bảo mật:** Thay thế hoàn toàn việc tải lên và lưu trữ video căn phòng (dung lượng lớn, tốn chi phí lưu trữ, băng thông, thời gian xử lý và rủi ro quyền riêng tư) bằng **Guided Room Scan** qua camera thiết bị kết hợp **Image Upload** và **Manual Room Builder**.
+- **Spatial Commerce làm khác biệt cốt lõi:** Liên kết trực tiếp mô hình nội thất 3D với sản phẩm và biến thể thực tế đang bán (hiển thị giá, tồn kho, phân biệt đồ đã sở hữu với đồ cần mua, tính tổng chi phí, cảnh báo hết hàng/đổi giá, đề xuất thay thế và chuyển sang giỏ hàng).
+- **Linh hoạt khi mua sắm:** Khách hàng có thể mua sắm trực tiếp như sàn thương mại điện tử thông thường mà không bắt buộc phải sử dụng AI hay thiết kế 3D.
+- **Vai trò của AI:**
+  - Được làm: đánh giá chất lượng hình ảnh thu thập được; nhận diện tường, sàn, trần, cửa ra vào, cửa sổ và vật thể/nội thất hiện có; ước lượng chiều sâu và cấu trúc không gian; phát hiện khu vực chưa được quét đầy đủ; hỗ trợ tái dựng mô hình 3D; đề xuất cách bố trí nội thất, tìm kiếm sản phẩm bằng hình ảnh và lựa chọn sản phẩm thực tế theo phong cách, nhu cầu, ngân sách.
+  - Không được làm: không được tự khẳng định kích thước căn phòng là chính xác tuyệt đối; không được tự tạo sản phẩm, giá bán hoặc thông số không có thật (chỉ đề xuất sản phẩm tồn tại trên nền tảng); không làm gián đoạn các chức năng thương mại điện tử thông thường khi AI không khả dụng.
 
 ## Scope
 
 ### MVP phải có
 
-<!-- Danh sách tính năng bắt buộc cho bản đầu tiên. Mỗi tính năng nên ứng với ít nhất một user story. -->
-
-_Chưa điền._
+- **Tái dựng không gian 3D:** Tạo và quản lý nhiều không gian sống qua `Manual Room Builder`, `Image Upload` và `Guided Room Scan` (tự lọc khung hình mờ/thiếu sáng/trùng lặp, kiểm tra độ bao phủ góc nhìn, nén và chỉ gửi khung hình cần thiết); theo dõi trạng thái xử lý; xử lý ngoại lệ; xác nhận hoặc điều chỉnh kích thước, cấu trúc; lưu và so sánh nhiều phương án thiết kế; quản lý quyền riêng tư và xóa không gian sống. Trải nghiệm không gian 3D mẫu cho `GUEST`.
+- **Spatial Commerce và AI:** Liên kết mô hình 3D với sản phẩm/biến thể thực tế (kích thước mô hình khớp thông số thực); đặt thử, di chuyển, xoay, thêm/xóa nội thất; hiển thị giá và tồn kho; phân biệt nội thất đã sở hữu (`OWNED`) và cần mua (`TO_BUY`); tính tổng chi phí phần cần mua; cảnh báo vượt kích thước phòng, va chạm vật cản, hết hàng/ngừng kinh doanh/đổi giá; AI đề xuất bố trí và sản phẩm thay thế theo kích thước, phong cách, ngân sách (chỉ dùng sản phẩm thật đang bán) và tìm kiếm sản phẩm bằng hình ảnh; chuyển toàn bộ hoặc một phần sản phẩm trong bản thiết kế sang giỏ hàng.
+- **Sản phẩm, danh mục và tồn kho:** Quản lý danh mục, thương hiệu (`ADMIN`); đăng ký xác minh và duyệt mở cửa hàng (`SELLER`/`ADMIN`); kiểm duyệt sản phẩm, hình ảnh và mô hình 3D (`ADMIN`); quản lý sản phẩm, biến thể (màu sắc, chất liệu, kích thước, giá bán), hình ảnh và mô hình 3D; tìm kiếm, lọc, so sánh, sắp xếp, phân trang; sản phẩm yêu thích; quản lý tồn kho theo biến thể, giữ hàng tạm khi tạo đơn chờ thanh toán và giải phóng khi hủy/hết hạn thanh toán.
+- **Giỏ hàng, đặt hàng và thanh toán:** Giỏ hàng đa nhà bán hàng, chọn từng sản phẩm hoặc nhóm sản phẩm để mua; quản lý địa chỉ nhận hàng; tách đơn tự động theo từng `SELLER`; lưu snapshot thông tin sản phẩm/giá/giảm giá tại thời điểm đặt; ngăn tạo đơn trùng lặp; hỗ trợ `COD` và `ONLINE_SANDBOX`; quản lý trạng thái thanh toán độc lập với trạng thái đơn hàng, chống ghi nhận giao dịch trùng lặp và hoàn tiền toàn phần/một phần khi hủy hoặc đổi trả hợp lệ.
+- **Quản lý đơn hàng, khuyến mãi, đánh giá, thông báo và báo cáo:** Vòng đời đơn hàng (Chờ xác nhận → Đã xác nhận → Đang chuẩn bị hàng → Đang giao hàng → Đã giao hàng → Hoàn thành) kèm hủy đơn, giao thất bại, đổi trả/hoàn tiền, cập nhật vận chuyển thủ công và giao hàng/lắp đặt nếu có; mã giảm giá cấp cửa hàng (`SELLER`) và toàn nền tảng (`ADMIN`); đánh giá 1–5 sao kèm ảnh (chỉ khách hàng đã hoàn thành mua), phản hồi và kiểm duyệt vi phạm; giải quyết tranh chấp giữa `CUSTOMER` và `SELLER`; thông báo và báo cáo thống kê cho `SELLER`, `ADMIN`.
 
 ### Không làm trong MVP
 
-<!-- Ghi rõ những gì chủ ý không làm để agent không tự thêm. -->
-
-_Chưa điền._
+- Chức năng tải lên và lưu trữ video căn phòng (loại bỏ hoàn toàn ở mọi giai đoạn).
+- Giao dịch tiền thật, ví điện tử nội bộ, đối soát và giải ngân tự động cho nhà bán hàng.
+- Flash Sale, hệ thống khuyến mãi kết hợp nhiều tầng, chương trình khách hàng thân thiết / tích điểm thành viên.
+- Tích hợp API đơn vị vận chuyển thực tế và theo dõi vị trí đơn hàng bằng GPS.
+- Livestream bán hàng, Affiliate Marketing, chat trực tiếp giữa khách hàng và nhà bán hàng.
+- Dịch vụ tài chính, trả góp và đăng ký thuê bao trả phí.
 
 ### Mốc thời gian
 
-<!-- Hạn nộp, demo, bảo vệ, phát hành. -->
-
-_Chưa điền._
+- **Tính chất dự án:** Dự án cá nhân định hướng xây dựng sản phẩm có khả năng ứng dụng thực tế, phục vụ portfolio, thực tập doanh nghiệp và ứng tuyển vị trí Backend Developer (có thể mở rộng thành sản phẩm thực tế hoặc đồ án tốt nghiệp).
+- **Lộ trình phát triển chia làm 3 giai đoạn:**
+  - *Giai đoạn 1 – Nền tảng thương mại điện tử:* người dùng, phân quyền, cửa hàng, sản phẩm, tồn kho, giỏ hàng, đặt hàng, thanh toán và quản lý đơn hàng.
+  - *Giai đoạn 2 – Spatial Commerce và AI:* tạo căn phòng 3D, bố trí sản phẩm, kiểm tra tính tương thích, AI đề xuất thiết kế và chuyển bản thiết kế thành giỏ hàng.
+  - *Giai đoạn 3 – Tái dựng không gian nâng cao:* nhận diện và tái dựng không gian từ hình ảnh (`Image Upload`) và quét có hướng dẫn (`Guided Room Scan`, không dùng video), mở rộng chức năng AI và tối ưu trải nghiệm.
+- **Mốc thời gian cụ thể (demo, nộp bài, ra mắt):** _Chưa chốt (sẽ xác định sau khi hoàn tất phân tích nghiệp vụ và đánh giá tính khả thi)._
 
 ## Operating Context
-
-<!-- Thiết bị, ngôn ngữ hiển thị, tiền tệ, múi giờ, cách thanh toán, nơi lưu file, dịch vụ ngoài. Công nghệ cụ thể chốt ở giai đoạn 2, ghi tóm tắt lại đây sau. -->
 
 _Chưa điền._
 
@@ -66,35 +72,41 @@ _Chưa điền._
 
 ### Năng lực cốt lõi
 
-_Chưa điền._
+- Tái dựng không gian 3D từ căn phòng thật có hướng dẫn mà không cần tạo hoặc tải lên file video.
+- Kiểm tra tính tương thích vật lý (kích thước, va chạm) giữa sản phẩm nội thất và không gian đã được khách hàng xác nhận.
+- Kết nối trực tiếp từ bản thiết kế không gian 3D (Spatial Commerce) sang giỏ hàng, tách đơn đa nhà bán hàng và đặt mua sản phẩm.
 
 ### Ràng buộc sản phẩm
 
-<!-- Những điều sản phẩm không bao giờ làm, giới hạn số lượng, dữ liệu ẩn thay vì xóa. -->
-
-_Chưa điền._
+- Không tải lên video gốc và không lưu trữ file video trên máy chủ, cơ sở dữ liệu hoặc dịch vụ lưu trữ đám mây.
+- Chỉ gửi những khung hình cần thiết phục vụ tái dựng không gian; hình ảnh quét phòng chỉ lưu tạm thời trong thời gian xử lý hoặc thực hiện lại tác vụ thất bại và tự động xóa khi hết thời hạn lưu trữ.
+- Chỉ lưu lâu dài mô hình 3D, dữ liệu cấu trúc căn phòng và bản thiết kế của khách hàng; không công khai hình ảnh hoặc mô hình không gian sống khi chưa được chủ sở hữu cho phép; khách hàng có quyền xóa không gian sống và dữ liệu liên quan.
+- Kích thước mô hình 3D của sản phẩm phải tương ứng với thông số thực tế của sản phẩm đang bán.
+- Khách hàng phải xác nhận hoặc bổ sung kích thước thực tế trước khi hệ thống kiểm tra tính tương thích vật lý của nội thất.
+- AI chỉ được đề xuất sản phẩm tồn tại trên nền tảng (không tự tạo sản phẩm, giá bán hoặc thông số không có thật). AI không khả dụng không được làm gián đoạn các chức năng thương mại điện tử thông thường và thiết kế thủ công; không bắt buộc sử dụng AI hoặc thiết kế 3D mới được mua hàng.
+- Không cho phép đặt mua vượt quá số lượng tồn kho khả dụng; kiểm tra lại giá bán và tồn kho trước khi xác nhận đơn; hàng đã giao đơn vị vận chuyển chỉ nhập lại kho khi thực tế hoàn về.
+- Thay đổi thông tin/giá sản phẩm sau thời điểm đặt không làm ảnh hưởng đến đơn hàng đã tạo; ngăn chặn tạo đơn hàng và ghi nhận giao dịch thanh toán trùng lặp.
+- Một tài khoản có thể giữ đồng thời vai trò `CUSTOMER` và `SELLER` sau khi được duyệt cửa hàng; nhà bán hàng chỉ quản lý dữ liệu thuộc cửa hàng của mình.
 
 ### Ràng buộc quy trình nhóm
-
-<!-- Ai được sửa schema, ai duyệt PR, CSDL có dùng chung không. -->
 
 _Chưa điền._
 
 ## Success Metrics
 
-<!-- Cách biết sản phẩm đạt mục tiêu. Với đồ án có thể là tiêu chí nghiệm thu thay vì KPI kinh doanh. -->
+Phiên bản đầu tiên thành công khi người dùng hoàn thành quy trình từ tạo không gian sống đến nhận hàng theo các tiêu chí:
 
-_Chưa điền._
+- **Khách hàng:** đăng ký/đăng nhập/quản lý tài khoản; tìm kiếm/so sánh/xem sản phẩm từ nhiều cửa hàng; quét hoặc tạo phòng 3D không cần video; bố trí, di chuyển, xoay, thêm/xóa nội thất thực tế; nhận cảnh báo vượt kích thước/va chạm; yêu cầu AI đề xuất theo kích thước, phong cách, ngân sách; lưu/chỉnh sửa thiết kế; xem tổng chi phí; chuyển sản phẩm sang giỏ hàng, đặt hàng, thanh toán và theo dõi đơn hàng (hoặc mua trực tiếp không qua AI/3D).
+- **Nhà bán hàng:** đăng ký và được duyệt mở cửa hàng; đăng bán sản phẩm kèm thông số kích thước và mô hình 3D; quản lý giá, biến thể, tồn kho; tiếp nhận và xử lý đơn hàng; theo dõi kết quả kinh doanh.
+- **Quản trị viên:** quản lý người dùng và nhà bán hàng; kiểm duyệt sản phẩm/mô hình 3D; theo dõi đơn hàng và giao dịch; xử lý báo cáo vi phạm và tranh chấp.
+- **Nghiệp vụ cốt lõi & kỹ thuật tái dựng:** sản phẩm đặt trong 3D liên kết đúng biến thể thực tế và đúng kích thước; hệ thống chỉ tiếp nhận khung hình cần thiết; theo dõi được trạng thái xử lý; kiểm tra lại giá và tồn kho trước khi chốt đơn; không bán vượt tồn kho; dữ liệu riêng tư được bảo vệ.
+- **Kịch bản demo trọng tâm:** Khách hàng tạo phòng ngủ, nhập kích thước và ngân sách 15 triệu đồng, yêu cầu AI đề xuất bố trí theo phong cách tối giản; hệ thống chọn sản phẩm thật từ nhiều cửa hàng, hiển thị 3D, kiểm tra tương thích và tổng chi phí; khách hàng chỉnh sửa, chuyển vào giỏ hàng, đặt hàng và nhà bán hàng tiếp nhận đơn tương ứng.
 
 ## Brand Commitments
-
-<!-- Tên thương hiệu, giọng điệu, định hướng màu và font. Token chi tiết chốt ở giai đoạn 5 trong DESIGN_SYSTEM.md. -->
 
 _Chưa điền._
 
 ## Product Principles
-
-<!-- 3 đến 5 nguyên tắc dùng để phân xử khi có lựa chọn khó. -->
 
 _Chưa điền._
 
@@ -111,4 +123,8 @@ _Chưa điền._
 
 ## Chưa chốt
 
-_Chưa có._
+- Mốc thời gian cụ thể cho dự án (demo, nộp bài, bảo vệ, ra mắt).
+- Cách tạo tài khoản `ADMIN` (seed sẵn hay được cấp quyền).
+- Ngữ cảnh vận hành (`Operating Context`: thiết bị hỗ trợ, ngôn ngữ hiển thị, đơn vị tiền tệ, múi giờ).
+- Định hướng thương hiệu (`Brand Commitments`) và nguyên tắc sản phẩm (`Product Principles`).
+- Công nghệ, framework, CSDL, cổng thanh toán Sandbox cụ thể và nơi triển khai (chốt ở giai đoạn 2).

@@ -1,49 +1,56 @@
 ---
 status: draft
-updated: 2026-12-08
+updated: 2026-12-14
 ---
 
 # Vai trò và phân quyền
 
 Nguồn chuẩn cho vai trò, quyền chức năng và quyền trên từng nhóm tài nguyên. Quy tắc nghiệp vụ chi tiết nằm ở [business-rules.md](../business/business-rules.md).
 
-<!--
-Hướng dẫn điền:
-- Điền mục 1 trước, rồi mục 2 nếu một vai trò cần chia nhỏ quyền, cuối cùng là ma trận ở mục 3.
-- Tên mã vai trò và quyền dùng đúng như trong code, ví dụ STUDENT, MANAGE_PAYMENTS.
-- Ô nào có điều kiện thì đánh dấu * và giải thích ở cột Ràng buộc.
--->
-
 ## 1. Vai trò
+
+Một tài khoản `CUSTOMER` có thể đồng thời trở thành `SELLER` sau khi đăng ký mở cửa hàng và được `ADMIN` phê duyệt; các vai trò không nhất thiết loại trừ lẫn nhau.
 
 | Mã vai trò | Tên hiển thị | Mô tả | Cách có tài khoản |
 | ---------- | ------------ | ----- | ----------------- |
-| `GUEST`    | Khách        | Chưa đăng nhập, chỉ xem nội dung công khai | Không cần tài khoản |
-|            |              |       |                   |
-
-<!-- Cột "Cách có tài khoản": tự đăng ký, tự đăng ký rồi chờ duyệt, được admin tạo, tạo bằng seed. -->
+| `GUEST`    | Khách        | Chưa đăng nhập; xem sản phẩm, so sánh sản phẩm, xem mô hình 3D, đánh giá, trải nghiệm không gian 3D mẫu và không gian công khai | Không cần tài khoản |
+| `CUSTOMER` | Khách hàng   | Quản lý hồ sơ, nhiều không gian sống 3D và phương án thiết kế, dùng AI hỗ trợ thiết kế/tìm sản phẩm bằng ảnh, đặt thử nội thất, mua sắm, theo dõi/hủy/đổi trả đơn hàng và đánh giá sản phẩm | Tự đăng ký tài khoản `CUSTOMER` |
+| `SELLER`   | Nhà bán hàng | Quản lý cửa hàng, sản phẩm, biến thể, mô hình 3D, tồn kho, mã giảm giá, xử lý đơn hàng/giao hàng/lắp đặt/đổi trả và xem báo cáo của cửa hàng mình | Đăng ký mở cửa hàng kèm thông tin xác minh rồi chờ `ADMIN` duyệt (`APPROVED`) |
+| `ADMIN`    | Quản trị viên| Quản lý người dùng, duyệt cửa hàng, kiểm duyệt sản phẩm/mô hình 3D, quản lý danh mục/thương hiệu, khuyến mãi nền tảng, giải quyết tranh chấp, quản lý chính sách và xem thống kê | _Chưa chốt: tạo bằng seed hay cấp quyền_ |
 
 ## 2. Quyền chức năng
 
-<!-- Chỉ cần khi một vai trò được chia nhỏ quyền, ví dụ admin trưởng cấp từng chức năng cho admin thường. Không cần thì ghi "Không dùng". -->
-
-| Mã quyền | Cho phép làm gì | Ai được cấp | Ai cấp |
-| -------- | --------------- | ----------- | ------ |
-|          |                 |             |        |
+_Chưa chốt (chưa chia nhiều cấp quyền trong vai trò `ADMIN` hoặc `SELLER`)._
 
 ## 3. Ma trận quyền trên tài nguyên
 
 Ký hiệu: `C` tạo, `R` xem, `U` sửa, `D` xóa hoặc ẩn, `-` không có quyền, `*` có điều kiện.
 
-| Nhóm tài nguyên | `GUEST` | <vai trò> | <vai trò> | Ràng buộc |
-| --------------- | :-----: | :-------: | :-------: | --------- |
-|                 |         |           |           |           |
+| Nhóm tài nguyên | `GUEST` | `CUSTOMER` | `SELLER` | `ADMIN` | Ràng buộc |
+| --------------- | :-----: | :--------: | :------: | :-----: | --------- |
+| Không gian sống 3D và phương án thiết kế | `*` | `CRUD*` | `-` | `-` | `CUSTOMER` tạo nhiều không gian sống và lưu/so sánh nhiều phương án thiết kế của mình; `GUEST` chỉ `R` khi chủ sở hữu cho phép công khai |
+| Không gian 3D mẫu | `R` | `R` | `R` | `CRUD` | Không gian 3D mẫu công khai để người dùng trải nghiệm; do `ADMIN` quản lý |
+| Hình ảnh đầu vào quét phòng (tạm thời) | `-` | `C, D*` | `-` | `-` | Chỉ chủ sở hữu được tải/gửi khung hình vào không gian của mình và yêu cầu xóa; không công khai; tự động xóa sau xử lý |
+| Danh mục và thương hiệu nền tảng | `R` | `R` | `R` | `CRUD` | Chỉ `ADMIN` quản lý danh mục và thương hiệu dùng chung toàn hệ thống |
+| Cửa hàng, sản phẩm, biến thể, mô hình 3D và tồn kho | `R` | `R` | `CRUD*` | `RU*` | `SELLER` đăng bán và quản lý dữ liệu cửa hàng mình sau khi được duyệt (`APPROVED`); sản phẩm/hình ảnh/mô hình 3D cần `ADMIN` kiểm duyệt trước khi hiển thị (`ACTIVE`) |
+| Danh sách yêu thích và địa chỉ nhận hàng | `-` | `CRUD*` | `-` | `-` | Chỉ thuộc và thao tác bởi chính `CUSTOMER` sở hữu |
+| Giỏ hàng | `-` | `CRUD*` | `-` | `-` | `CUSTOMER` chỉ thao tác trên giỏ hàng của chính mình |
+| Đơn hàng (đã tách theo nhà bán hàng) | `-` | `CRU*` | `RU*` | `R` | `CUSTOMER` tạo, xem, hủy trước khi bàn giao vận chuyển, xác nhận đã nhận; `SELLER` chỉ xem và cập nhật đơn thuộc cửa hàng mình |
+| Giao dịch thanh toán và yêu cầu đổi trả/hoàn tiền | `-` | `CR*` | `RU*` | `R` | `CUSTOMER` thanh toán và tạo yêu cầu đổi trả cho đơn của mình; `SELLER` xem và xử lý đổi trả/hoàn tiền của cửa hàng mình |
+| Mã giảm giá và chương trình khuyến mãi | `R*` | `R*` | `CRUD*` | `CRUD*` | `SELLER` chỉ quản lý mã giảm giá cấp cửa hàng (`SHOP`); `ADMIN` quản lý khuyến mãi toàn nền tảng (`PLATFORM`) |
+| Đánh giá sản phẩm và báo cáo vi phạm | `R*` | `CR*` | `RU*` | `RU*` | Chỉ `CUSTOMER` đã hoàn thành đơn hàng chứa sản phẩm mới tạo đánh giá hoặc báo cáo vi phạm; `SELLER` phản hồi đánh giá trên SP của mình; `ADMIN` kiểm duyệt ẩn/hiện |
+| Thông báo | `-` | `RU*` | `RU*` | `RU*` | Mỗi người dùng chỉ xem và đánh dấu đã đọc thông báo của chính mình |
+| Báo cáo và thống kê | `-` | `-` | `R*` | `R` | `SELLER` chỉ xem số liệu của cửa hàng mình; `ADMIN` xem số liệu toàn nền tảng |
+| Tài khoản cá nhân, khiếu nại tranh chấp và chính sách | `-` | `CRU*` | `CRU*` | `CRUD*` | `CUSTOMER`/`SELLER` sửa hồ sơ của mình và gửi khiếu nại tranh chấp; `ADMIN` quản lý tài khoản người dùng, giải quyết tranh chấp và quản lý chính sách nền tảng |
 
 ## 4. Quy tắc sở hữu
 
-<!-- Bản ghi nào chỉ chủ sở hữu được xem hoặc sửa, kiểm tra bằng trường nào, sai thì trả mã lỗi gì. -->
+- Một tài khoản có đồng thời vai trò `CUSTOMER` và `SELLER` vẫn phải tuân thủ kiểm tra quyền sở hữu tách biệt theo từng nhóm tài nguyên.
 
-_Chưa điền._
+- **Dữ liệu cá nhân của `CUSTOMER`:** Không gian sống 3D, hình ảnh đầu vào quét phòng, bản thiết kế nội thất, danh sách yêu thích, địa chỉ nhận hàng, giỏ hàng, đơn hàng (phía người mua) và đánh giá thuộc quyền sở hữu của `CUSTOMER` tạo ra bản ghi đó.
+- **Dữ liệu kinh doanh của `SELLER`:** Cửa hàng, sản phẩm, biến thể, hình ảnh, mô hình 3D gắn sản phẩm, tồn kho, mã giảm giá cấp cửa hàng, đơn hàng thuộc cửa hàng và báo cáo doanh thu thuộc quyền sở hữu của `SELLER` sở hữu cửa hàng đó.
+- Không công khai hình ảnh hoặc mô hình không gian sống của `CUSTOMER` khi chưa có sự cho phép của chủ sở hữu.
+- Mọi yêu cầu xem, sửa, xóa hoặc công khai tài nguyên không thuộc quyền sở hữu phải bị chặn ở Backend với mã `403`.
 
 ## 5. Nguyên tắc thực thi
 
@@ -53,4 +60,6 @@ _Chưa điền._
 
 ## Chưa chốt
 
-_Chưa có._
+- Cách tạo tài khoản `ADMIN` (seed sẵn hay được cấp quyền).
+- Có chia nhỏ quyền chức năng trong nội bộ `ADMIN` hoặc `SELLER` không.
+- Phạm vi chia sẻ công khai không gian sống (chỉ xem qua liên kết riêng hay hiển thị công khai trên nền tảng).
