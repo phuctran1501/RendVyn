@@ -15,7 +15,7 @@ web
 
 Một tài khoản `CUSTOMER` có thể đồng thời trở thành `SELLER` sau khi hoàn thành đăng ký mở cửa hàng và được `ADMIN` phê duyệt; các vai trò không loại trừ lẫn nhau.
 
-- `GUEST`: Khách chưa đăng nhập; xem danh mục sản phẩm và cửa hàng, tìm kiếm/lọc/so sánh sản phẩm, xem chi tiết, hình ảnh và mô hình 3D sản phẩm, xem đánh giá, trải nghiệm không gian 3D mẫu, xem không gian được công khai và đăng ký tài khoản.
+- `GUEST`: Khách chưa đăng nhập; xem danh mục sản phẩm và cửa hàng, tìm kiếm/lọc/so sánh sản phẩm, xem chi tiết, hình ảnh và mô hình 3D sản phẩm, xem đánh giá, trải nghiệm không gian 3D mẫu và đăng ký tài khoản.
 - `CUSTOMER`: Khách hàng có tài khoản; thực hiện mọi chức năng của `GUEST`, quản lý thông tin cá nhân và địa chỉ nhận hàng, tạo và quản lý nhiều không gian sống (bằng `GUIDED_SCAN`, `IMAGE_UPLOAD`, `MANUAL_BUILDER`), lưu và so sánh nhiều phương án thiết kế, đặt thử nội thất, dùng AI hỗ trợ thiết kế/tìm kiếm sản phẩm bằng hình ảnh/chọn sản phẩm theo phong cách và ngân sách, kiểm tra tương thích vật lý, quản lý yêu thích và giỏ hàng, chuyển sản phẩm từ bản thiết kế sang giỏ hàng, đặt hàng (không bắt buộc dùng AI/3D), thanh toán, theo dõi/hủy/đổi trả đơn hàng, đánh giá sản phẩm đã mua và đăng ký trở thành `SELLER`.
 - `SELLER`: Nhà bán hàng (cá nhân hoặc doanh nghiệp); đăng ký mở cửa hàng kèm thông tin xác minh và chờ `ADMIN` phê duyệt; quản lý cửa hàng, sản phẩm, biến thể (màu sắc, chất liệu, kích thước, giá bán), hình ảnh và mô hình 3D gắn sản phẩm, tồn kho, mã giảm giá cấp cửa hàng; tiếp nhận và xử lý đơn hàng, quản lý giao hàng (cập nhật vận chuyển thủ công) và lắp đặt nếu có, xử lý hủy/đổi trả/hoàn tiền, phản hồi đánh giá và xem báo cáo doanh thu, hiệu quả kinh doanh.
 - `ADMIN`: Quản trị viên vận hành nền tảng; quản lý tài khoản người dùng, xét duyệt đăng ký `SELLER`, quản lý và kiểm duyệt cửa hàng, quản lý danh mục và thương hiệu, kiểm duyệt sản phẩm/hình ảnh/mô hình 3D, tạo khuyến mãi toàn nền tảng, quản lý giao dịch, xử lý báo cáo vi phạm/khiếu nại, hỗ trợ giải quyết tranh chấp giữa `CUSTOMER` và `SELLER`, quản lý chính sách/quy định nền tảng và theo dõi thống kê, tình trạng hệ thống.
@@ -49,6 +49,7 @@ RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng chuyên
 ### Không làm trong MVP
 
 - Chức năng tải lên và lưu trữ video căn phòng (loại bỏ hoàn toàn ở mọi giai đoạn).
+- Chia sẻ hoặc công khai không gian sống 3D của khách hàng (trong MVP chỉ có không gian 3D mẫu do `ADMIN` tạo; mọi không gian của `CUSTOMER` đều riêng tư).
 - Giao dịch tiền thật, ví điện tử nội bộ, đối soát và giải ngân tự động cho nhà bán hàng.
 - Flash Sale, hệ thống khuyến mãi kết hợp nhiều tầng, chương trình khách hàng thân thiết / tích điểm thành viên.
 - Tích hợp API đơn vị vận chuyển thực tế và theo dõi vị trí đơn hàng bằng GPS.
@@ -66,7 +67,10 @@ RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng chuyên
 
 ## Operating Context
 
-_Chưa điền._
+- **Thiết bị hỗ trợ:** Web responsive (máy tính cho TMĐT, quản trị, thiết kế 3D; trình duyệt di động có camera cho `Guided Room Scan`).
+- **Ngôn ngữ hiển thị:** Tiếng Việt.
+- **Tiền tệ:** `VND`.
+- **Múi giờ hiển thị:** `UTC+7` (dữ liệu thời gian lưu chuẩn `UTC`).
 
 ## Capabilities and Constraints
 
@@ -80,11 +84,13 @@ _Chưa điền._
 
 - Không tải lên video gốc và không lưu trữ file video trên máy chủ, cơ sở dữ liệu hoặc dịch vụ lưu trữ đám mây.
 - Chỉ gửi những khung hình cần thiết phục vụ tái dựng không gian; hình ảnh quét phòng chỉ lưu tạm thời trong thời gian xử lý hoặc thực hiện lại tác vụ thất bại và tự động xóa khi hết thời hạn lưu trữ.
-- Chỉ lưu lâu dài mô hình 3D, dữ liệu cấu trúc căn phòng và bản thiết kế của khách hàng; không công khai hình ảnh hoặc mô hình không gian sống khi chưa được chủ sở hữu cho phép; khách hàng có quyền xóa không gian sống và dữ liệu liên quan.
+- Chỉ lưu lâu dài mô hình 3D, dữ liệu cấu trúc căn phòng và bản thiết kế của khách hàng; mọi không gian sống 3D và hình ảnh quét phòng của khách hàng luôn riêng tư trong MVP, không công khai; khách hàng có quyền xóa không gian sống và dữ liệu liên quan.
+- Trong bản thiết kế, chỉ các sản phẩm cần mua (`TO_BUY`) liên kết với sản phẩm và biến thể thực tế đang bán; đồ đã sở hữu (`OWNED`) là khối hình đại diện theo kích thước do khách hàng nhập hoặc nhận diện trong phòng.
 - Kích thước mô hình 3D của sản phẩm phải tương ứng với thông số thực tế của sản phẩm đang bán.
 - Khách hàng phải xác nhận hoặc bổ sung kích thước thực tế trước khi hệ thống kiểm tra tính tương thích vật lý của nội thất.
 - AI chỉ được đề xuất sản phẩm tồn tại trên nền tảng (không tự tạo sản phẩm, giá bán hoặc thông số không có thật). AI không khả dụng không được làm gián đoạn các chức năng thương mại điện tử thông thường và thiết kế thủ công; không bắt buộc sử dụng AI hoặc thiết kế 3D mới được mua hàng.
-- Không cho phép đặt mua vượt quá số lượng tồn kho khả dụng; kiểm tra lại giá bán và tồn kho trước khi xác nhận đơn; hàng đã giao đơn vị vận chuyển chỉ nhập lại kho khi thực tế hoàn về.
+- Không cho phép đặt mua vượt quá số lượng tồn kho khả dụng; kiểm tra lại giá bán và tồn kho trước khi xác nhận đơn; cả đơn `COD` và `ONLINE_SANDBOX` đều giữ tồn kho khi tạo đơn; hàng đã bàn giao đơn vị vận chuyển chỉ nhập lại kho khi thực tế hoàn về.
+- Một lượt checkout nhiều đơn con dùng chung một giao dịch `ONLINE_SANDBOX`; đơn thanh toán online chỉ hiển thị cho `SELLER` xác nhận sau khi `PaymentStatus = PAID`.
 - Thay đổi thông tin/giá sản phẩm sau thời điểm đặt không làm ảnh hưởng đến đơn hàng đã tạo; ngăn chặn tạo đơn hàng và ghi nhận giao dịch thanh toán trùng lặp.
 - Một tài khoản có thể giữ đồng thời vai trò `CUSTOMER` và `SELLER` sau khi được duyệt cửa hàng; nhà bán hàng chỉ quản lý dữ liệu thuộc cửa hàng của mình.
 
@@ -125,6 +131,5 @@ _Chưa điền._
 
 - Mốc thời gian cụ thể cho dự án (demo, nộp bài, bảo vệ, ra mắt).
 - Cách tạo tài khoản `ADMIN` (seed sẵn hay được cấp quyền).
-- Ngữ cảnh vận hành (`Operating Context`: thiết bị hỗ trợ, ngôn ngữ hiển thị, đơn vị tiền tệ, múi giờ).
 - Định hướng thương hiệu (`Brand Commitments`) và nguyên tắc sản phẩm (`Product Principles`).
 - Công nghệ, framework, CSDL, cổng thanh toán Sandbox cụ thể và nơi triển khai (chốt ở giai đoạn 2).

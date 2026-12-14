@@ -11,6 +11,15 @@ Nguồn chuẩn cho giá trị trạng thái, loại dữ liệu cố định v�
 
 Dùng **tiếng Anh** viết `HOA_CÓ_GẠCH_DƯỚI`, ví dụ `PENDING_CONFIRMATION`.
 
+## Enum tài khoản và người dùng
+
+### UserStatus
+
+| Giá trị  | Ý nghĩa | Chuyển sang |
+| -------- | ------- | ----------- |
+| `ACTIVE` | Tài khoản đang hoạt động bình thường | `LOCKED` |
+| `LOCKED` | Tài khoản bị khóa bởi `ADMIN`, không thể đăng nhập hoặc thao tác | `ACTIVE` |
+
 ## Enum không gian sống và tái dựng 3D
 
 ### RoomCreationMethod
@@ -25,13 +34,13 @@ Dùng **tiếng Anh** viết `HOA_CÓ_GẠCH_DƯỚI`, ví dụ `PENDING_CONFIRM
 
 | Giá trị                | Ý nghĩa | Chuyển sang |
 | ---------------------- | ------- | ----------- |
-| `DRAFT`                | Không gian sống vừa được khởi tạo, chưa bắt đầu thu thập dữ liệu hoặc chưa hoàn tất nhập thủ công | `CAPTURING`, `PROCESSING`, `CONFIRMED`, `DELETED` |
+| `DRAFT`                | Không gian sống vừa được khởi tạo, chưa bắt đầu thu thập dữ liệu hoặc chưa hoàn tất nhập thủ công | `CAPTURING`, `CONFIRMED`, `DELETED` |
 | `CAPTURING`            | Đang thu thập khung hình qua Guided Room Scan hoặc tải lên qua Image Upload | `PROCESSING`, `NEEDS_MORE_INPUT`, `DRAFT`, `DELETED` |
 | `PROCESSING`           | Hệ thống đang xử lý khung hình và tái dựng mô hình 3D | `PENDING_CONFIRMATION`, `NEEDS_MORE_INPUT`, `FAILED`, `DELETED` |
-| `NEEDS_MORE_INPUT`     | Hình ảnh chưa đủ chất lượng, chưa đủ góc nhìn hoặc cần thu thập bổ sung | `CAPTURING`, `PROCESSING`, `DRAFT`, `DELETED` |
-| `PENDING_CONFIRMATION` | Mô hình 3D đã tái dựng xong, chờ khách hàng xác nhận hoặc điều chỉnh kích thước, cấu trúc, bố cục | `CONFIRMED`, `CAPTURING`, `DELETED` |
+| `NEEDS_MORE_INPUT`     | Hình ảnh chưa đủ chất lượng hoặc chưa đủ góc nhìn, cần thu thập bổ sung | `CAPTURING`, `DRAFT`, `DELETED` |
+| `PENDING_CONFIRMATION` | Mô hình 3D đã tái dựng xong, chờ khách hàng xác nhận/bổ sung kích thước tham chiếu, cấu trúc và bố cục | `CONFIRMED`, `CAPTURING`, `DELETED` |
 | `CONFIRMED`            | Khách hàng đã xác nhận kích thước và cấu trúc không gian; đủ điều kiện lưu thiết kế và kiểm tra tương thích vật lý | `PENDING_CONFIRMATION`, `DELETED` |
-| `FAILED`               | Quá trình tái dựng thất bại; cho phép thử lại hoặc chuyển sang phương thức thủ công | `PROCESSING`, `CAPTURING`, `DRAFT`, `DELETED` |
+| `FAILED`               | Quá trình tái dựng thất bại; cho phép thử lại, quét lại hoặc chuyển sang phương thức thủ công | `PROCESSING`, `CAPTURING`, `DRAFT`, `DELETED` |
 | `DELETED`              | Không gian sống và dữ liệu liên quan đã bị xóa theo yêu cầu chủ sở hữu | |
 
 ### ScanImageStatus
@@ -47,8 +56,8 @@ Dùng **tiếng Anh** viết `HOA_CÓ_GẠCH_DƯỚI`, ví dụ `PENDING_CONFIRM
 
 | Giá trị  | Ý nghĩa | Chuyển sang |
 | -------- | ------- | ----------- |
-| `OWNED`  | Nội thất khách hàng đã sở hữu (chỉ đặt trong bố cục tham chiếu, không tính vào tiền mua) | `TO_BUY` |
-| `TO_BUY` | Nội thất thuộc danh mục sản phẩm đang bán, khách hàng dự định mua trong bản thiết kế | `OWNED` |
+| `OWNED`  | Nội thất khách hàng đã sở hữu (khối hình đại diện theo kích thước để kiểm tra va chạm, không tính vào tiền mua) | |
+| `TO_BUY` | Nội thất liên kết với sản phẩm/biến thể thật đang bán, khách hàng dự định mua trong bản thiết kế | |
 
 ## Enum thương mại điện tử
 
@@ -57,19 +66,28 @@ Dùng **tiếng Anh** viết `HOA_CÓ_GẠCH_DƯỚI`, ví dụ `PENDING_CONFIRM
 | Giá trị            | Ý nghĩa | Chuyển sang |
 | ------------------ | ------- | ----------- |
 | `PENDING_APPROVAL` | Cửa hàng mới đăng ký, chờ quản trị viên duyệt | `APPROVED`, `REJECTED` |
-| `APPROVED`         | Đã được duyệt, được phép đăng bán sản phẩm | |
+| `APPROVED`         | Đã được duyệt, được phép đăng bán sản phẩm | `SUSPENDED` |
 | `REJECTED`         | Bị từ chối đăng ký cửa hàng | `PENDING_APPROVAL` |
+| `SUSPENDED`        | Cửa hàng đang hoạt động bị `ADMIN` tạm khóa do vi phạm | `APPROVED` |
 
 ### ProductStatus
 
+Tình trạng hết hàng được suy ra động từ tổng tồn kho khả dụng của các biến thể (`ProductVariantStatus = ACTIVE`), không lưu vào trạng thái sản phẩm.
+
 | Giá trị          | Ý nghĩa | Chuyển sang |
 | ---------------- | ------- | ----------- |
-| `PENDING_REVIEW` | Sản phẩm/hình ảnh/mô hình 3D mới tạo hoặc vừa chỉnh sửa, chờ `ADMIN` kiểm duyệt | `ACTIVE`, `REJECTED` |
-| `ACTIVE`         | Đã duyệt, đang kinh doanh và hiển thị cho người mua | `INACTIVE`, `OUT_OF_STOCK`, `PENDING_REVIEW`, `DISCONTINUED` |
+| `PENDING_REVIEW` | Sản phẩm mới tạo hoặc vừa sửa hình ảnh, mô hình 3D, kích thước; chờ `ADMIN` kiểm duyệt | `ACTIVE`, `REJECTED` |
+| `ACTIVE`         | Đã duyệt, đang kinh doanh và hiển thị cho người mua | `INACTIVE`, `PENDING_REVIEW`, `DISCONTINUED` |
 | `REJECTED`       | Không đạt kiểm duyệt của `ADMIN`, chờ `SELLER` chỉnh sửa gửi duyệt lại | `PENDING_REVIEW` |
-| `INACTIVE`       | Sản phẩm đang tạm ẩn bởi nhà bán hàng hoặc quản trị viên | `ACTIVE`, `DISCONTINUED` |
-| `OUT_OF_STOCK`   | Tất cả biến thể đều hết tồn kho khả dụng | `ACTIVE`, `DISCONTINUED` |
+| `INACTIVE`       | Sản phẩm đang tạm ẩn bởi nhà bán hàng hoặc quản trị viên | `ACTIVE`, `PENDING_REVIEW`, `DISCONTINUED` |
 | `DISCONTINUED`   | Sản phẩm đã ngừng kinh doanh | |
+
+### ProductVariantStatus
+
+| Giá trị    | Ý nghĩa | Chuyển sang |
+| ---------- | ------- | ----------- |
+| `ACTIVE`   | Biến thể đang mở bán và tính vào tồn kho khả dụng | `INACTIVE` |
+| `INACTIVE` | Biến thể tạm ngừng bán hoặc bị ẩn bởi `SELLER` | `ACTIVE` |
 
 ### PaymentMethod
 
@@ -80,40 +98,43 @@ Dùng **tiếng Anh** viết `HOA_CÓ_GẠCH_DƯỚI`, ví dụ `PENDING_CONFIRM
 
 ### PaymentStatus
 
+Quản lý độc lập với `OrderStatus`; mọi trạng thái hoàn tiền chỉ nằm tại đây.
+
 | Giá trị              | Ý nghĩa | Chuyển sang |
 | -------------------- | ------- | ----------- |
-| `PENDING`            | Chờ thanh toán (hoặc chờ thu tiền với `COD`) | `PAID`, `FAILED`, `EXPIRED` |
+| `PENDING`            | Chờ thanh toán (hoặc chờ thu tiền khi giao hàng với `COD`) | `PAID`, `FAILED`, `EXPIRED` |
 | `PAID`               | Giao dịch thanh toán thành công | `PARTIALLY_REFUNDED`, `REFUNDED` |
 | `FAILED`             | Giao dịch thanh toán thất bại | `PENDING` |
 | `EXPIRED`            | Quá thời hạn thanh toán | |
-| `PARTIALLY_REFUNDED` | Đã hoàn tiền một phần | `REFUNDED` |
+| `PARTIALLY_REFUNDED` | Đã hoàn tiền một phần (ví dụ hủy/trả một đơn con hoặc một số món trong giao dịch chung) | `REFUNDED` |
 | `REFUNDED`           | Đã hoàn tiền toàn phần | |
 
 ### OrderStatus
 
+Chỉ quản lý tiến độ giao nhận của từng đơn hàng thuộc một `SELLER`; yêu cầu đổi trả từng món quản lý ở `ReturnRequestStatus`, hoàn tiền quản lý ở `PaymentStatus`.
+
 | Giá trị                | Ý nghĩa | Chuyển sang |
 | ---------------------- | ------- | ----------- |
-| `PENDING_CONFIRMATION` | Đơn hàng mới tạo, chờ nhà bán hàng xác nhận | `CONFIRMED`, `CANCELLED` |
+| `PENDING_CONFIRMATION` | Đơn hàng mới tạo (đơn `ONLINE_SANDBOX` chỉ hiện cho `SELLER` sau khi `PAID`), chờ xác nhận | `CONFIRMED`, `CANCELLED` |
 | `CONFIRMED`            | Nhà bán hàng đã tiếp nhận và xác nhận đơn | `PREPARING`, `CANCELLED` |
 | `PREPARING`            | Nhà bán hàng đang chuẩn bị sản phẩm (chưa bàn giao đơn vị vận chuyển) | `SHIPPING`, `CANCELLED` |
 | `SHIPPING`             | Đã bàn giao đơn vị vận chuyển, đang giao hàng | `DELIVERED`, `DELIVERY_FAILED` |
-| `DELIVERED`            | Đã giao hàng tới khách hàng, chờ xác nhận hoàn thành | `COMPLETED`, `RETURN_REQUESTED` |
-| `COMPLETED`            | Khách hàng đã xác nhận nhận hàng hoặc đơn hoàn thành giao dịch | `RETURN_REQUESTED` |
+| `DELIVERED`            | Đã giao hàng tới khách hàng; chờ xác nhận nhận hàng, tự động chuyển `COMPLETED` sau `N` ngày, hoặc mở `ReturnRequest` | `COMPLETED` |
+| `COMPLETED`            | Khách hàng đã xác nhận nhận hàng hoặc hết thời hạn tự động hoàn thành | |
 | `CANCELLED`            | Đơn hàng bị hủy trước khi bàn giao đơn vị vận chuyển hoặc do hết hạn thanh toán | |
-| `DELIVERY_FAILED`      | Giao hàng thất bại | `SHIPPING`, `RETURNED` |
-| `RETURN_REQUESTED`     | Khách hàng đã gửi yêu cầu đổi trả hoặc hoàn tiền | `RETURNED`, `COMPLETED`, `REFUNDED` |
-| `RETURNED`             | Hàng đã thực tế hoàn về kho của nhà bán hàng | `REFUNDED` |
-| `REFUNDED`             | Đã hoàn tiền cho đơn hàng bị hủy đã thanh toán hoặc đổi trả hợp lệ | |
+| `DELIVERY_FAILED`      | Giao hàng thất bại | `SHIPPING` |
 
 ### ReturnRequestStatus
+
+Quản lý yêu cầu đổi trả hoặc hoàn tiền theo từng món hàng trong đơn hàng `DELIVERED`.
 
 | Giá trị         | Ý nghĩa | Chuyển sang |
 | --------------- | ------- | ----------- |
 | `PENDING`       | Khách hàng đã gửi yêu cầu đổi trả/hoàn tiền, chờ nhà bán hàng xử lý | `APPROVED`, `REJECTED` |
 | `APPROVED`      | Nhà bán hàng chấp thuận yêu cầu đổi trả/hoàn tiền | `ITEM_RETURNED`, `COMPLETED` |
-| `REJECTED`      | Nhà bán hàng từ chối yêu cầu | |
-| `ITEM_RETURNED` | Hàng hoàn trả đã về tới nhà bán hàng | `COMPLETED` |
-| `COMPLETED`     | Đã hoàn tất đổi trả và/hoàn tiền tương ứng | |
+| `REJECTED`      | Nhà bán hàng từ chối yêu cầu (khách hàng có thể mở tranh chấp `DisputeStatus`) | |
+| `ITEM_RETURNED` | Hàng hoàn trả đã về tới kho của nhà bán hàng | `COMPLETED` |
+| `COMPLETED`     | Đã hoàn tất đổi trả và cập nhật hoàn tiền tương ứng trong `PaymentStatus` | |
 
 ### DiscountType
 
@@ -134,14 +155,14 @@ Dùng **tiếng Anh** viết `HOA_CÓ_GẠCH_DƯỚI`, ví dụ `PENDING_CONFIRM
 | Giá trị    | Ý nghĩa | Chuyển sang |
 | ---------- | ------- | ----------- |
 | `VISIBLE`  | Đánh giá hiển thị công khai | `REPORTED`, `HIDDEN` |
-| `REPORTED` | Đánh giá bị khách hàng báo cáo vi phạm, chờ quản trị viên kiểm duyệt | `VISIBLE`, `HIDDEN` |
+| `REPORTED` | Đánh giá bị người dùng đã đăng nhập báo cáo vi phạm, chờ quản trị viên kiểm duyệt | `VISIBLE`, `HIDDEN` |
 | `HIDDEN`   | Đánh giá bị quản trị viên ẩn do vi phạm | `VISIBLE` |
 
 ### DisputeStatus
 
 | Giá trị        | Ý nghĩa | Chuyển sang |
 | -------------- | ------- | ----------- |
-| `OPEN`         | Khiếu nại/tranh chấp mới phát sinh giữa `CUSTOMER` và `SELLER` | `UNDER_REVIEW`, `CLOSED` |
+| `OPEN`         | Khiếu nại/tranh chấp mới phát sinh giữa `CUSTOMER` và `SELLER` (thường sau khi đổi trả bị `REJECTED`) | `UNDER_REVIEW`, `CLOSED` |
 | `UNDER_REVIEW` | Quản trị viên đang tiếp nhận xem xét và hỗ trợ giải quyết | `RESOLVED`, `CLOSED` |
 | `RESOLVED`     | Tranh chấp đã có phương án giải quyết từ quản trị viên | `CLOSED` |
 | `CLOSED`       | Hồ sơ tranh chấp đã đóng | |
@@ -154,16 +175,21 @@ Dùng **tiếng Anh** viết `HOA_CÓ_GẠCH_DƯỚI`, ví dụ `PENDING_CONFIRM
 | `ROOM_RECONSTRUCTION_FAILED`    | Quá trình tái dựng thất bại và chuyển sang `FAILED` | `CUSTOMER` (chủ sở hữu không gian) |
 | `ROOM_SCAN_INCOMPLETE`          | Hệ thống phát hiện khu vực chưa quét đủ hoặc thiếu thông tin góc nhìn | `CUSTOMER` (chủ sở hữu không gian) |
 | `ORDER_PLACED`                  | Khách hàng đặt hàng thành công | `CUSTOMER` |
-| `NEW_ORDER_FOR_SELLER`          | Có đơn hàng mới được tạo hoặc phân tách cho cửa hàng | `SELLER` |
+| `NEW_ORDER_FOR_SELLER`          | Có đơn hàng mới hợp lệ cho cửa hàng (với đơn online là sau khi `PAID`) | `SELLER` |
 | `PAYMENT_SUCCEEDED`             | Thanh toán trực tuyến thành công (`PAID`) | `CUSTOMER` |
 | `PAYMENT_FAILED`                | Thanh toán trực tuyến thất bại (`FAILED`) hoặc hết hạn (`EXPIRED`) | `CUSTOMER` |
 | `ORDER_STATUS_CHANGED`          | Trạng thái đơn hàng thay đổi trong luồng xử lý giao nhận | `CUSTOMER` |
 | `ORDER_CANCELLED`               | Đơn hàng bị hủy (`CANCELLED`) | `CUSTOMER`, `SELLER` |
+| `RETURN_REQUEST_CREATED`        | Khách hàng tạo yêu cầu đổi trả/hoàn tiền mới cho sản phẩm trong đơn | `SELLER` |
 | `RETURN_REFUND_PROCESSED`       | Có kết quả xử lý yêu cầu đổi trả hoặc hoàn tiền | `CUSTOMER` |
-| `SHOP_APPROVAL_UPDATED`         | `ADMIN` duyệt (`APPROVED`) hoặc từ chối (`REJECTED`) đăng ký cửa hàng | `SELLER` |
+| `SHOP_PENDING_APPROVAL`         | Có hồ sơ đăng ký cửa hàng mới chờ duyệt (`PENDING_APPROVAL`) | `ADMIN` |
+| `SHOP_APPROVAL_UPDATED`         | `ADMIN` duyệt (`APPROVED`), từ chối (`REJECTED`) hoặc tạm khóa (`SUSPENDED`) cửa hàng | `SELLER` |
+| `PRODUCT_PENDING_REVIEW`        | Có sản phẩm mới hoặc sửa ảnh/3D/kích thước chờ kiểm duyệt (`PENDING_REVIEW`) | `ADMIN` |
 | `PRODUCT_APPROVAL_UPDATED`      | `ADMIN` duyệt (`ACTIVE`) hoặc từ chối (`REJECTED`) sản phẩm/mô hình 3D | `SELLER` |
+| `REVIEW_REPORTED`               | Có đánh giá bị báo cáo vi phạm (`REPORTED`) chờ kiểm duyệt | `ADMIN` |
 | `DISPUTE_UPDATED`               | Có cập nhật trạng thái xử lý tranh chấp từ `ADMIN` | `CUSTOMER`, `SELLER` |
 
 ## Chưa chốt
 
-_Chưa có._
+- Trạng thái riêng cho dịch vụ lắp đặt kèm giao hàng nếu được triển khai chi tiết trong đơn hàng.
+- Trạng thái kết thúc riêng cho đơn hàng `DELIVERY_FAILED` không giao lại được sau khi hàng hoàn về kho.
