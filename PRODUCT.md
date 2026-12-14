@@ -57,11 +57,11 @@ RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng chuyên
 
 ### Mốc thời gian
 
-- **Tính chất dự án:** Dự án cá nhân định hướng xây dựng sản phẩm có khả năng ứng dụng thực tế, phục vụ portfolio, thực tập doanh nghiệp và ứng tuyển vị trí Backend Developer (có thể mở rộng thành sản phẩm thực tế hoặc đồ án tốt nghiệp).
+- **Tính chất dự án:** Dự án cá nhân định hướng xây dựng sản phẩm có khả năng ứng dụng thực tế, phục vụ portfolio, thực tập doanh nghiệp.
 - **Lộ trình phát triển chia làm 3 giai đoạn:**
-  - *Giai đoạn 1 – Nền tảng thương mại điện tử:* người dùng, phân quyền, cửa hàng, sản phẩm, tồn kho, giỏ hàng, đặt hàng, thanh toán và quản lý đơn hàng.
-  - *Giai đoạn 2 – Spatial Commerce và AI:* tạo căn phòng 3D, bố trí sản phẩm, kiểm tra tính tương thích, AI đề xuất thiết kế và chuyển bản thiết kế thành giỏ hàng.
-  - *Giai đoạn 3 – Tái dựng không gian nâng cao:* nhận diện và tái dựng không gian từ hình ảnh (`Image Upload`) và quét có hướng dẫn (`Guided Room Scan`, không dùng video), mở rộng chức năng AI và tối ưu trải nghiệm.
+  - _Giai đoạn 1 – Nền tảng thương mại điện tử:_ người dùng, phân quyền, cửa hàng, sản phẩm, tồn kho, giỏ hàng, đặt hàng, thanh toán và quản lý đơn hàng.
+  - _Giai đoạn 2 – Spatial Commerce và AI:_ tạo căn phòng 3D, bố trí sản phẩm, kiểm tra tính tương thích, AI đề xuất thiết kế và chuyển bản thiết kế thành giỏ hàng.
+  - _Giai đoạn 3 – Tái dựng không gian nâng cao:_ nhận diện và tái dựng không gian từ hình ảnh (`Image Upload`) và quét có hướng dẫn (`Guided Room Scan`, không dùng video), mở rộng chức năng AI và tối ưu trải nghiệm.
 - **Mốc thời gian cụ thể (demo, nộp bài, ra mắt):** _Chưa chốt (sẽ xác định sau khi hoàn tất phân tích nghiệp vụ và đánh giá tính khả thi)._
 
 ## Operating Context
