@@ -68,7 +68,7 @@ Dùng **tiếng Anh** viết `HOA_CÓ_GẠCH_DƯỚI`, ví dụ `PENDING_CONFIRM
 | `PENDING_APPROVAL` | Cửa hàng mới đăng ký, chờ quản trị viên duyệt | `APPROVED`, `REJECTED` |
 | `APPROVED`         | Đã được duyệt, được phép đăng bán sản phẩm | `SUSPENDED` |
 | `REJECTED`         | Bị từ chối đăng ký cửa hàng | `PENDING_APPROVAL` |
-| `SUSPENDED`        | Cửa hàng đang hoạt động bị `ADMIN` tạm khóa do vi phạm | `APPROVED` |
+| `SUSPENDED`        | Cửa hàng đang hoạt động bị `ADMIN` tạm khóa do vi phạm (ẩn sản phẩm mới, đơn cũ vẫn xử lý) | `APPROVED` |
 
 ### ProductStatus
 
@@ -93,8 +93,8 @@ Tình trạng hết hàng được suy ra động từ tổng tồn kho khả d�
 
 | Giá trị          | Ý nghĩa | Chuyển sang |
 | ---------------- | ------- | ----------- |
-| `COD`            | Thanh toán khi nhận hàng | |
-| `ONLINE_SANDBOX` | Thanh toán trực tuyến qua cổng thanh toán ở môi trường thử nghiệm (Sandbox) | |
+| `COD`            | Thanh toán khi nhận hàng (tạo 1 giao dịch riêng cho từng đơn con) | |
+| `ONLINE_SANDBOX` | Thanh toán trực tuyến qua cổng Sandbox (tạo 1 giao dịch chung cho cả lượt checkout) | |
 
 ### PaymentStatus
 
@@ -106,12 +106,12 @@ Quản lý độc lập với `OrderStatus`; mọi trạng thái hoàn tiền ch
 | `PAID`               | Giao dịch thanh toán thành công | `PARTIALLY_REFUNDED`, `REFUNDED` |
 | `FAILED`             | Giao dịch thanh toán thất bại | `PENDING` |
 | `EXPIRED`            | Quá thời hạn thanh toán | |
-| `PARTIALLY_REFUNDED` | Đã hoàn tiền một phần (ví dụ hủy/trả một đơn con hoặc một số món trong giao dịch chung) | `REFUNDED` |
+| `PARTIALLY_REFUNDED` | Đã hoàn tiền một phần (hủy/trả một đơn con hoặc một số món trong giao dịch chung) | `REFUNDED` |
 | `REFUNDED`           | Đã hoàn tiền toàn phần | |
 
 ### OrderStatus
 
-Chỉ quản lý tiến độ giao nhận của từng đơn hàng thuộc một `SELLER`; yêu cầu đổi trả từng món quản lý ở `ReturnRequestStatus`, hoàn tiền quản lý ở `PaymentStatus`.
+Chỉ quản lý tiến độ giao nhận của từng đơn hàng thuộc một `SELLER`; yêu cầu trả hàng từng món quản lý ở `ReturnRequestStatus`, hoàn tiền quản lý ở `PaymentStatus`.
 
 | Giá trị                | Ý nghĩa | Chuyển sang |
 | ---------------------- | ------- | ----------- |
@@ -119,22 +119,23 @@ Chỉ quản lý tiến độ giao nhận của từng đơn hàng thuộc một
 | `CONFIRMED`            | Nhà bán hàng đã tiếp nhận và xác nhận đơn | `PREPARING`, `CANCELLED` |
 | `PREPARING`            | Nhà bán hàng đang chuẩn bị sản phẩm (chưa bàn giao đơn vị vận chuyển) | `SHIPPING`, `CANCELLED` |
 | `SHIPPING`             | Đã bàn giao đơn vị vận chuyển, đang giao hàng | `DELIVERED`, `DELIVERY_FAILED` |
-| `DELIVERED`            | Đã giao hàng tới khách hàng; chờ xác nhận nhận hàng, tự động chuyển `COMPLETED` sau `N` ngày, hoặc mở `ReturnRequest` | `COMPLETED` |
+| `DELIVERED`            | Đã giao hàng tới khách hàng; chờ xác nhận, tự động chuyển `COMPLETED` sau `N` ngày hoặc mở `ReturnRequest` | `COMPLETED` |
 | `COMPLETED`            | Khách hàng đã xác nhận nhận hàng hoặc hết thời hạn tự động hoàn thành | |
 | `CANCELLED`            | Đơn hàng bị hủy trước khi bàn giao đơn vị vận chuyển hoặc do hết hạn thanh toán | |
-| `DELIVERY_FAILED`      | Giao hàng thất bại | `SHIPPING` |
+| `DELIVERY_FAILED`      | Giao hàng thất bại | `SHIPPING`, `RETURNED_TO_SELLER` |
+| `RETURNED_TO_SELLER`   | Hàng giao thất bại không giao lại được và đã thực tế hoàn về kho cửa hàng | |
 
 ### ReturnRequestStatus
 
-Quản lý yêu cầu đổi trả hoặc hoàn tiền theo từng món hàng trong đơn hàng `DELIVERED`.
+Quản lý yêu cầu trả hàng và hoàn tiền theo từng món hàng trong đơn `DELIVERED` (MVP không hỗ trợ đổi sang sản phẩm/biến thể khác).
 
 | Giá trị         | Ý nghĩa | Chuyển sang |
 | --------------- | ------- | ----------- |
-| `PENDING`       | Khách hàng đã gửi yêu cầu đổi trả/hoàn tiền, chờ nhà bán hàng xử lý | `APPROVED`, `REJECTED` |
-| `APPROVED`      | Nhà bán hàng chấp thuận yêu cầu đổi trả/hoàn tiền | `ITEM_RETURNED`, `COMPLETED` |
-| `REJECTED`      | Nhà bán hàng từ chối yêu cầu (khách hàng có thể mở tranh chấp `DisputeStatus`) | |
-| `ITEM_RETURNED` | Hàng hoàn trả đã về tới kho của nhà bán hàng | `COMPLETED` |
-| `COMPLETED`     | Đã hoàn tất đổi trả và cập nhật hoàn tiền tương ứng trong `PaymentStatus` | |
+| `PENDING`       | Khách hàng đã gửi yêu cầu trả hàng/hoàn tiền, chờ nhà bán hàng xử lý | `APPROVED`, `REJECTED` |
+| `APPROVED`      | Nhà bán hàng chấp thuận yêu cầu trả hàng/hoàn tiền | `ITEM_RETURNED`, `COMPLETED` |
+| `REJECTED`      | Nhà bán hàng từ chối yêu cầu (khách hàng có thể mở tranh chấp `DisputeStatus` trong hạn `K` ngày) | |
+| `ITEM_RETURNED` | Hàng trả lại đã thực tế về tới kho của nhà bán hàng | `COMPLETED` |
+| `COMPLETED`     | Đã hoàn tất trả hàng và cập nhật hoàn tiền tương ứng trong `PaymentStatus` | |
 
 ### DiscountType
 
@@ -162,9 +163,9 @@ Quản lý yêu cầu đổi trả hoặc hoàn tiền theo từng món hàng tr
 
 | Giá trị        | Ý nghĩa | Chuyển sang |
 | -------------- | ------- | ----------- |
-| `OPEN`         | Khiếu nại/tranh chấp mới phát sinh giữa `CUSTOMER` và `SELLER` (thường sau khi đổi trả bị `REJECTED`) | `UNDER_REVIEW`, `CLOSED` |
+| `OPEN`         | Khiếu nại/tranh chấp mới phát sinh giữa `CUSTOMER` và `SELLER` (sau khi yêu cầu trả hàng bị `REJECTED` hoặc không đồng thuận) | `UNDER_REVIEW`, `CLOSED` |
 | `UNDER_REVIEW` | Quản trị viên đang tiếp nhận xem xét và hỗ trợ giải quyết | `RESOLVED`, `CLOSED` |
-| `RESOLVED`     | Tranh chấp đã có phương án giải quyết từ quản trị viên | `CLOSED` |
+| `RESOLVED`     | Quản trị viên đã ra quyết định cuối (chấp thuận hoàn tiền cho khách hoặc giữ quyết định của `SELLER`) | `CLOSED` |
 | `CLOSED`       | Hồ sơ tranh chấp đã đóng | |
 
 ## Loại thông báo
@@ -180,16 +181,16 @@ Quản lý yêu cầu đổi trả hoặc hoàn tiền theo từng món hàng tr
 | `PAYMENT_FAILED`                | Thanh toán trực tuyến thất bại (`FAILED`) hoặc hết hạn (`EXPIRED`) | `CUSTOMER` |
 | `ORDER_STATUS_CHANGED`          | Trạng thái đơn hàng thay đổi trong luồng xử lý giao nhận | `CUSTOMER` |
 | `ORDER_CANCELLED`               | Đơn hàng bị hủy (`CANCELLED`) | `CUSTOMER`, `SELLER` |
-| `RETURN_REQUEST_CREATED`        | Khách hàng tạo yêu cầu đổi trả/hoàn tiền mới cho sản phẩm trong đơn | `SELLER` |
-| `RETURN_REFUND_PROCESSED`       | Có kết quả xử lý yêu cầu đổi trả hoặc hoàn tiền | `CUSTOMER` |
+| `RETURN_REQUEST_CREATED`        | Khách hàng tạo yêu cầu trả hàng/hoàn tiền mới cho sản phẩm trong đơn | `SELLER` |
+| `RETURN_REFUND_PROCESSED`       | Có kết quả xử lý yêu cầu trả hàng hoặc hoàn tiền | `CUSTOMER` |
 | `SHOP_PENDING_APPROVAL`         | Có hồ sơ đăng ký cửa hàng mới chờ duyệt (`PENDING_APPROVAL`) | `ADMIN` |
 | `SHOP_APPROVAL_UPDATED`         | `ADMIN` duyệt (`APPROVED`), từ chối (`REJECTED`) hoặc tạm khóa (`SUSPENDED`) cửa hàng | `SELLER` |
 | `PRODUCT_PENDING_REVIEW`        | Có sản phẩm mới hoặc sửa ảnh/3D/kích thước chờ kiểm duyệt (`PENDING_REVIEW`) | `ADMIN` |
 | `PRODUCT_APPROVAL_UPDATED`      | `ADMIN` duyệt (`ACTIVE`) hoặc từ chối (`REJECTED`) sản phẩm/mô hình 3D | `SELLER` |
 | `REVIEW_REPORTED`               | Có đánh giá bị báo cáo vi phạm (`REPORTED`) chờ kiểm duyệt | `ADMIN` |
+| `DISPUTE_OPENED`                | Có khiếu nại/tranh chấp mới được mở (`OPEN`) | `ADMIN`, `SELLER` |
 | `DISPUTE_UPDATED`               | Có cập nhật trạng thái xử lý tranh chấp từ `ADMIN` | `CUSTOMER`, `SELLER` |
 
 ## Chưa chốt
 
-- Trạng thái riêng cho dịch vụ lắp đặt kèm giao hàng nếu được triển khai chi tiết trong đơn hàng.
-- Trạng thái kết thúc riêng cho đơn hàng `DELIVERY_FAILED` không giao lại được sau khi hàng hoàn về kho.
+_Chưa có._
