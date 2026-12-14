@@ -1,0 +1,98 @@
+# Deploy bản preview của FE lên Vercel cho mỗi PR, gắn môi trường Preview trên GitHub và comment link vào PR.
+# Chỉ chạy khi đã đặt đủ 3 secret VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID. Chưa đặt thì bỏ qua.
+# Phải tắt tự tạo preview của Vercel để không deploy hai lần. Hướng dẫn ở docs/architecture/deployment.md mục 5.
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+# Commit mới đẩy lên PR thì hủy lần deploy cũ đang chạy
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Kiểm tra đã đặt secret chưa. PR từ repo fork không nhận được secret nên cũng bị bỏ qua.
+  check:
+    name: Kiểm tra cấu hình
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Chưa đặt đủ secret VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, bỏ qua preview."
+          fi
+
+  frontend:
+    name: Preview FE
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: write
+    environment:
+      name: Preview
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      # Đổi cho khớp phiên bản Node trong STACK.md
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Cài Vercel CLI
+        run: npm install --global vercel@latest
+
+      # Chạy ở thư mục gốc repo. Vercel tự vào thư mục FE theo Root Directory đặt trong Project Settings.
+      # Biến môi trường lấy từ mục Preview trong Vercel, không lấy từ GitHub.
+      - name: Build
+        run: |
+          vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+          vercel build --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview tại $url"
+
+      # Giữ một comment duy nhất trên PR, mỗi lần deploy thì sửa lại thay vì thêm comment mới
+      - name: Comment link vào PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.deploy.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker='<!-- preview-link -->'
+          body="$marker
+          **Preview FE:** $URL
+
+          Commit \`${SHA:0:7}\`. Bản preview gọi API theo biến môi trường Preview trên Vercel."
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\"))) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi

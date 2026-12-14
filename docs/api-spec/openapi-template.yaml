@@ -1,0 +1,117 @@
+# Mẫu OpenAPI, chỉ dùng khi STACK.md chọn OpenAPI làm nguồn chuẩn thay cho api-spec.md.
+# Cấu trúc response và mã lỗi bám theo docs/api-spec/api-conventions.md.
+# Thay <...> bằng giá trị thật. Thêm mỗi endpoint vào paths theo mẫu ở cuối file.
+openapi: 3.1.0
+info:
+  title: <Tên dự án> API
+  version: 0.1.0
+servers:
+  - url: http://localhost:<PORT>
+    description: Local
+
+paths: {}
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+
+  schemas:
+    Success:
+      type: object
+      required: [success, message, data]
+      properties:
+        success: { type: boolean, const: true }
+        message: { type: string }
+        data: {}
+
+    Pagination:
+      type: object
+      required: [page, limit, total, totalPages]
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+
+    Error:
+      type: object
+      required: [success, message]
+      properties:
+        success: { type: boolean, const: false }
+        message: { type: string, description: Tiếng Việt có dấu, FE hiển thị nguyên văn }
+        errors:
+          type: array
+          description: Chỉ có khi lỗi validate
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+  responses:
+    BadRequest:
+      description: Dữ liệu sai hoặc vi phạm quy tắc nghiệp vụ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Chưa đăng nhập, token sai hoặc hết hạn
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: Không đủ quyền
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Không tìm thấy
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: Trùng dữ liệu hoặc sai trạng thái
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+# Mẫu một endpoint danh sách có phân trang, chép vào paths rồi sửa:
+#
+#   /api/<module>:
+#     get:
+#       summary: <Mô tả>
+#       tags: [<module>]
+#       security: [{ BearerAuth: [] }]
+#       parameters:
+#         - $ref: "#/components/parameters/Page"
+#         - $ref: "#/components/parameters/Limit"
+#       responses:
+#         "200":
+#           description: Thành công
+#           content:
+#             application/json:
+#               schema:
+#                 allOf:
+#                   - $ref: "#/components/schemas/Success"
+#                   - properties:
+#                       data:
+#                         type: object
+#                         properties:
+#                           items: { type: array, items: { $ref: "#/components/schemas/<Model>" } }
+#                           pagination: { $ref: "#/components/schemas/Pagination" }
+#         "401": { $ref: "#/components/responses/Unauthorized" }
+#         "403": { $ref: "#/components/responses/Forbidden" }

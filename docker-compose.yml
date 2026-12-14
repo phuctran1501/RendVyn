@@ -1,0 +1,48 @@
+# Dịch vụ phụ trợ chạy local.
+# Bật từng dịch vụ cần dùng:  docker compose up -d postgres mailpit
+# Dừng:                       docker compose down
+# docker compose down -v xóa cả dữ liệu trong volume, phải hỏi trước khi chạy.
+# Khi có thư mục BE_* và FE_*, thêm service cho ứng dụng vào file này.
+
+services:
+  # PostgreSQL local, dùng khi không dùng DB dùng chung của nhóm
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-app_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis tùy chọn cho cache và giới hạn tần suất
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Mailpit nhận thư gửi từ ứng dụng khi dev, xem thư ở http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  postgres_data:

@@ -1,0 +1,14 @@
+# Giữ ký tự xuống dòng LF cho mọi file văn bản, kể cả trên Windows bật autocrlf.
+# Cần cho hook sh trong .githooks và cho lệnh kiểm tra node scripts/sync-agents.mjs --check.
+* text=auto eol=lf
+
+# File nhị phân
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

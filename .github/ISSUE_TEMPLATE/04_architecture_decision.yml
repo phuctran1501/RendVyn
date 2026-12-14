@@ -1,0 +1,34 @@
+name: Đề xuất quyết định kỹ thuật
+description: Chọn hoặc đổi công nghệ, cách làm có ảnh hưởng lâu dài. Kết quả ghi thành ADR bằng /adr
+title: "adr: "
+labels: ["architecture"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Muốn đổi thứ đã có ADR `accepted` thì viết ADR mới thay thế, không sửa ADR cũ. Dùng skill `/adr` trong Antigravity hoặc Claude Code để soạn.
+  - type: textarea
+    id: context
+    attributes:
+      label: Bối cảnh
+      description: Vì sao phải quyết định lúc này.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Các phương án
+      description: Mỗi phương án kèm điểm được và điểm mất.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Đề xuất
+    validations:
+      required: true
+  - type: input
+    id: adr
+    attributes:
+      label: File ADR
+      description: Đường dẫn trong docs/dev-logs/adr/ sau khi đã viết.

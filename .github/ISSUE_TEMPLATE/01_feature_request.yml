@@ -1,0 +1,50 @@
+name: Yêu cầu tính năng
+description: Đề xuất tính năng mới hoặc thay đổi hành vi hiện có
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tính năng mới cần có user story trong `docs/requirements/user-stories.md` trước khi code. Chưa có thì ghi đủ các mục dưới đây để viết story.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Vấn đề
+      description: Ai đang gặp vấn đề gì, trong tình huống nào.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Hành vi mong muốn
+      description: Người dùng làm gì và hệ thống phản hồi ra sao.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Tiêu chí chấp nhận
+      description: Viết dạng Gherkin, mỗi kịch bản một khối.
+      value: |
+        Scenario:
+          Given
+          When
+          Then
+    validations:
+      required: true
+  - type: input
+    id: refs
+    attributes:
+      label: Story và quy tắc liên quan
+      description: Mã US-... và BR-... nếu đã có.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Vùng bị ảnh hưởng
+      options:
+        - label: Frontend
+        - label: Backend
+        - label: Cơ sở dữ liệu
+        - label: Tích hợp AI
+        - label: Hạ tầng, CI/CD

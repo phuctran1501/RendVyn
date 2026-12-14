@@ -1,0 +1,148 @@
+{
+  "$comment": "Nguồn duy nhất cho quyền chạy lệnh. Antigravity dùng qua hook guard-command.mjs, Claude Code dùng qua permissions sinh bởi sync-agents.mjs. regex dùng cho Antigravity, claude dùng cho Claude Code.",
+  "deny": [
+    {
+      "reason": "Reset CSDL xóa toàn bộ dữ liệu, cấm trên DB dùng chung",
+      "regex": "prisma\\s+migrate\\s+reset",
+      "claude": [
+        "Bash(npx prisma migrate reset*)",
+        "Bash(prisma migrate reset*)"
+      ]
+    },
+    {
+      "reason": "db push ghi đè schema không qua migration, cấm trên DB dùng chung",
+      "regex": "prisma\\s+db\\s+push",
+      "claude": [
+        "Bash(npx prisma db push*)",
+        "Bash(prisma db push*)"
+      ]
+    },
+    {
+      "reason": "Force push ghi đè lịch sử của người khác",
+      "regex": "git\\s+push\\b.*\\s(--force(-with-lease)?|-f)\\b",
+      "claude": [
+        "Bash(git push --force*)",
+        "Bash(git push -f*)",
+        "Bash(git push * --force*)",
+        "Bash(git push * -f*)"
+      ]
+    },
+    {
+      "reason": "reset --hard xóa thay đổi chưa commit",
+      "regex": "git\\s+reset\\s+--hard",
+      "claude": [
+        "Bash(git reset --hard*)"
+      ]
+    },
+    {
+      "reason": "Xóa đệ quy thư mục gốc hoặc thư mục home",
+      "regex": "rm\\s+-[a-zA-Z]*r[a-zA-Z]*f?\\s+(/|~|\\$HOME)(\\s|$)",
+      "claude": [
+        "Bash(rm -rf /*)",
+        "Bash(rm -rf ~*)"
+      ]
+    },
+    {
+      "reason": "Bỏ qua git hook làm mất bước quét bí mật và kiểm tra đồng bộ",
+      "regex": "\\bgit\\s+(commit|push)\\b.*\\s(--no-verify|-n)(\\s|$)",
+      "claude": [
+        "Bash(git commit --no-verify*)",
+        "Bash(git commit * --no-verify*)",
+        "Bash(git push --no-verify*)",
+        "Bash(git push * --no-verify*)",
+        "Bash(git commit -n *)"
+      ]
+    }
+  ],
+  "ask": [
+    {
+      "reason": "Cài, gỡ, cập nhật package phải xin phép",
+      "regex": "\\b(npm|pnpm|yarn)\\s+(install|i|add|uninstall|remove|rm|update|upgrade)\\b",
+      "claude": [
+        "Bash(npm install*)",
+        "Bash(npm i *)",
+        "Bash(npm uninstall*)",
+        "Bash(npm update*)",
+        "Bash(pnpm add*)",
+        "Bash(pnpm remove*)",
+        "Bash(yarn add*)",
+        "Bash(yarn remove*)"
+      ]
+    },
+    {
+      "reason": "Migration và seed phải xin phép, chỉ người được phân công mới chạy",
+      "regex": "prisma\\s+(migrate\\s+(dev|deploy)|db\\s+seed)|npm\\s+run\\s+db:(migrate|seed)",
+      "claude": [
+        "Bash(npx prisma migrate dev*)",
+        "Bash(npx prisma migrate deploy*)",
+        "Bash(npx prisma db seed*)",
+        "Bash(npm run db:migrate*)",
+        "Bash(npm run db:seed*)"
+      ]
+    },
+    {
+      "reason": "Commit, push, đổi nhánh, gộp nhánh phải xin phép",
+      "regex": "\\bgit\\s+(commit|push|checkout|switch|rebase|merge|branch\\s+-[dD])\\b",
+      "claude": [
+        "Bash(git commit*)",
+        "Bash(git push*)",
+        "Bash(git checkout*)",
+        "Bash(git switch*)",
+        "Bash(git rebase*)",
+        "Bash(git merge*)",
+        "Bash(git branch -d*)",
+        "Bash(git branch -D*)"
+      ]
+    },
+    {
+      "reason": "Tạo PR là hành động công khai",
+      "regex": "\\bgh\\s+pr\\s+(create|merge)\\b",
+      "claude": [
+        "Bash(gh pr create*)",
+        "Bash(gh pr merge*)"
+      ]
+    },
+    {
+      "reason": "Xóa volume Docker làm mất dữ liệu local",
+      "regex": "docker\\s+compose\\s+down\\b.*\\s-v\\b",
+      "claude": [
+        "Bash(docker compose down -v*)",
+        "Bash(docker compose down * -v*)"
+      ]
+    },
+    {
+      "reason": "File .env chứa bí mật",
+      "regex": "(^|[\\s/\\\\'\"])\\.env(\\.(local|development|production|test))?($|[\\s'\"])",
+      "claude": [
+        "Read(**/.env)",
+        "Read(**/.env.*.local)",
+        "Edit(**/.env)"
+      ]
+    }
+  ],
+  "allow": {
+    "$comment": "Chỉ áp dụng cho Claude Code. Antigravity theo cài đặt quyền trong giao diện.",
+    "claude": [
+      "Bash(npm run lint)",
+      "Bash(npm run build)",
+      "Bash(npm run db:generate)",
+      "Bash(npx prisma validate)",
+      "Bash(npx prisma migrate status)",
+      "Bash(npx prisma generate)",
+      "Bash(npx prettier --check *)",
+      "Bash(graphify query *)",
+      "Bash(graphify explain *)",
+      "Bash(graphify path *)",
+      "Bash(graphify section *)",
+      "Bash(graphify update .)",
+      "Bash(playwright-cli *)",
+      "Bash(node scripts/sync-agents.mjs*)",
+      "Bash(node scripts/setup.mjs --dry-run)",
+      "Bash(node scripts/design/contrast.mjs*)",
+      "Bash(gitleaks git --staged *)",
+      "Bash(gitleaks protect --staged *)",
+      "Bash(docker compose config*)",
+      "Bash(docker compose ps*)"
+    ]
+  }
+}

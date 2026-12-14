@@ -1,0 +1,17 @@
+{
+  "$comment": "Cấu hình chuyển subagent từ định dạng Antigravity sang Claude Code. toolMap ánh xạ tên tool, agents ghi model Claude cho từng subagent.",
+  "toolMap": {
+    "read_file": ["Read", "Grep", "Glob"],
+    "run_command": ["Bash"],
+    "edit_file": ["Edit"],
+    "write_file": ["Write"],
+    "search_web": ["WebSearch"]
+  },
+  "defaultClaudeModel": "sonnet",
+  "agents": {
+    "backend-reviewer": { "model": "sonnet" },
+    "security-reviewer": { "model": "sonnet" },
+    "test-engineer": { "model": "sonnet" },
+    "frontend-reviewer": { "model": "sonnet" }
+  }
+}

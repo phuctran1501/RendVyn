@@ -1,0 +1,32 @@
+# Gắn môi trường Production vào mục Deployments của repo trên GitHub.
+# Không đoán URL: chỉ chạy khi đã đặt biến repo PRODUCTION_URL.
+# Hướng dẫn ở docs/architecture/deployment.md mục 4.
+name: Deployments
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  production:
+    name: Production
+    if: vars.PRODUCTION_URL != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: Production
+      url: ${{ vars.PRODUCTION_URL }}
+    env:
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+    steps:
+      # Chỉ gọi khi đã tắt tự động deploy trên Render và đặt secret RENDER_DEPLOY_HOOK
+      - name: Kích hoạt deploy trên Render
+        if: env.RENDER_DEPLOY_HOOK != ''
+        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK" > /dev/null
+
+      - name: Ghi lại URL
+        run: echo "Production tại ${{ vars.PRODUCTION_URL }}"

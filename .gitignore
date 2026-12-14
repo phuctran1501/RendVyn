@@ -1,0 +1,130 @@
+# Tep cau hinh loai tru tep tin cho du an da nen tang
+# Ho tro cac ngon ngu va cong nghe Node.js, Python, Go, Rust, Java, .NET
+
+# --- Bien moi truong va chuoi bi mat ---
+.env
+.env.local
+.env.*.local
+*.env
+*.pem
+*.key
+*.cert
+*.pfx
+secrets/
+credentials.json
+
+# --- Tep tin he dieu hanh ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+
+# --- Trinh soan thao va moi truong phat trien ---
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-project
+*.sublime-workspace
+*.swp
+*~
+
+# --- Nen tang Node.js va TypeScript ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-store/
+dist/
+build/
+out/
+.next/
+.nuxt/
+.cache/
+coverage/
+.nyc_output/
+
+# --- Nen tang Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Nen tang Golang ---
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+
+# --- Nen tang Rust ---
+/target/
+**/*.rs.bk
+Cargo.lock.backup
+
+# --- Nen tang Java va Kotlin ---
+*.class
+*.war
+*.ear
+target/
+.gradle/
+build/
+
+# --- Nen tang C Sharp va .NET ---
+bin/
+obj/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+*.nupkg
+
+# --- Du lieu tam thoi cua AI Agent ---
+.agents/scratch/
+.agents/logs/
+*.chat
+*.agent-cache
+
+# --- Playwright CLI snapshot, video, trace ---
+.playwright-cli/
+.playwright/
+
+# --- Co so du lieu cuc bo ---
+*.sqlite
+*.sqlite3
+*.db
+local_storage/
+data/

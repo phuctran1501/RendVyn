@@ -1,0 +1,31 @@
+name: Việc kỹ thuật
+description: Refactor, cấu hình, dọn nợ kỹ thuật hoặc một phần việc của story
+title: "chore: "
+labels: ["task"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Mục tiêu
+      description: Cần làm gì và vì sao.
+    validations:
+      required: true
+  - type: input
+    id: refs
+    attributes:
+      label: Story, quy tắc, task liên quan
+      description: Mã US-..., BR-..., T-... nếu có.
+  - type: textarea
+    id: approach
+    attributes:
+      label: Cách làm dự kiến
+      description: File hoặc module sẽ sửa. Việc cần xin phép như cài package, migration thì ghi rõ.
+  - type: textarea
+    id: done
+    attributes:
+      label: Xong khi
+      description: Thêm tiêu chí riêng ngoài docs/standards/definition-of-done.md.
+      value: |
+        - [ ]
+    validations:
+      required: true

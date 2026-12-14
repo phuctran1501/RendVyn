@@ -1,0 +1,30 @@
+#!/bin/sh
+# Hook pre-commit của repo, được bật bằng: node scripts/setup.mjs
+# 1. Quét bí mật trong phần sắp commit bằng gitleaks
+# 2. Kiểm tra cấu hình Claude Code trong .claude khớp nguồn .agents
+
+if command -v gitleaks >/dev/null 2>&1; then
+  # Bản gitleaks mới dùng lệnh git, bản cũ dùng lệnh protect
+  if gitleaks git --help >/dev/null 2>&1; then
+    gitleaks git --pre-commit --staged --redact --no-banner
+  else
+    gitleaks protect --staged --redact --no-banner
+  fi
+  if [ $? -ne 0 ]; then
+    echo ""
+    echo "Gitleaks phát hiện bí mật trong phần sắp commit. Gỡ bí mật ra khỏi file rồi commit lại."
+    echo "Nếu đó là giá trị giả, thêm vào stopwords trong .gitleaks.toml."
+    exit 1
+  fi
+else
+  echo "Cảnh báo: chưa cài gitleaks nên bỏ qua quét bí mật. Cài bằng: winget install gitleaks"
+fi
+
+if [ -f scripts/sync-agents.mjs ] && command -v node >/dev/null 2>&1; then
+  if ! node scripts/sync-agents.mjs --check >/dev/null 2>&1; then
+    echo "Cấu hình .claude lệch với .agents. Chạy: node scripts/sync-agents.mjs rồi commit lại."
+    exit 1
+  fi
+fi
+
+exit 0

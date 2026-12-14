@@ -1,0 +1,120 @@
+# Hướng dẫn cài đặt và vận hành
+
+Cách dựng môi trường để chạy dự án và làm việc với AI agent. Mục nào còn `_Chưa điền._` thì điền khi dự án có code thật.
+
+## 1. Yêu cầu
+
+| Công cụ | Kiểm tra | Bắt buộc | Dùng cho |
+| --- | --- | :---: | --- |
+| Git | `git --version` | ✓ | |
+| Node.js | `node --version` | ✓ | Phiên bản theo `.nvmrc` hoặc `STACK.md` |
+| gitleaks | `gitleaks version` | Nên có | Hook pre-commit chặn commit lộ bí mật |
+| graphify | `graphify --help` | Nên có | Agent tra cứu code bằng đồ thị |
+| playwright-cli | `playwright-cli --version` | Nên có | Agent mở trình duyệt thật để kiểm tra giao diện |
+| GitHub CLI | `gh --version` | | Tạo repo từ template, tạo PR |
+| Docker Desktop | `docker compose version` | | Chạy dịch vụ local bằng Docker Compose |
+
+Chạy `node scripts/setup.mjs` để kiểm tra tất cả trong một lần.
+
+## 2. Lấy mã nguồn
+
+Dự án mới tạo từ template:
+
+```bash
+gh repo create <ten-du-an> --private --template NamIvsb02/project-template --clone
+cd <ten-du-an>
+```
+
+Dự án đã có:
+
+```bash
+git clone <repo-url>
+cd <ten-repo>
+```
+
+## 3. Chuẩn bị môi trường
+
+```bash
+node scripts/setup.mjs
+```
+
+Script này:
+
+1. Kiểm tra công cụ ở mục 1.
+2. Tạo `.env` từ `.env.example` ở thư mục gốc và mọi thư mục `FE_*`, `BE_*` nếu chưa có. Không ghi đè `.env` đã có.
+3. Bật hook pre-commit trong `.githooks/`: quét bí mật bằng gitleaks và kiểm tra `.claude/` khớp `.agents/`.
+4. In các lệnh còn lại cần tự chạy, ví dụ `npm install` trong từng thư mục.
+
+Thêm `--dry-run` để xem trước mà không ghi gì.
+
+## 4. Biến môi trường
+
+<!-- Mỗi thư mục FE_* và BE_* có .env.example riêng. Liệt kê từng nhóm biến: tên, bắt buộc hay không, lấy giá trị ở đâu. Không ghi giá trị thật vào file này. -->
+
+| Nhóm | Biến | Ghi chú |
+| --- | --- | --- |
+| | | |
+
+_Chưa điền._
+
+## 5. Cơ sở dữ liệu
+
+<!-- DB chạy ở đâu, ai cấp chuỗi kết nối, lệnh generate client, tài khoản mẫu sau khi seed. Quy định migration xem docs/database/database-design.md mục 2. -->
+
+_Chưa điền._
+
+## 6. Chạy dự án
+
+<!-- Lệnh chạy BE và FE, cổng, cách kiểm tra BE đã chạy, ví dụ GET /health. -->
+
+| Phần | Lệnh | Địa chỉ |
+| --- | --- | --- |
+| Backend | | |
+| Frontend | | |
+
+## 7. Docker
+
+`docker-compose.yml` ở thư mục gốc có sẵn PostgreSQL, Redis và Mailpit để chạy local khi không dùng DB dùng chung.
+
+```bash
+docker compose up -d postgres mailpit
+docker compose ps
+docker compose down
+```
+
+Mailpit có giao diện xem thư ở `http://localhost:8025`. `docker compose down -v` xóa cả dữ liệu, agent phải hỏi trước khi chạy.
+
+## 8. Kiểm thử
+
+Lệnh và tiêu chí xem `.agents/rules/testing.md`. Trước khi tạo PR, chạy skill `/done-check` để rà theo [Definition of Done](docs/standards/definition-of-done.md).
+
+## 9. AI agent
+
+Nguồn cấu hình agent nằm trong `.agents/`. Thứ tự dùng skill ở `KIT.md`.
+
+**Antigravity**
+
+- Đọc trực tiếp `AGENTS.md`, `.agents/rules`, `.agents/skills`, `.agents/agents`, `.agents/hooks.json`.
+- Hook `guard-command.mjs` chạy trước mỗi lệnh và mỗi lần đọc ghi file: chặn lệnh nguy hiểm, bắt hỏi lại khi cài package, migration, commit, push, đọc `.env`. Cần Node.js trên máy.
+- Vào Settings > Projects, đặt Permission Preset là **Request Review** cho repo này.
+
+**Claude Code**
+
+- Đọc `CLAUDE.md`, file này import `AGENTS.md`.
+- `.claude/` sinh từ `.agents/` bằng `node scripts/sync-agents.mjs`. Không sửa tay.
+- Quyền trong `.claude/settings.json` sinh từ `scripts/agents/command-policy.json`. Thiết lập riêng trên máy đặt trong `.claude/settings.local.json`.
+
+**Sửa cấu hình agent:** sửa trong `.agents/` hoặc `scripts/agents/`, chạy `node scripts/sync-agents.mjs`, commit cả hai thư mục. Hook pre-commit và CI chặn nếu quên đồng bộ.
+
+## 10. Lỗi thường gặp
+
+| Hiện tượng | Nguyên nhân | Cách xử lý |
+| --- | --- | --- |
+| Commit bị chặn với thông báo `.claude lệch với .agents` | Sửa `.agents/` mà chưa đồng bộ, hoặc sửa tay `.claude/` | `node scripts/sync-agents.mjs` rồi commit lại |
+| Commit bị chặn vì gitleaks | Có chuỗi giống bí mật trong phần sắp commit | Gỡ bí mật khỏi file. Giá trị giả thì thêm vào `stopwords` trong `.gitleaks.toml` |
+| Hook pre-commit không chạy | Chưa chạy `setup.mjs`, hoặc thư mục chưa là repo git | `node scripts/setup.mjs` sau khi `git init` |
+| Antigravity không hỏi trước khi chạy `npm install` | Hook không chạy được: thiếu Node.js hoặc sai thư mục làm việc | Kiểm tra `node --version`, mở đúng thư mục gốc repo trong Antigravity |
+| Rule không có tác dụng trong Antigravity | Frontmatter sai, Antigravity bỏ qua rule mà không báo | Kiểm tra `trigger` là `always_on`, `model_decision`, `glob` hoặc `manual`; `globs` là chuỗi phân cách bằng dấu phẩy |
+| CI báo đỏ ở bước tương phản | `DESIGN_SYSTEM.md` đã `approved` nhưng có cặp màu dưới 4.5:1 | `node scripts/design/contrast.mjs`, chỉnh màu `*-strong` |
+
+<!-- Thêm lỗi riêng của dự án khi gặp. -->

@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Quét bí mật trong toàn bộ lịch sử commit, có phát hiện thì CI đỏ
+  secrets:
+    name: Quét bí mật
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # gitleaks-action miễn phí cho repo cá nhân. Repo thuộc organization cần secret GITLEAKS_LICENSE.
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  # Kiểm tra cấu hình agent và design system
+  kit:
+    name: Agent và design system
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: .claude khớp .agents
+        run: node scripts/sync-agents.mjs --check
+      - name: Tương phản màu khi DESIGN_SYSTEM.md đã duyệt
+        run: node scripts/design/contrast.mjs --if-approved
+
+  # Lint, build và chạy test cho từng thư mục FE_* và BE_* nếu đã có
+  app:
+    name: Lint, build và test
+    runs-on: ubuntu-latest
+    # CSDL tạm riêng cho CI, tạo mới mỗi lần chạy và mất khi job xong. Không đụng DB dùng chung.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v5
+      # Đổi cho khớp phiên bản Node trong STACK.md
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Lint, build, kiểm tra schema
+        run: |
+          found=0
+          for dir in FE_*/ BE_*/; do
+            [ -f "$dir/package.json" ] || continue
+            found=1
+            echo "::group::$dir"
+            cd "$dir"
+            if [ -f package-lock.json ]; then npm ci; else npm install; fi
+            npm run lint --if-present
+            npm run build --if-present
+            if [ -f prisma/schema.prisma ]; then npx prisma validate; fi
+            cd - > /dev/null
+            echo "::endgroup::"
+          done
+          [ "$found" = 1 ] || echo "Chưa có thư mục FE_* hoặc BE_*, bỏ qua."
+      - name: Chạy test
+        run: |
+          for dir in FE_*/ BE_*/; do
+            [ -f "$dir/package.json" ] || continue
+            cd "$dir"
+            # Bỏ qua khi chưa có script test hoặc vẫn là script mặc định của npm init
+            test_script=$(node -p "require('./package.json').scripts?.test ?? ''")
+            if [ -z "$test_script" ] || echo "$test_script" | grep -q "no test specified"; then
+              echo "$dir chưa có test, bỏ qua."
+              cd - > /dev/null
+              continue
+            fi
+            echo "::group::Test $dir"
+            # Dựng schema vào CSDL tạm trước khi test
+            if [ -d prisma/migrations ]; then npx prisma migrate deploy; fi
+            npm test
+            cd - > /dev/null
+            echo "::endgroup::"
+          done
