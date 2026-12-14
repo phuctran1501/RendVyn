@@ -7,6 +7,11 @@ updated: 2026-12-14
 
 Yêu cầu nhìn từ phía người dùng. Mỗi story viết theo chuẩn INVEST (độc lập, nhỏ gọn, kiểm thử được). Tiêu chí chấp nhận viết bằng Gherkin để kiểm thử tự động và nghiệm thu; mỗi `Scenario` kiểm tra một hành vi cụ thể.
 
+Mức ưu tiên khớp lộ trình 3 giai đoạn của sản phẩm:
+- `P0`: Giai đoạn 1 – Nền tảng thương mại điện tử (cốt lõi).
+- `P1`: Giai đoạn 2 – Spatial Commerce và AI (`Manual Room Builder`, đặt thử nội thất, kiểm tra tương thích, đề xuất AI).
+- `P2`: Giai đoạn 3 – Tái dựng không gian nâng cao (`Guided Room Scan`, `Image Upload`).
+
 ## Danh sách story
 
 ### US-01: Tạo không gian 3D bằng Guided Room Scan
@@ -14,7 +19,7 @@ Yêu cầu nhìn từ phía người dùng. Mỗi story viết theo chuẩn INVE
 - **Là:** `CUSTOMER`
 - **Tôi muốn:** Quét căn phòng bằng camera theo hướng dẫn mà không cần tải lên file video
 - **Để:** Hệ thống chỉ thu thập khung hình cần thiết và hỗ trợ tái dựng mô hình 3D
-- **Ưu tiên:** P0
+- **Ưu tiên:** P2
 - **Quy tắc liên quan:** BR-ROOM-01, BR-ROOM-02, BR-ROOM-03, BR-ROOM-04, BR-DATA-01
 
 ```gherkin
@@ -39,13 +44,13 @@ Scenario: Yêu cầu quét bổ sung khi thiếu góc nhìn hoặc chất lượ
   And hệ thống tạo thông báo ROOM_SCAN_INCOMPLETE hướng dẫn quét bổ sung
 ```
 
-### US-02: Tạo không gian 3D bằng Image Upload hoặc Manual Room Builder
+### US-02: Tạo không gian 3D bằng Image Upload
 
 - **Là:** `CUSTOMER`
-- **Tôi muốn:** Tải lên nhiều ảnh chụp căn phòng hoặc nhập kích thước phòng thủ công
-- **Để:** Vẫn tạo được không gian sống 3D khi không dùng camera quét trực tiếp
-- **Ưu tiên:** P0
-- **Quy tắc liên quan:** BR-ROOM-01, BR-AI-05, BR-DATA-01
+- **Tôi muốn:** Tải lên nhiều ảnh chụp căn phòng từ nhiều góc độ
+- **Để:** Tạo được không gian sống 3D khi không quét camera trực tiếp
+- **Ưu tiên:** P2
+- **Quy tắc liên quan:** BR-ROOM-01, BR-DATA-01
 
 ```gherkin
 Scenario: Tạo không gian thành công bằng Image Upload
@@ -59,11 +64,6 @@ Scenario: Chặn tải lên file video thay cho hình ảnh
   When khách hàng chọn tải lên file video căn phòng
   Then hệ thống từ chối yêu cầu với mã lỗi 400
   And không có file video nào được tải lên hoặc lưu trữ
-
-Scenario: Tạo không gian bằng Manual Room Builder khi AI không khả dụng
-  Given dịch vụ AI tái dựng không gian hiện không khả dụng
-  When khách hàng chọn MANUAL_BUILDER và nhập kích thước cùng bố trí phòng thủ công
-  Then hệ thống lưu không gian 3D ở trạng thái CONFIRMED với mã phản hồi 201
 ```
 
 ### US-03: Theo dõi trạng thái xử lý, xác nhận kích thước và lưu không gian 3D
@@ -71,7 +71,7 @@ Scenario: Tạo không gian bằng Manual Room Builder khi AI không khả dụn
 - **Là:** `CUSTOMER`
 - **Tôi muốn:** Theo dõi trạng thái tái dựng 3D, xác nhận kích thước thực tế và lưu lại không gian
 - **Để:** Có mô hình căn phòng chính xác phục vụ thiết kế nội thất
-- **Ưu tiên:** P0
+- **Ưu tiên:** P2
 - **Quy tắc liên quan:** BR-ROOM-05, BR-AI-02, BR-AI-03, BR-DATA-02
 
 ```gherkin
@@ -87,10 +87,10 @@ Scenario: Yêu cầu nhập kích thước tham chiếu tại bước xác nhậ
   Then hệ thống từ chối chuyển sang CONFIRMED với mã lỗi 400
   And yêu cầu khách hàng nhập kích thước tham chiếu ngay tại màn hình xác nhận
 
-Scenario: Thử lại hoặc chuyển sang thủ công khi tái dựng thất bại
+Scenario: Thử lại khi tái dựng thất bại
   Given không gian sống ở trạng thái FAILED sau khi xử lý lỗi
-  When khách hàng chọn thử lại tái dựng hoặc chuyển sang phương thức MANUAL_BUILDER
-  Then hệ thống chuyển trạng thái sang PROCESSING hoặc quay về DRAFT theo lựa chọn
+  When khách hàng chọn thử lại quá trình tái dựng
+  Then hệ thống chuyển trạng thái không gian về PROCESSING để xử lý lại
 ```
 
 ### US-04: Đặt thử nội thất và kiểm tra tương thích vật lý
@@ -98,7 +98,7 @@ Scenario: Thử lại hoặc chuyển sang thủ công khi tái dựng thất b�
 - **Là:** `CUSTOMER`
 - **Tôi muốn:** Đặt thử sản phẩm nội thất thật hoặc khối đồ đã sở hữu vào phòng 3D và kiểm tra kích thước, va chạm
 - **Để:** Phát hiện kịp thời món đồ quá khổ hoặc vướng vật cản trước khi mua
-- **Ưu tiên:** P0
+- **Ưu tiên:** P1
 - **Quy tắc liên quan:** BR-AI-04, BR-SPATIAL-01
 
 ```gherkin
@@ -119,7 +119,7 @@ Scenario: Chặn kiểm tra tương thích vật lý khi phòng chưa xác nhậ
 - **Là:** `CUSTOMER`
 - **Tôi muốn:** Không gian sống của mình luôn riêng tư và có thể xóa không gian cùng dữ liệu liên quan
 - **Để:** Bảo vệ tuyệt đối quyền riêng tư về nơi ở của bản thân
-- **Ưu tiên:** P0
+- **Ưu tiên:** P1
 - **Quy tắc liên quan:** BR-DATA-03, BR-DATA-04
 
 ```gherkin
@@ -150,17 +150,22 @@ Scenario: Khách vãng lai đăng ký và đăng nhập tài khoản CUSTOMER th
   Then tài khoản được tạo ở trạng thái ACTIVE với vai trò CUSTOMER
   And người dùng nhận phiên đăng nhập hợp lệ
 
+Scenario: ADMIN khóa và mở khóa tài khoản người dùng
+  Given tài khoản của CUSTOMER đang ở trạng thái ACTIVE
+  When ADMIN chuyển trạng thái tài khoản sang LOCKED hoặc mở lại sang ACTIVE
+  Then hệ thống cập nhật UserStatus tương ứng trong cơ sở dữ liệu
+
 Scenario: Chặn tài khoản bị khóa đăng nhập vào hệ thống
   Given một tài khoản đã bị ADMIN chuyển UserStatus sang LOCKED
   When chủ tài khoản đó gửi yêu cầu đăng nhập hoặc gọi API cần xác thực
   Then hệ thống từ chối truy cập với mã lỗi 403
 ```
 
-### US-07: Đăng ký mở cửa hàng, duyệt cửa hàng và giữ song song vai trò
+### US-07: Đăng ký mở cửa hàng, duyệt và khóa cửa hàng
 
 - **Là:** `CUSTOMER`, `ADMIN`
-- **Tôi muốn:** Đăng ký mở cửa hàng từ tài khoản khách hàng (`CUSTOMER`) và duyệt/tạm khóa cửa hàng (`ADMIN`)
-- **Để:** Người dùng vừa mua sắm vừa bán hàng trên cùng tài khoản sau khi được xác minh hợp lệ
+- **Tôi muốn:** Đăng ký mở cửa hàng từ tài khoản khách hàng (`CUSTOMER`) và duyệt hoặc tạm khóa cửa hàng (`ADMIN`)
+- **Để:** Người dùng vừa mua sắm vừa bán hàng trên cùng tài khoản và nền tảng kiểm soát được chất lượng cửa hàng
 - **Ưu tiên:** P0
 - **Quy tắc liên quan:** BR-AUTH-01, BR-CATALOG-05
 
@@ -170,6 +175,12 @@ Scenario: Nâng cấp CUSTOMER kiêm SELLER sau khi ADMIN duyệt cửa hàng
   When ADMIN duyệt hồ sơ cửa hàng sang APPROVED
   Then tài khoản sở hữu đồng thời vai trò CUSTOMER và SELLER
   And cửa hàng được phép đăng bán sản phẩm và nhận thông báo SHOP_APPROVAL_UPDATED
+
+Scenario: ADMIN tạm khóa cửa hàng vi phạm sang SUSPENDED
+  Given một cửa hàng đang ở trạng thái APPROVED có sản phẩm đang mở bán và một đơn hàng cũ đang SHIPPING
+  When ADMIN chuyển trạng thái cửa hàng sang SUSPENDED
+  Then toàn bộ sản phẩm của cửa hàng bị ẩn khỏi sàn và chặn tạo đơn mới
+  And các đơn hàng đã tạo trước đó vẫn tiếp tục luồng giao nhận bình thường
 
 Scenario: Chặn SELLER chưa duyệt hoặc bị khóa đăng bán sản phẩm
   Given cửa hàng của SELLER đang ở trạng thái PENDING_APPROVAL hoặc SUSPENDED
@@ -186,11 +197,15 @@ Scenario: Chặn SELLER chưa duyệt hoặc bị khóa đăng bán sản phẩm
 - **Quy tắc liên quan:** BR-CATALOG-01, BR-CATALOG-02, BR-CATALOG-06, BR-CATALOG-07, BR-INV-01
 
 ```gherkin
-Scenario: SELLER tạo sản phẩm kèm biến thể, mô hình 3D dùng chung và chờ ADMIN kiểm duyệt
+Scenario: SELLER tạo sản phẩm mới kèm biến thể dùng chung mô hình 3D và chờ ADMIN duyệt
   Given SELLER có cửa hàng ở trạng thái APPROVED
   When SELLER tạo sản phẩm mới kèm các biến thể màu sắc/chất liệu dùng chung mô hình 3D khớp kích thước thực
   Then sản phẩm được tạo ở trạng thái PENDING_REVIEW và gửi thông báo PRODUCT_PENDING_REVIEW tới ADMIN
-  And sau khi ADMIN duyệt sang ACTIVE, sản phẩm hiển thị bán công khai
+
+Scenario: ADMIN kiểm duyệt sản phẩm từ PENDING_REVIEW sang ACTIVE
+  Given sản phẩm đang ở trạng thái PENDING_REVIEW
+  When ADMIN duyệt sản phẩm sang trạng thái ACTIVE
+  Then sản phẩm hiển thị bán công khai và SELLER nhận thông báo PRODUCT_APPROVAL_UPDATED
 
 Scenario: Sửa giá hoặc tồn kho không ẩn sản phẩm khỏi sàn
   Given sản phẩm của SELLER đang ở trạng thái ACTIVE
@@ -228,7 +243,7 @@ Scenario: Chặn GUEST thêm sản phẩm vào danh sách yêu thích
 - **Là:** `CUSTOMER`
 - **Tôi muốn:** Lưu nhiều phương án thiết kế, phân biệt đồ `OWNED`/`TO_BUY`, nhận cảnh báo đổi giá/hết hàng và nhờ AI đề xuất bố trí theo ngân sách
 - **Để:** Dự toán chính xác chi phí mua sắm và chọn phương án bố trí tối ưu
-- **Ưu tiên:** P0
+- **Ưu tiên:** P1
 - **Quy tắc liên quan:** BR-AI-01, BR-AI-06, BR-SPATIAL-01, BR-SPATIAL-02, BR-SPATIAL-03, BR-SPATIAL-04, BR-SPATIAL-06
 
 ```gherkin
@@ -252,78 +267,98 @@ Scenario: Cảnh báo sản phẩm hết hàng hoặc thay đổi giá và đề
 - **Quy tắc liên quan:** BR-CART-01, BR-CART-02, BR-CART-03, BR-INV-02, BR-SPATIAL-05, BR-AI-05
 
 ```gherkin
-Scenario: Chuyển một phần hoặc toàn bộ sản phẩm TO_BUY từ thiết kế vào giỏ hàng
-  Given bản thiết kế 3D có các sản phẩm TO_BUY đang ACTIVE và còn tồn kho
-  When CUSTOMER chọn chuyển các sản phẩm TO_BUY sang giỏ hàng và chọn mua trực tiếp
-  Then giỏ hàng thêm đúng biến thể, số lượng và vẫn cho phép mua hàng bình thường khi AI không khả dụng
+Scenario: Chuyển sản phẩm TO_BUY từ thiết kế hoặc thêm trực tiếp vào giỏ hàng
+  Given bản thiết kế 3D có sản phẩm TO_BUY đang ACTIVE và dịch vụ AI hiện không khả dụng
+  When CUSTOMER chuyển sản phẩm TO_BUY sang giỏ hàng hoặc thêm trực tiếp sản phẩm từ danh mục
+  Then giỏ hàng thêm đúng biến thể, số lượng và vẫn cho phép mua hàng bình thường
 
-Scenario: Chặn thêm hoặc đặt mua khi vượt quá tồn kho khả dụng
-  Given biến thể sản phẩm còn tồn kho khả dụng là 2
-  When CUSTOMER yêu cầu thêm số lượng 3 vào giỏ hàng hoặc giá sản phẩm vừa thay đổi trước lúc đặt
-  Then hệ thống từ chối với mã lỗi 409 và thông báo tồn kho hoặc giá mới nhất
+Scenario: Chặn thêm vào giỏ hàng khi vượt quá tồn kho khả dụng
+  Given biến thể sản phẩm còn availableStock là 2
+  When CUSTOMER gửi yêu cầu thêm số lượng 3 vào giỏ hàng
+  Then hệ thống từ chối với mã lỗi 409 và thông báo số lượng khả dụng còn lại
 ```
 
 ### US-12: Quản lý địa chỉ, áp dụng mã giảm giá và đặt hàng tách đơn
 
 - **Là:** `CUSTOMER`
-- **Tôi muốn:** Chọn địa chỉ nhận hàng, áp dụng tối đa 1 mã `SHOP` và 1 mã `PLATFORM`, xem phí ship theo khu vực và đặt hàng
-- **Để:** Hệ thống tự tách đơn theo từng cửa hàng, lưu snapshot giá và giữ tồn kho an toàn
+- **Tôi muốn:** Quản lý địa chỉ nhận hàng, áp dụng tối đa 1 mã `SHOP` mỗi shop và 1 mã `PLATFORM`, xem phí ship theo khu vực và đặt hàng tách đơn
+- **Để:** Hệ thống tách đơn theo từng cửa hàng, phân bổ giảm giá xuống từng món và giữ chỗ tồn kho an toàn
 - **Ưu tiên:** P0
 - **Quy tắc liên quan:** BR-ORDER-01, BR-ORDER-02, BR-ORDER-03, BR-ORDER-07, BR-INV-03, BR-PROMO-03, BR-PROMO-04
 
 ```gherkin
-Scenario: Đặt hàng tách đơn theo SELLER kèm phân bổ mã PLATFORM và phí ship theo khu vực
-  Given CUSTOMER chọn địa chỉ nhận hàng hợp lệ và các món từ 2 SELLER khác nhau
-  And áp dụng 1 mã SHOP hợp lệ cùng 1 mã PLATFORM hợp lệ
+Scenario: Quản lý địa chỉ nhận hàng và đặt hàng tách đơn kèm phân bổ giảm giá
+  Given CUSTOMER tạo hoặc chọn địa chỉ nhận hàng hợp lệ và chọn các món từ 2 SELLER khác nhau
+  And áp dụng 2 mã SHOP cho 2 cửa hàng khác nhau cùng 1 mã PLATFORM hợp lệ
   When CUSTOMER xác nhận đặt hàng
-  Then hệ thống tính phí vận chuyển riêng cho từng đơn theo khu vực và phân bổ mức giảm mã PLATFORM theo tỷ lệ giá trị đơn con
-  And tạo 2 đơn hàng độc lập lưu snapshot thông tin, giữ tồn kho ngay lập tức
+  Then hệ thống tính phí vận chuyển riêng cho từng đơn theo khu vực
+  And tạo 2 đơn hàng độc lập lưu snapshot giá và allocatedDiscount cho từng dòng hàng, đồng thời tăng reservedStock
 
-Scenario: Chặn áp dụng quá 1 mã giảm giá cùng phạm vi hoặc tạo đơn trùng lặp
-  Given CUSTOMER đang ở màn hình đặt hàng
-  When CUSTOMER áp dụng 2 mã phạm vi SHOP hoặc gửi lặp cùng một yêu cầu đặt hàng
-  Then hệ thống từ chối mã lỗi 400 cho mã không hợp lệ và 409 cho yêu cầu trùng lặp
+Scenario: Chặn áp dụng 2 mã SHOP cho cùng một cửa hàng
+  Given CUSTOMER đang ở màn hình xác nhận đặt hàng
+  When CUSTOMER áp dụng 2 mã giảm giá phạm vi SHOP cho cùng một cửa hàng hoặc mã không đủ điều kiện
+  Then hệ thống từ chối với mã lỗi 400 và hiển thị lý do cụ thể
+
+Scenario: Chặn tạo đơn hàng trùng lặp
+  Given CUSTOMER vừa gửi một yêu cầu đặt hàng với cùng khóa chống trùng lặp
+  When yêu cầu đặt hàng đó bị gửi lặp lại lần thứ hai
+  Then hệ thống từ chối tạo đơn mới với mã lỗi 409
 ```
 
 ### US-13: Thanh toán (`COD` và `ONLINE_SANDBOX`), xử lý callback và hoàn tiền
 
 - **Là:** `CUSTOMER`
-- **Tôi muốn:** Thanh toán đơn hàng bằng `COD` hoặc một giao dịch `ONLINE_SANDBOX` chung cho lượt checkout và được hoàn tiền khi hủy/trả hợp lệ
-- **Để:** Hoàn tất thanh toán chính xác và không bị ghi nhận trùng lặp giao dịch
+- **Tôi muốn:** Thanh toán bằng `COD` theo từng đơn con hoặc 1 giao dịch `ONLINE_SANDBOX` chung cho lượt checkout và được hoàn tiền đúng phần thực trả
+- **Để:** Hoàn tất thanh toán chính xác, không ghi nhận trùng lặp và hoàn đúng số tiền từng món khi trả hàng
 - **Ưu tiên:** P0
 - **Quy tắc liên quan:** BR-PAY-01, BR-PAY-02, BR-PAY-03, BR-PAY-04, BR-PAY-05, BR-INV-04
 
 ```gherkin
 Scenario: Thanh toán ONLINE_SANDBOX thành công và chống callback trùng lặp
-  Given lượt checkout gồm 2 đơn con sử dụng một giao dịch ONLINE_SANDBOX ở trạng thái PENDING
+  Given lượt checkout gồm 2 đơn con dùng chung một giao dịch ONLINE_SANDBOX ở trạng thái PENDING
   When cổng Sandbox gửi callback thành công hai lần cho cùng mã giao dịch
   Then hệ thống chỉ ghi nhận một lần vào lịch sử và chuyển PaymentStatus sang PAID
   And cho phép các đơn con hiển thị để từng SELLER xác nhận
 
-Scenario: Hoàn tiền một phần khi hủy một đơn con đã thanh toán và giải phóng kho khi hết hạn
-  Given giao dịch ONLINE_SANDBOX đã PAID cho 2 đơn con hoặc đang PENDING quá thời hạn
-  When một đơn con bị hủy trước giao hàng thì hoàn tiền phần đơn con đó (PARTIALLY_REFUNDED)
-  And nếu giao dịch hết hạn (EXPIRED) thì hủy đơn và giải phóng toàn bộ tồn kho đã giữ
+Scenario: Hoàn tiền một phần khi trả một món hàng đã thanh toán
+  Given giao dịch ONLINE_SANDBOX đã PAID và có một món hàng được chấp thuận trả với allocatedDiscount đã lưu
+  When hệ thống thực hiện hoàn tiền cho món hàng đó
+  Then số tiền hoàn bằng giá trị thực trả (subtotal - allocatedDiscount) và PaymentStatus chuyển sang PARTIALLY_REFUNDED
+
+Scenario: Hủy đơn và giải phóng tồn kho giữ chỗ khi giao dịch ONLINE_SANDBOX hết hạn
+  Given đơn hàng đang giữ reservedStock và giao dịch ONLINE_SANDBOX ở trạng thái PENDING
+  When giao dịch quá thời hạn và chuyển sang EXPIRED
+  Then hệ thống chuyển đơn hàng sang CANCELLED và giảm reservedStock tương ứng
+
+Scenario: Thanh toán COD cập nhật độc lập cho từng đơn con khi giao hàng
+  Given lượt checkout gồm 2 đơn con dùng COD với hai giao dịch thanh toán riêng biệt ở trạng thái PENDING
+  When đơn con thứ nhất chuyển sang DELIVERED và đơn con thứ hai đang SHIPPING
+  Then giao dịch thanh toán của đơn con thứ nhất chuyển sang PAID trong khi đơn con thứ hai vẫn giữ PENDING
 ```
 
-### US-14: Theo dõi, hủy đơn, xác nhận nhận hàng và gửi yêu cầu đổi trả
+### US-14: Theo dõi, hủy đơn, xác nhận nhận hàng và gửi yêu cầu trả hàng
 
 - **Là:** `CUSTOMER`
-- **Tôi muốn:** Theo dõi trạng thái từng đơn hàng, hủy đơn trước khi giao, xác nhận đã nhận hàng và gửi yêu cầu đổi trả từng món
+- **Tôi muốn:** Theo dõi trạng thái từng đơn hàng, hủy đơn trước khi giao, xác nhận đã nhận hàng và gửi yêu cầu trả hàng từng món
 - **Để:** Chủ động kiểm soát đơn hàng và quyền lợi sau khi nhận hàng
 - **Ưu tiên:** P0
 - **Quy tắc liên quan:** BR-ORDER-04, BR-ORDER-06, BR-ORDER-10, BR-INV-04
 
 ```gherkin
-Scenario: Hủy đơn trước khi bàn giao vận chuyển và giải phóng tồn kho
+Scenario: Hủy đơn trước khi bàn giao vận chuyển và giải phóng tồn kho giữ chỗ
   Given đơn hàng của CUSTOMER đang ở trạng thái PENDING_CONFIRMATION, CONFIRMED hoặc PREPARING
   When CUSTOMER gửi yêu cầu hủy đơn
-  Then trạng thái đơn chuyển sang CANCELLED và giải phóng tồn kho đã giữ
+  Then trạng thái đơn chuyển sang CANCELLED và giảm reservedStock đã giữ
 
-Scenario: Xác nhận nhận hàng hoặc gửi yêu cầu đổi trả từng món khi đơn DELIVERED
+Scenario: Xác nhận nhận hàng để hoàn thành đơn
+  Given đơn hàng của CUSTOMER đang ở trạng thái DELIVERED và không có ReturnRequest đang mở
+  When CUSTOMER bấm xác nhận đã nhận hàng
+  Then trạng thái đơn hàng chuyển sang COMPLETED
+
+Scenario: Gửi yêu cầu trả hàng từng món khi đơn ở trạng thái DELIVERED
   Given đơn hàng của CUSTOMER đang ở trạng thái DELIVERED
-  When CUSTOMER bấm xác nhận nhận hàng thì đơn chuyển sang COMPLETED
-  And nếu CUSTOMER chọn một món trong đơn để gửi đổi trả thì tạo ReturnRequest ở trạng thái PENDING
+  When CUSTOMER chọn một món hàng trong đơn để gửi yêu cầu trả hàng và hoàn tiền
+  Then hệ thống tạo ReturnRequest ở trạng thái PENDING và tạm dừng bộ đếm tự động chuyển COMPLETED
 
 Scenario: Chặn hủy đơn khi đã bàn giao vận chuyển
   Given đơn hàng đang ở trạng thái SHIPPING trở đi
@@ -331,25 +366,34 @@ Scenario: Chặn hủy đơn khi đã bàn giao vận chuyển
   Then hệ thống từ chối với mã lỗi 409
 ```
 
-### US-15: Xử lý đơn hàng, cập nhật vận chuyển thủ công và xử lý đổi trả (`SELLER`)
+### US-15: Xử lý đơn hàng, cập nhật vận chuyển thủ công và trả hàng hoàn kho (`SELLER`)
 
 - **Là:** `SELLER`
-- **Tôi muốn:** Tiếp nhận/từ chối/hủy đơn (sau khi đơn online đã `PAID`), cập nhật vận chuyển thủ công và xử lý đổi trả/nhập lại kho khi hàng hoàn về
-- **Để:** Vận hành đơn hàng thuộc cửa hàng mình minh bạch và chính xác tồn kho
+- **Tôi muốn:** Tiếp nhận đơn đã `PAID` (với đơn online), từ chối/hủy đơn có lý do, cập nhật vận chuyển thủ công và chỉ nhập lại kho khi hàng thực tế hoàn về
+- **Để:** Vận hành đơn hàng cửa hàng mình minh bạch và đảm bảo đúng số liệu tồn kho thật
 - **Ưu tiên:** P0
-- **Quy tắc liên quan:** BR-ORDER-05, BR-ORDER-06, BR-ORDER-08, BR-ORDER-09, BR-INV-05
+- **Quy tắc liên quan:** BR-ORDER-05, BR-ORDER-06, BR-ORDER-08, BR-ORDER-09, BR-ORDER-11, BR-INV-05
 
 ```gherkin
-Scenario: SELLER chỉ thấy đơn online đã PAID và từ chối hoặc xác nhận theo quy trình
-  Given đơn ONLINE_SANDBOX vừa tạo nhưng chưa PAID và một đơn khác đã PAID
+Scenario: Ẩn đơn ONLINE_SANDBOX chưa thanh toán khỏi danh sách xử lý của SELLER
+  Given cửa hàng của SELLER có một đơn ONLINE_SANDBOX ở trạng thái PaymentStatus PENDING và một đơn đã PAID
   When SELLER mở danh sách đơn hàng của cửa hàng mình
-  Then hệ thống chỉ hiển thị đơn đã PAID để SELLER xác nhận, chuẩn bị hàng hoặc cập nhật SHIPPING thủ công
-  And khi SELLER từ chối đơn ở PENDING_CONFIRMATION (kèm lý do), đơn chuyển CANCELLED và giải phóng kho
+  Then hệ thống chỉ hiển thị đơn đã PAID và ẩn đơn chưa thanh toán
 
-Scenario: Chỉ nhập lại tồn kho khi hàng hoàn trả thực tế về kho
-  Given có yêu cầu đổi trả ở trạng thái APPROVED cho một món hàng đã giao
-  When SELLER xác nhận hàng hoàn thực tế về kho (ITEM_RETURNED) và hoàn tất (COMPLETED)
-  Then hệ thống mới cộng lại tồn kho cho biến thể đó và cập nhật hoàn tiền trong PaymentStatus
+Scenario: SELLER từ chối đơn ở PENDING_CONFIRMATION kèm lý do
+  Given đơn hàng của cửa hàng đang ở trạng thái PENDING_CONFIRMATION
+  When SELLER gửi yêu cầu từ chối đơn kèm lý do hợp lệ
+  Then đơn chuyển sang CANCELLED, giảm reservedStock và kích hoạt hoàn tiền nếu đã PAID
+
+Scenario: Cộng lại totalStock khi hàng trả lại hoặc giao thất bại hoàn thực tế về kho
+  Given có món hàng trả lại đạt trạng thái ITEM_RETURNED hoặc đơn giao thất bại hoàn về kho (RETURNED_TO_SELLER)
+  When SELLER xác nhận hàng đã thực tế hoàn về kho
+  Then hệ thống cộng lại totalStock cho biến thể tương ứng và kích hoạt hoàn tiền nếu đã PAID
+
+Scenario: Chặn SELLER thao tác đơn hàng của cửa hàng khác
+  Given SELLER A đã đăng nhập hợp lệ
+  When SELLER A gửi yêu cầu xem hoặc cập nhật trạng thái đơn hàng thuộc cửa hàng của SELLER B
+  Then hệ thống từ chối với mã lỗi 403
 ```
 
 ### US-16: Tạo và quản lý mã giảm giá, chương trình khuyến mãi
@@ -364,7 +408,7 @@ Scenario: Chỉ nhập lại tồn kho khi hàng hoàn trả thực tế về kh
 Scenario: SELLER tạo mã SHOP và ADMIN tạo mã PLATFORM hợp lệ
   Given SELLER có cửa hàng APPROVED và ADMIN đã đăng nhập
   When SELLER tạo mã giảm giá SHOP và ADMIN tạo mã giảm giá PLATFORM kèm thời hạn, đơn tối thiểu và giới hạn lượt dùng
-  Then các mã giảm giá được lưu đúng phạm vi PromotionScope và sẵn sàng kiểm tra khi đặt hàng
+  Then các mã giảm giá được lưu đúng phạm vi PromotionScope với mã phản hồi 201
 
 Scenario: Chặn SELLER tạo mã giảm giá phạm vi PLATFORM hoặc cho cửa hàng khác
   Given SELLER đang đăng nhập hợp lệ
@@ -394,22 +438,22 @@ Scenario: Người dùng đăng nhập báo cáo vi phạm và ADMIN kiểm duy�
 Scenario: Chặn CUSTOMER đánh giá khi chưa hoàn thành mua và chặn SELLER sửa đánh giá của khách
   Given CUSTOMER chưa có đơn COMPLETED cho sản phẩm B hoặc SELLER cố gửi yêu cầu sửa nội dung đánh giá của khách
   When người dùng gửi yêu cầu tương ứng
-  Then hệ thống từ chối CUSTOMER với mã lỗi 403 hoặc 400 và từ chối SELLER với mã lỗi 403
+  Then hệ thống từ chối CUSTOMER với mã lỗi 403 và từ chối SELLER với mã lỗi 403
 ```
 
 ### US-18: Mở và giải quyết tranh chấp giữa khách hàng và nhà bán hàng
 
 - **Là:** `CUSTOMER`, `SELLER`, `ADMIN`
-- **Tôi muốn:** Mở khiếu nại tranh chấp khi đổi trả bị từ chối (`CUSTOMER`), cung cấp phản hồi (`SELLER`) và xem xét xử lý tranh chấp (`ADMIN`)
+- **Tôi muốn:** Mở khiếu nại tranh chấp khi yêu cầu trả hàng bị từ chối (`CUSTOMER`), cung cấp phản hồi (`SELLER`) và ra quyết định cuối (`ADMIN`)
 - **Để:** Có cơ chế trung gian công bằng bảo vệ quyền lợi các bên
 - **Ưu tiên:** P0
-- **Quy tắc liên quan:** BR-AUTH-02
+- **Quy tắc liên quan:** BR-AUTH-02, BR-ORDER-10
 
 ```gherkin
-Scenario: CUSTOMER mở tranh chấp sau khi yêu cầu đổi trả bị từ chối và ADMIN giải quyết
-  Given yêu cầu đổi trả của CUSTOMER bị SELLER từ chối (REJECTED)
-  When CUSTOMER mở khiếu nại tranh chấp (OPEN) và ADMIN tiếp nhận xử lý từ UNDER_REVIEW sang RESOLVED rồi CLOSED
-  Then trạng thái tranh chấp cập nhật đúng luồng và gửi thông báo DISPUTE_UPDATED tới CUSTOMER và SELLER
+Scenario: CUSTOMER mở tranh chấp sau khi yêu cầu trả hàng bị từ chối và ADMIN ra quyết định RESOLVED
+  Given yêu cầu trả hàng của CUSTOMER bị SELLER từ chối (REJECTED) trong thời hạn kháng nghị K ngày
+  When CUSTOMER mở khiếu nại tranh chấp (OPEN) và ADMIN xử lý sang RESOLVED với quyết định chấp thuận hoàn tiền
+  Then hệ thống phát thông báo DISPUTE_OPENED khi mở tranh chấp, kích hoạt hoàn tiền theo quyết định và đóng hồ sơ sang CLOSED
 
 Scenario: Chặn người không liên quan truy cập hoặc đóng hồ sơ tranh chấp
   Given người dùng không phải bên trong giao dịch hoặc không có vai trò ADMIN
@@ -434,5 +478,45 @@ Scenario: SELLER xem thống kê cửa hàng mình và ADMIN xem thống kê to�
 Scenario: Chặn SELLER xem báo cáo toàn nền tảng hoặc báo cáo của cửa hàng khác
   Given SELLER đang đăng nhập hợp lệ
   When SELLER gửi yêu cầu xem thống kê toàn nền tảng hoặc của cửa hàng khác
+  Then hệ thống từ chối với mã lỗi 403
+```
+
+### US-20: Tạo không gian 3D thủ công bằng Manual Room Builder
+
+- **Là:** `CUSTOMER`
+- **Tôi muốn:** Nhập kích thước và bố trí cấu trúc căn phòng thủ công
+- **Để:** Chủ động tạo phòng 3D nhanh chóng ngay cả khi không quét ảnh hoặc khi AI không khả dụng
+- **Ưu tiên:** P1
+- **Quy tắc liên quan:** BR-ROOM-01, BR-AI-05
+
+```gherkin
+Scenario: Tạo phòng thành công bằng Manual Room Builder khi AI không khả dụng
+  Given dịch vụ AI tái dựng không gian hiện không khả dụng
+  When CUSTOMER chọn phương thức MANUAL_BUILDER và nhập kích thước chiều dài, chiều rộng, chiều cao hợp lệ
+  Then hệ thống lưu không gian sống ở trạng thái CONFIRMED với mã phản hồi 201
+
+Scenario: Chặn tạo phòng thủ công khi kích thước nhập không hợp lệ
+  Given CUSTOMER đang tạo phòng bằng phương thức MANUAL_BUILDER
+  When CUSTOMER nhập kích thước bằng 0 hoặc số âm
+  Then hệ thống từ chối tạo phòng với mã lỗi 400
+```
+
+### US-21: Xem và đánh dấu đã đọc thông báo
+
+- **Là:** `CUSTOMER`, `SELLER`, `ADMIN`
+- **Tôi muốn:** Xem danh sách thông báo của mình và đánh dấu đã đọc
+- **Để:** Không bỏ sót biến động về đơn hàng, thanh toán, kiểm duyệt hoặc tiến trình tái dựng phòng
+- **Ưu tiên:** P0
+- **Quy tắc liên quan:** BR-NOTIF-01
+
+```gherkin
+Scenario: Người dùng xem danh sách và đánh dấu đã đọc thông báo của chính mình
+  Given người dùng đã đăng nhập có các thông báo chưa đọc thuộc tài khoản mình
+  When người dùng mở danh sách thông báo và đánh dấu một thông báo là đã đọc
+  Then hệ thống trả về danh sách thông báo và cập nhật trạng thái đã đọc với mã phản hồi 200
+
+Scenario: Chặn người dùng đọc hoặc đánh dấu thông báo của người khác
+  Given người dùng A đã đăng nhập hợp lệ
+  When người dùng A gửi yêu cầu xem hoặc đánh dấu đã đọc thông báo thuộc tài khoản B
   Then hệ thống từ chối với mã lỗi 403
 ```

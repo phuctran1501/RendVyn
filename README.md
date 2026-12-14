@@ -8,7 +8,7 @@ Nền tảng thương mại điện tử đa nhà bán hàng chuyên về nội 
 
 - **Tái dựng không gian 3D không dùng video:** Hỗ trợ 3 phương thức tạo phòng gồm **Manual Room Builder** (nhập kích thước thủ công), **Image Upload** (tải nhiều ảnh từ nhiều góc độ) và **Guided Room Scan** (quét qua camera trên trình duyệt có hướng dẫn, tự động lọc khung hình mờ/thiếu sáng/trùng lặp và chỉ gửi những khung hình cần thiết).
 - **Spatial Commerce:** Liên kết mô hình 3D với sản phẩm và biến thể thực tế (chỉ đồ cần mua `TO_BUY`; đồ đã sở hữu `OWNED` là khối hình đại diện theo kích thước), tính tổng chi phí, cảnh báo hết hàng/đổi giá, đề xuất sản phẩm thay thế và chuyển thẳng từ bản thiết kế sang giỏ hàng.
-- **Thương mại điện tử đa nhà bán hàng:** Quản lý cửa hàng (chờ `ADMIN` duyệt), sản phẩm (kiểm duyệt nội dung chọn lọc), biến thể, tồn kho theo biến thể, giỏ hàng đa cửa hàng, tách đơn theo từng nhà bán hàng, khuyến mãi (`SHOP` và `PLATFORM` phân bổ theo tỷ lệ), thanh toán (`COD` và `ONLINE_SANDBOX` dùng chung một giao dịch cho lượt checkout), theo dõi/hủy/đổi trả từng món, đánh giá sản phẩm, khiếu nại tranh chấp và báo cáo thống kê.
+- **Thương mại điện tử đa nhà bán hàng:** Quản lý cửa hàng (chờ `ADMIN` duyệt), sản phẩm (kiểm duyệt nội dung chọn lọc), biến thể, tồn kho giữ chỗ (`reservedStock`), giỏ hàng đa cửa hàng, tách đơn theo từng nhà bán hàng, khuyến mãi (`SHOP` và `PLATFORM` phân bổ theo tỷ lệ xuống từng dòng hàng), thanh toán (`COD` theo từng đơn con và `ONLINE_SANDBOX` dùng chung một giao dịch cho lượt checkout), theo dõi/hủy/trả hàng và hoàn tiền từng món, đánh giá sản phẩm, khiếu nại tranh chấp và báo cáo thống kê.
 - **Nguyên tắc AI và quyền riêng tư:** AI chỉ hỗ trợ đánh giá chất lượng ảnh, tái dựng không gian, nhận diện cấu trúc và đề xuất sản phẩm thật đang bán; khách hàng phải xác nhận kích thước thực tế trước khi kiểm tra tương thích vật lý; mọi không gian sống và hình ảnh quét phòng luôn riêng tư trong MVP (ảnh chỉ lưu tạm và tự động xóa sau xử lý); hệ thống thương mại điện tử vẫn hoạt động bình thường khi AI không khả dụng.
 
 ---
@@ -22,8 +22,8 @@ Một tài khoản `CUSTOMER` có thể đăng ký mở cửa hàng để trở 
 | Mã vai trò | Tên hiển thị | Phạm vi chính |
 | ---------- | ------------ | ------------- |
 | `GUEST` | Khách vãng lai | Xem, tìm kiếm, so sánh sản phẩm, xem mô hình 3D, đánh giá và trải nghiệm không gian 3D mẫu |
-| `CUSTOMER` | Khách hàng | Tạo/quét nhiều không gian sống riêng tư, lưu và so sánh nhiều phương án thiết kế, dùng AI hỗ trợ, đặt thử nội thất, mua sắm, theo dõi/đổi trả đơn và đánh giá |
-| `SELLER` | Nhà bán hàng | Đăng ký mở cửa hàng, quản lý sản phẩm/biến thể/mô hình 3D/tồn kho, tạo mã giảm giá cửa hàng, xử lý đơn hàng/giao hàng/đổi trả và xem báo cáo |
+| `CUSTOMER` | Khách hàng | Tạo/quét nhiều không gian sống riêng tư, lưu và so sánh nhiều phương án thiết kế, dùng AI hỗ trợ, đặt thử nội thất, mua sắm, theo dõi/trả hàng hoàn tiền và đánh giá |
+| `SELLER` | Nhà bán hàng | Đăng ký mở cửa hàng, quản lý sản phẩm/biến thể/mô hình 3D/tồn kho, tạo mã giảm giá cửa hàng, xử lý đơn hàng/giao hàng/trả hàng và xem báo cáo |
 | `ADMIN` | Quản trị viên | Quản lý tài khoản, duyệt cửa hàng, kiểm duyệt sản phẩm/mô hình 3D/đánh giá, quản lý danh mục/thương hiệu, khuyến mãi nền tảng, giải quyết tranh chấp và thống kê |
 
 ### Lộ trình 3 giai đoạn
@@ -64,7 +64,7 @@ Một tài khoản `CUSTOMER` có thể đăng ký mở cửa hàng để trở 
 | [docs/architecture/rbac-matrix.md](docs/architecture/rbac-matrix.md) | Phân quyền chi tiết theo 4 vai trò và quy tắc sở hữu dữ liệu |
 | [docs/business/enum.md](docs/business/enum.md) | Danh sách enum, vòng đời trạng thái và các loại thông báo |
 | [docs/business/business-rules.md](docs/business/business-rules.md) | Quy tắc nghiệp vụ (`BR-*`) và sơ đồ trạng thái không gian 3D, đơn hàng |
-| [docs/requirements/user-stories.md](docs/requirements/user-stories.md) | User stories kèm kịch bản Gherkin kiểm thử (`US-01` đến `US-19`) |
+| [docs/requirements/user-stories.md](docs/requirements/user-stories.md) | User stories kèm kịch bản Gherkin kiểm thử (`US-01` đến `US-21`) |
 | [KIT.md](KIT.md) | Quy trình từng giai đoạn từ chốt nghiệp vụ đến vận hành |
 | [SETUP.md](SETUP.md) | Yêu cầu công cụ, cài đặt môi trường, Docker và xử lý lỗi thường gặp |
 | [AGENTS.md](AGENTS.md) | Quy ước làm việc cho Antigravity và Claude Code |

@@ -10,7 +10,7 @@ Nguồn chuẩn cho mọi quy tắc nghiệp vụ. Giá trị trạng thái và 
 ## Tài khoản và vai trò
 
 - **BR-AUTH-01:** Một tài khoản `CUSTOMER` có thể đăng ký trở thành `SELLER` kèm thông tin xác minh cửa hàng; khi được `ADMIN` phê duyệt (`APPROVED`), tài khoản sở hữu đồng thời vai trò `CUSTOMER` và `SELLER` (các vai trò không loại trừ lẫn nhau).
-- **BR-AUTH-02:** `CUSTOMER` có quyền mở tranh chấp (`DisputeStatus = OPEN`) khi `SELLER` từ chối yêu cầu đổi trả (`ReturnRequestStatus = REJECTED`) hoặc hai bên không đồng thuận; `ADMIN` tiếp nhận (`UNDER_REVIEW`), giải quyết (`RESOLVED`) và đóng hồ sơ tranh chấp (`CLOSED`).
+- **BR-AUTH-02:** `CUSTOMER` có quyền mở tranh chấp (`DisputeStatus = OPEN`) khi `SELLER` từ chối yêu cầu trả hàng (`ReturnRequestStatus = REJECTED`) hoặc hai bên không đồng thuận, đồng thời gửi thông báo `DISPUTE_OPENED` cho `ADMIN` và `SELLER`. `ADMIN` tiếp nhận (`UNDER_REVIEW`), ra quyết định cuối (`RESOLVED`: chấp thuận hoàn tiền cho `CUSTOMER` — kích hoạt hoàn tiền trong `PaymentStatus` và nhập kho nếu có trả hàng — hoặc giữ nguyên quyết định của `SELLER`) và đóng hồ sơ (`CLOSED`).
 - **BR-AUTH-03:** Hệ thống hỗ trợ đăng ký, đăng nhập và quản lý trạng thái tài khoản (`UserStatus`); tài khoản ở trạng thái `LOCKED` bị từ chối đăng nhập và truy cập mọi API yêu cầu xác thực với mã lỗi `403`.
 
 ## Tạo không gian sống và thu thập dữ liệu
@@ -72,17 +72,17 @@ stateDiagram-v2
 - **BR-CATALOG-02:** Mỗi sản phẩm quản lý theo biến thể (`ProductVariantStatus`) gồm màu sắc, chất liệu, kích thước, giá bán; cho phép dùng chung mô hình 3D theo sản phẩm hoặc nhóm kích thước (không bắt buộc mỗi biến thể màu/chất liệu có file 3D riêng), nhưng kích thước mô hình 3D phải tương ứng với thông số thực tế của sản phẩm.
 - **BR-CATALOG-03:** Mọi người dùng (`GUEST`, `CUSTOMER`) đều có thể tìm kiếm, lọc, so sánh, sắp xếp, phân trang danh sách sản phẩm, xem chi tiết sản phẩm, mô hình 3D, thông tin cửa hàng, đánh giá sản phẩm và trải nghiệm không gian 3D mẫu.
 - **BR-CATALOG-04:** `CUSTOMER` có thể thêm hoặc xóa sản phẩm trong danh sách sản phẩm yêu thích của mình.
-- **BR-CATALOG-05:** `SELLER` đăng ký mở cửa hàng kèm thông tin xác minh ở trạng thái `PENDING_APPROVAL`; chỉ khi `ADMIN` duyệt sang `APPROVED` mới được đăng bán sản phẩm. `ADMIN` có quyền tạm khóa cửa hàng vi phạm (`SUSPENDED`) và mở khóa lại (`APPROVED`).
+- **BR-CATALOG-05:** `SELLER` đăng ký mở cửa hàng kèm thông tin xác minh ở trạng thái `PENDING_APPROVAL`; chỉ khi `ADMIN` duyệt sang `APPROVED` mới được đăng bán sản phẩm. Khi `ADMIN` tạm khóa cửa hàng vi phạm sang `SUSPENDED`, toàn bộ sản phẩm của cửa hàng bị ẩn khỏi sàn và không cho đặt đơn mới; các đơn hàng đã tạo trước đó vẫn tiếp tục xử lý giao nhận và trả hàng bình thường (trường hợp cửa hàng ngừng hợp tác, `ADMIN` xử lý qua luồng tranh chấp).
 - **BR-CATALOG-06:** Sản phẩm mới tạo ở trạng thái `PENDING_REVIEW` chờ `ADMIN` kiểm duyệt sang `ACTIVE`. Khi sản phẩm đang `ACTIVE`, hệ thống chỉ chuyển lại về `PENDING_REVIEW` nếu `SELLER` sửa hình ảnh, mô hình 3D hoặc thông số kích thước; việc cập nhật giá bán hoặc tồn kho không ẩn sản phẩm.
 - **BR-CATALOG-07:** Tình trạng hết hàng của sản phẩm được suy ra động khi tổng tồn kho khả dụng của tất cả biến thể `ACTIVE` bằng `0`, không lưu thành trạng thái trong `ProductStatus`.
 
 ## Quản lý tồn kho
 
-- **BR-INV-01:** Tồn kho được quản lý theo từng biến thể sản phẩm; hệ thống tự động cập nhật số lượng hàng có thể bán khi phát sinh giao dịch.
-- **BR-INV-02:** Không cho phép thêm vượt quá hoặc đặt mua vượt quá số lượng tồn kho khả dụng tại thời điểm tạo đơn.
-- **BR-INV-03:** Khi khách hàng tạo đơn (cả `COD` và `ONLINE_SANDBOX`), hệ thống giữ/trừ tồn kho khả dụng ngay cho các biến thể trong đơn để tránh bán trùng.
-- **BR-INV-04:** Khi đơn hàng bị hủy trước khi bàn giao đơn vị vận chuyển hoặc giao dịch `ONLINE_SANDBOX` hết hạn thanh toán (`EXPIRED`), hệ thống tự động giải phóng số lượng tồn kho đang giữ.
-- **BR-INV-05:** Đối với hàng đã bàn giao đơn vị vận chuyển (`SHIPPING` trở đi), chỉ nhập lại tồn kho khi hàng thực tế được xác nhận hoàn về kho của nhà bán hàng (`ReturnRequestStatus = ITEM_RETURNED` hoặc hàng giao thất bại hoàn về cửa hàng).
+- **BR-INV-01:** Tồn kho được quản lý theo từng biến thể sản phẩm bằng cơ chế giữ chỗ (`availableStock = totalStock - reservedStock`); hệ thống tự động cập nhật số lượng khả dụng khi phát sinh giao dịch.
+- **BR-INV-02:** Không cho phép thêm vượt quá hoặc đặt mua vượt quá `availableStock` tại thời điểm tạo đơn.
+- **BR-INV-03:** Khi khách hàng tạo đơn (cả `COD` và `ONLINE_SANDBOX`), hệ thống tăng `reservedStock` ngay cho các biến thể trong đơn (chưa trừ `totalStock`) để tránh bán trùng.
+- **BR-INV-04:** Khi đơn hàng bị hủy trước khi bàn giao đơn vị vận chuyển hoặc giao dịch `ONLINE_SANDBOX` hết hạn thanh toán (`EXPIRED`), hệ thống tự động giảm `reservedStock` tương ứng.
+- **BR-INV-05:** Khi bàn giao đơn vị vận chuyển (`SHIPPING`), hệ thống trừ thật `totalStock` và giảm `reservedStock` tương ứng; chỉ cộng lại `totalStock` khi hàng thực tế được xác nhận hoàn về kho của nhà bán hàng (`ReturnRequestStatus = ITEM_RETURNED` hoặc `OrderStatus = RETURNED_TO_SELLER`).
 
 ## Giỏ hàng và đặt hàng
 
@@ -98,40 +98,42 @@ stateDiagram-v2
   SHIPPING --> DELIVERED: Cập nhật đã giao hàng
   SHIPPING --> DELIVERY_FAILED: Giao hàng thất bại
   DELIVERY_FAILED --> SHIPPING: Giao lại
-  DELIVERY_FAILED --> [*]: Kết thúc nếu không giao lại được
-  DELIVERED --> COMPLETED: CUSTOMER xác nhận nhận hàng hoặc tự động sau N ngày
+  DELIVERY_FAILED --> RETURNED_TO_SELLER: Không giao lại được, hàng hoàn về kho
+  RETURNED_TO_SELLER --> [*]
+  DELIVERED --> COMPLETED: CUSTOMER xác nhận nhận hàng hoặc tự động sau N ngày (khi không có ReturnRequest/Dispute mở)
   COMPLETED --> [*]
   CANCELLED --> [*]
 ```
 
 - **BR-CART-01:** `CUSTOMER` có thể thêm, xóa, cập nhật số lượng và chọn biến thể trong giỏ hàng chứa sản phẩm từ nhiều `SELLER`; không bắt buộc sử dụng AI hoặc thiết kế 3D mới được mua hàng.
 - **BR-CART-02:** `CUSTOMER` có thể chọn từng sản phẩm hoặc từng nhóm sản phẩm trong giỏ hàng để đặt mua; hệ thống tính tổng tiền hàng, phí vận chuyển và giảm giá theo phần được chọn.
-- **BR-CART-03:** Trước khi tạo đơn hàng, hệ thống phải kiểm tra lại giá bán hiện hành, `ProductStatus`/`ProductVariantStatus` (`ACTIVE`) và tồn kho khả dụng của từng biến thể; nếu có thay đổi hoặc không đủ hàng, phải báo rõ và chặn đặt đơn (`409`).
+- **BR-CART-03:** Trước khi tạo đơn hàng, hệ thống phải kiểm tra lại giá bán hiện hành, `ProductStatus`/`ProductVariantStatus` (`ACTIVE`) và `availableStock` của từng biến thể; nếu có thay đổi hoặc không đủ hàng, phải báo rõ và chặn đặt đơn (`409`).
 - **BR-ORDER-01:** Khi đặt hàng từ giỏ chứa sản phẩm của nhiều nhà bán hàng, hệ thống tự động phân tách thành từng đơn hàng độc lập theo mỗi `SELLER`.
-- **BR-ORDER-02:** Tại thời điểm đặt hàng, đơn hàng phải lưu snapshot thông tin sản phẩm, biến thể, kích thước, giá bán và giảm giá; mọi chỉnh sửa sản phẩm của `SELLER` sau đó không làm thay đổi dữ liệu đơn hàng đã tạo.
+- **BR-ORDER-02:** Tại thời điểm đặt hàng, đơn hàng phải lưu snapshot thông tin sản phẩm, biến thể, kích thước, giá bán, giảm giá đã phân bổ tới từng dòng hàng (`allocatedDiscount`) và phí vận chuyển; mọi chỉnh sửa sản phẩm của `SELLER` sau đó không làm thay đổi dữ liệu đơn hàng đã tạo.
 - **BR-ORDER-03:** Hệ thống phải ngăn chặn tạo đơn hàng trùng lặp (chống gửi lặp yêu cầu đặt hàng).
 - **BR-ORDER-04:** `CUSTOMER` chỉ được hủy đơn khi đơn chưa bàn giao cho đơn vị vận chuyển (`PENDING_CONFIRMATION`, `CONFIRMED`, `PREPARING`).
 - **BR-ORDER-05:** Trong MVP, chưa tích hợp API đơn vị vận chuyển thực tế; `SELLER` cập nhật thông tin và trạng thái vận chuyển thủ công.
-- **BR-ORDER-06:** Yêu cầu đổi trả/hoàn tiền (`ReturnRequestStatus`) là thực thể riêng theo từng món hàng trong đơn ở trạng thái `DELIVERED`; `SELLER` tiếp nhận và chấp thuận (`APPROVED`) hoặc từ chối (`REJECTED`) đối với đơn hàng thuộc cửa hàng mình.
+- **BR-ORDER-06:** Yêu cầu trả hàng và hoàn tiền (`ReturnRequestStatus`) là thực thể riêng theo từng món hàng trong đơn ở trạng thái `DELIVERED` (MVP không hỗ trợ đổi sang sản phẩm/biến thể khác); `SELLER` tiếp nhận và chấp thuận (`APPROVED`) hoặc từ chối (`REJECTED`) đối với đơn hàng thuộc cửa hàng mình.
 - **BR-ORDER-07:** Phí vận chuyển trong MVP được tính riêng cho từng đơn hàng của mỗi `SELLER` theo khu vực dựa trên địa chỉ nhận hàng của khách hàng.
 - **BR-ORDER-08:** Đơn hàng dùng phương thức `ONLINE_SANDBOX` chỉ hiển thị cho `SELLER` xử lý xác nhận sau khi `PaymentStatus = PAID`.
-- **BR-ORDER-09:** `SELLER` có quyền từ chối đơn ở `PENDING_CONFIRMATION` hoặc hủy đơn ở `CONFIRMED`/`PREPARING` (bắt buộc nhập lý do); khi đó hệ thống giải phóng tồn kho và kích hoạt hoàn tiền nếu đơn đã `PAID`.
-- **BR-ORDER-10:** Khi đơn ở trạng thái `DELIVERED`, nếu `CUSTOMER` không xác nhận nhận hàng và không có yêu cầu đổi trả đang mở sau `N` ngày, hệ thống tự động chuyển đơn sang `COMPLETED`; khi đã `COMPLETED` thì đơn kết thúc, không mở yêu cầu đổi trả mới.
+- **BR-ORDER-09:** `SELLER` có quyền từ chối đơn ở `PENDING_CONFIRMATION` hoặc hủy đơn ở `CONFIRMED`/`PREPARING` (bắt buộc nhập lý do); khi đó hệ thống giảm `reservedStock` và kích hoạt hoàn tiền nếu đơn đã `PAID`.
+- **BR-ORDER-10:** Khi đơn ở trạng thái `DELIVERED` đang có `ReturnRequest` hoặc `Dispute` chưa đóng thì tạm dừng bộ đếm `N` ngày tự chuyển `COMPLETED`. Nếu `ReturnRequest` bị `REJECTED`, đơn giữ ở `DELIVERED` thêm `K` ngày để `CUSTOMER` mở tranh chấp nếu muốn; hết thời hạn `N` ngày (không có yêu cầu mở) hoặc `K` ngày (không mở tranh chấp) hoặc tranh chấp đóng theo hướng giữ quyết định của `SELLER` thì đơn tự động chuyển sang `COMPLETED` và kết thúc hẳn.
+- **BR-ORDER-11:** Khi đơn ở `DELIVERY_FAILED` không giao lại được và hàng hoàn thực tế về kho, đơn chuyển sang trạng thái cuối `RETURNED_TO_SELLER`, nhập lại `totalStock` (`BR-INV-05`) và nếu đơn đã `PAID` thì kích hoạt hoàn tiền toàn phần trong `PaymentStatus`.
 
 ## Thanh toán
 
-- **BR-PAY-01:** MVP hỗ trợ hai phương thức thuộc `PaymentMethod`: `COD` và `ONLINE_SANDBOX` (môi trường thử nghiệm, không giao dịch tiền thật, không ví điện tử nội bộ, không đối soát/giải ngân tự động). Một lượt checkout nhiều đơn con dùng chung một giao dịch thanh toán `ONLINE_SANDBOX`.
-- **BR-PAY-02:** `PaymentStatus` được quản lý độc lập với `OrderStatus`; mọi giao dịch thanh toán đều phải lưu lịch sử. Với `COD`, `PaymentStatus` chuyển `PENDING → PAID` khi đơn hàng đạt trạng thái `DELIVERED`.
+- **BR-PAY-01:** MVP hỗ trợ hai phương thức thuộc `PaymentMethod`: `COD` và `ONLINE_SANDBOX` (môi trường thử nghiệm, không giao dịch tiền thật, không ví điện tử nội bộ, không đối soát/giải ngân tự động). Một lượt checkout nhiều đơn con dùng **1 giao dịch `ONLINE_SANDBOX` chung** (gắn tới các đơn con); còn **`COD` tạo 1 giao dịch riêng cho từng đơn con**.
+- **BR-PAY-02:** `PaymentStatus` được quản lý độc lập với `OrderStatus`; mọi giao dịch thanh toán đều phải lưu lịch sử. Với `COD`, giao dịch riêng của từng đơn con chuyển `PENDING → PAID` khi chính đơn con đó đạt trạng thái `DELIVERED`.
 - **BR-PAY-03:** Hệ thống xử lý thông báo kết quả (callback/webhook) từ cổng thanh toán Sandbox để cập nhật thành công (`PAID`), thất bại (`FAILED`) hoặc hết hạn (`EXPIRED`).
 - **BR-PAY-04:** Ngăn chặn ghi nhận giao dịch trùng lặp khi nhận thông báo lặp từ cổng thanh toán.
-- **BR-PAY-05:** Thực hiện hoàn tiền toàn phần (`REFUNDED`) hoặc một phần (`PARTIALLY_REFUNDED` cho đơn con bị hủy hoặc một số món được chấp thuận đổi trả) khi giao dịch đã ở trạng thái `PAID`.
+- **BR-PAY-05:** Thực hiện hoàn tiền toàn phần (`REFUNDED`) hoặc một phần (`PARTIALLY_REFUNDED`) khi giao dịch đã `PAID` có đơn con bị hủy, giao thất bại hoàn kho (`RETURNED_TO_SELLER`), hoặc trả hàng được chấp thuận (`ReturnRequest`/`Dispute`). Khi trả từng món hợp lệ, số tiền hoàn bằng giá trị thực trả của món đó (`subtotal - allocatedDiscount`, không hoàn phí vận chuyển trừ khi trả toàn bộ đơn do lỗi của cửa hàng).
 
 ## Khuyến mãi
 
 - **BR-PROMO-01:** `SELLER` tạo mã giảm giá phạm vi `SHOP` cho cửa hàng của mình; `ADMIN` tạo chương trình giảm giá phạm vi `PLATFORM`.
 - **BR-PROMO-02:** Khuyến mãi hỗ trợ `DiscountType` là `FIXED_AMOUNT` hoặc `PERCENTAGE`, kèm thời hạn hiệu lực, giá trị đơn hàng tối thiểu và giới hạn lượt sử dụng.
 - **BR-PROMO-03:** Hệ thống kiểm tra đầy đủ điều kiện áp dụng mã giảm giá trước khi xác nhận đơn hàng.
-- **BR-PROMO-04:** Mỗi đơn hàng được áp dụng tối đa 1 mã `SHOP` và 1 mã `PLATFORM` (không cộng dồn nhiều mã cùng phạm vi; không triển khai Flash Sale, tích điểm thành viên hoặc khuyến mãi kết hợp nhiều tầng). Khi checkout tách nhiều đơn con, số tiền giảm của mã `PLATFORM` được phân bổ theo tỷ lệ giá trị hàng của từng đơn con.
+- **BR-PROMO-04:** Mỗi đơn hàng được áp dụng tối đa 1 mã `SHOP` và 1 mã `PLATFORM` (không cộng dồn nhiều mã cùng phạm vi; không triển khai Flash Sale, tích điểm thành viên hoặc khuyến mãi kết hợp nhiều tầng). Khi checkout tách nhiều đơn con, mức giảm của mã `PLATFORM` được phân bổ theo tỷ lệ giá trị hàng của từng đơn con, và cả giảm giá `SHOP` lẫn `PLATFORM` đều phân bổ tiếp xuống từng dòng sản phẩm (`OrderItem`) theo tỷ lệ giá trị dòng hàng để làm căn cứ hoàn tiền từng món.
 
 ## Đánh giá sản phẩm
 
@@ -142,15 +144,16 @@ stateDiagram-v2
 
 ## Spatial Commerce
 
-- **BR-SPATIAL-01:** Trong bản thiết kế không gian sống (`PENDING_CONFIRMATION` hoặc `CONFIRMED`), chỉ các đồ nội thất dự định mua (`TO_BUY`) bắt buộc liên kết với sản phẩm và biến thể thực tế đang bán, hiển thị giá bán và tồn kho khả dụng; đồ khách đã sở hữu (`OWNED`) là khối hình đại diện theo kích thước thực tế để kiểm tra bố cục và va chạm.
+- **BR-SPATIAL-01:** Trong bản thiết kế không gian sống (`PENDING_CONFIRMATION` hoặc `CONFIRMED`), chỉ các đồ nội thất dự định mua (`TO_BUY`) bắt buộc liên kết với sản phẩm và biến thể thực tế đang bán, hiển thị giá bán và `availableStock`; đồ khách đã sở hữu (`OWNED`) là khối hình đại diện theo kích thước thực tế để kiểm tra bố cục và va chạm.
 - **BR-SPATIAL-02:** Bản thiết kế phân biệt nội thất theo `DesignItemOwnership`: `OWNED` (đã sở hữu) và `TO_BUY` (cần mua); hệ thống chỉ tính tổng chi phí cho các sản phẩm `TO_BUY`.
-- **BR-SPATIAL-03:** Hệ thống cảnh báo trong bản thiết kế khi sản phẩm `TO_BUY` hết hàng (tồn kho biến thể khả dụng bằng `0`), ngừng kinh doanh (`DISCONTINUED`), tạm ẩn (`INACTIVE`) hoặc có thay đổi giá bán so với lúc đặt thử.
+- **BR-SPATIAL-03:** Hệ thống cảnh báo trong bản thiết kế khi sản phẩm `TO_BUY` hết hàng (tồn kho biến thể `availableStock` bằng `0`), ngừng kinh doanh (`DISCONTINUED`), tạm ẩn (`INACTIVE`) hoặc có thay đổi giá bán so với lúc đặt thử.
 - **BR-SPATIAL-04:** Khi có sản phẩm không khả dụng hoặc vượt ngân sách, hệ thống đề xuất sản phẩm thay thế phù hợp với kích thước không gian và ngân sách.
 - **BR-SPATIAL-05:** `CUSTOMER` có thể chuyển toàn bộ hoặc một phần sản phẩm `TO_BUY` trong bản thiết kế sang giỏ hàng để đặt mua.
 - **BR-SPATIAL-06:** `CUSTOMER` có thể tạo nhiều không gian sống, lưu và so sánh nhiều phương án thiết kế trên cùng một không gian (di chuyển, xoay, thêm/xóa nội thất và đổi biến thể).
 
-## Báo cáo và thống kê
+## Thông báo và báo cáo thống kê
 
+- **BR-NOTIF-01:** Mọi người dùng đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`) chỉ được xem danh sách và đánh dấu đã đọc thông báo gửi tới chính mình; truy cập thông báo của người dùng khác bị chặn với mã `403`.
 - **BR-REPORT-01:** `SELLER` được xem thống kê doanh thu, số lượng đơn hàng, sản phẩm bán chạy và tình trạng tồn kho thuộc cửa hàng mình.
 - **BR-REPORT-02:** `ADMIN` được xem thống kê số lượng người dùng, cửa hàng, sản phẩm, đơn hàng, tổng giá trị giao dịch và danh sách báo cáo vi phạm toàn nền tảng.
 
@@ -161,7 +164,7 @@ stateDiagram-v2
 
 ## Chưa chốt
 
-- Giá trị `N` ngày tự động chuyển đơn từ `DELIVERED` sang `COMPLETED` (và đồng thời là thời hạn tối đa để gửi yêu cầu đổi trả).
+- Giá trị `N` ngày tự động chuyển đơn từ `DELIVERED` sang `COMPLETED` và thời hạn kháng nghị `K` ngày sau khi yêu cầu trả hàng bị `REJECTED`.
 - Thời hạn lưu trữ tạm thời tối đa cho hình ảnh đầu vào (`STORED_TEMPORARILY`) trước khi tự động xóa.
 - Thời hạn hết hạn thanh toán của giao dịch `ONLINE_SANDBOX` trước khi chuyển `EXPIRED`.
 - Giới hạn số lượng khung hình, dung lượng ảnh nén tối đa và số không gian sống mỗi `CUSTOMER`.
