@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Product
@@ -73,6 +73,7 @@ RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng chuyên
 - **Ngôn ngữ hiển thị:** Tiếng Việt.
 - **Tiền tệ:** `VND`.
 - **Múi giờ hiển thị:** `UTC+7` (dữ liệu thời gian lưu chuẩn `UTC`).
+- **Stack kỹ thuật (tóm tắt):** Next.js (App Router) + NestJS + TypeScript + Prisma + PostgreSQL + Stripe Test Mode (chi tiết tại [STACK.md](STACK.md)).
 
 ## Capabilities and Constraints
 
@@ -134,4 +135,4 @@ _Chưa điền._
 - Mốc thời gian cụ thể cho dự án (demo, nộp bài, bảo vệ, ra mắt).
 - Cách tạo tài khoản `ADMIN` (seed sẵn hay được cấp quyền).
 - Định hướng thương hiệu (`Brand Commitments`) và nguyên tắc sản phẩm (`Product Principles`).
-- Công nghệ, framework, CSDL, cổng thanh toán Sandbox cụ thể và nơi triển khai (chốt ở giai đoạn 2).
+- Các hạng mục công nghệ còn mở (thư viện 3D, thư viện UI FE, lưu file 3D & ảnh quét phòng tạm TTL, nhà cung cấp AI/DB/Email cụ thể, cơ chế tìm kiếm bằng hình ảnh) — theo dõi tại [STACK.md](STACK.md).
