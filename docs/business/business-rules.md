@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Quy tắc nghiệp vụ
@@ -154,6 +154,10 @@ stateDiagram-v2
 ## Thông báo và báo cáo thống kê
 
 - **BR-NOTIF-01:** Mọi người dùng đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`) chỉ được xem danh sách và đánh dấu đã đọc thông báo gửi tới chính mình; truy cập thông báo của người dùng khác bị chặn với mã `403`.
+- **BR-NOTIF-02:** Hệ thống tách biệt 3 kênh để tránh spam chuông thông báo:
+  - **Thông báo trên chuông** (lưu CSDL, có trạng thái đã đọc/chưa đọc, thuộc 12 mã `NotificationType` trong `enum.md` và đẩy realtime qua Socket.IO): chỉ tạo cho sự kiện bất đồng bộ quan trọng từ hệ thống hoặc vai trò khác tác động; riêng `ORDER_CANCELLED` chỉ gửi cho bên còn lại (không gửi lại cho người tự hủy).
+  - **Toast / cập nhật trạng thái UI tức thời** (không lưu bản ghi chuông): thao tác người dùng vừa thực hiện (thêm vào giỏ hàng, đặt hàng thành công, lưu địa chỉ...), cảnh báo thiếu góc quét camera và cập nhật tiến trình tái dựng phòng 3D (hiển thị theo `RoomSpaceStatus` kèm đẩy realtime khi đang mở ứng dụng).
+  - **Badge đếm trên Admin Dashboard** (truy vấn trực tiếp theo trạng thái, không tạo bản ghi chuông): số sản phẩm chờ duyệt (`PENDING_REVIEW`) và số đánh giá bị báo cáo (`REPORTED`).
 - **BR-REPORT-01:** `SELLER` được xem thống kê doanh thu, số lượng đơn hàng, sản phẩm bán chạy và tình trạng tồn kho thuộc cửa hàng mình.
 - **BR-REPORT-02:** `ADMIN` được xem thống kê số lượng người dùng, cửa hàng, sản phẩm, đơn hàng, tổng giá trị giao dịch và danh sách báo cáo vi phạm toàn nền tảng.
 

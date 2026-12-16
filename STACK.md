@@ -27,7 +27,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 | Lập lịch job | `@nestjs/schedule` (dev) + GitHub Actions scheduled workflow gọi endpoint nội bộ bảo vệ bằng `CRON_SECRET` khi deploy trên Render gói free | Chốt khi khởi tạo | [ADR-0009](docs/dev-logs/adr/0009-deployment-vercel-and-render.md) |
 | Thanh toán | COD + Stripe Test Mode (webhook, idempotency, partial/full refund) | Chốt khi khởi tạo | [ADR-0007](docs/dev-logs/adr/0007-payment-stripe-sandbox.md) |
 | AI | `AiModule` dạng adapter trong BE (ưu tiên Gemini API / OpenAI-compatible, timeout, structured output & fallback; AI vision/3D Phase 3 quyết định sau) | Chốt khi khởi tạo | [ADR-0008](docs/dev-logs/adr/0008-ai-adapter-module.md) |
-| Realtime | Không dùng ở MVP (dùng polling/refetch qua TanStack Query cho chuông thông báo) | — | — |
+| Realtime | Socket.IO (`@nestjs/websockets`, `@nestjs/platform-socket.io`, `socket.io-client`) với `transports: ['websocket', 'polling']` (ưu tiên WebSocket, tự fallback HTTP long-polling) cho thông báo chuông & trạng thái xử lý nền | Chốt khi khởi tạo | [ADR-0010](docs/dev-logs/adr/0010-realtime-socketio-fallback.md) |
 | Kiểm thử | BE: Jest + Supertest trên DB test riêng (bắt buộc mock/adapter cho Stripe, AI, Cloudinary, không gọi mạng thật trong CI); FE: lint + build + playwright-cli | Chốt khi khởi tạo | — |
 | Deploy FE | Vercel | — | [ADR-0009](docs/dev-logs/adr/0009-deployment-vercel-and-render.md) |
 | Deploy BE | Render | — | [ADR-0009](docs/dev-logs/adr/0009-deployment-vercel-and-render.md) |
@@ -43,7 +43,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 
 - **Framework & Ngôn ngữ:** `next` (App Router), `react`, `react-dom`, `typescript`
 - **Styling & Icon & Motion:** `tailwindcss`, `lucide-react`, `framer-motion`
-- **Server state & HTTP:** `@tanstack/react-query`, `axios`
+- **Server state, HTTP & Realtime:** `@tanstack/react-query`, `axios`, `socket.io-client`
 - **Form & Validate & Ngày giờ:** `react-hook-form`, `@hookform/resolvers`, `zod`, `dayjs` (locale `vi`)
 - **Công cụ dev & Chất lượng:** `eslint`, `prettier`
 - *(Thư viện 3D và thư viện UI component bổ sung sau khi chốt ở mục Chưa chốt.)*
@@ -53,7 +53,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 - **Framework & Ngôn ngữ:** `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/config`, `typescript`
 - **CSDL & ORM & Cache:** `@prisma/client`, `prisma` (v6), driver Redis tùy chọn (`ioredis`; `@nestjs/bullmq` chỉ cài khi bật hàng đợi xử lý bất đồng bộ ở Phase 3)
 - **Validate & Tài liệu API:** `class-validator`, `class-transformer`, `@nestjs/swagger`
-- **Bảo mật, Xác thực & Lập lịch:** `@nestjs/jwt`, `@nestjs/passport`, `passport`, `passport-jwt`, `bcrypt`, `helmet`, `@nestjs/throttler`, `@nestjs/schedule` *(không cài gói `cors` rời vì dùng `app.enableCors()` tích hợp sẵn trong NestJS)*
+- **Bảo mật, Xác thực, Realtime & Lập lịch:** `@nestjs/jwt`, `@nestjs/passport`, `passport`, `passport-jwt`, `bcrypt`, `helmet`, `@nestjs/throttler`, `@nestjs/websockets`, `@nestjs/platform-socket.io`, `socket.io`, `@nestjs/schedule` *(không cài gói `cors` rời vì dùng `app.enableCors()` tích hợp sẵn trong NestJS; `@socket.io/redis-adapter` chỉ cần khi scale nhiều instance)*
 - **Upload & Lưu ảnh:** `multer`, `cloudinary` *(hỗ trợ `STORAGE_DRIVER=local` fallback khi dev offline)*
 - **Email:** `nodemailer` (kết nối Mailpit local khi dev) và SDK/HTTP client cho Resend hoặc Brevo khi deploy
 - **Thanh toán:** `stripe` (Test Mode)
@@ -69,7 +69,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 - **JavaScript thuần / CommonJS:** Chọn TypeScript cả FE và BE để giảm lỗi kiểu dữ liệu khi nghiệp vụ phức tạp.
 - **React 19 + Vite / React Router 7 (preset):** Đã thay bằng Next.js (App Router).
 - **Chuyển khoản thủ công VietQR (preset):** Không đáp ứng yêu cầu cổng thanh toán trực tuyến Sandbox, webhook và hoàn tiền tự động; đã thay bằng Stripe Test Mode.
-- **Socket.IO / SSE ở MVP:** Không có chat realtime hay livestream trong MVP; chuông thông báo dùng polling/refetch qua TanStack Query.
+- **Chat trực tiếp / Livestream qua WebSocket ở MVP:** Nằm ngoài phạm vi MVP; Socket.IO chỉ dùng để đẩy thông báo trên chuông và trạng thái xử lý nền.
 - **Upload hoặc lưu trữ file video căn phòng:** Loại bỏ hoàn toàn theo cập nhật nghiệp vụ (dùng `MANUAL_BUILDER`, `IMAGE_UPLOAD`, `GUIDED_SCAN`).
 - **Script Node gọi HTTP test trực tiếp vào DB dùng chung (preset):** Thay bằng Jest + Supertest chạy trên DB test riêng để không làm bẩn dữ liệu.
 
@@ -80,6 +80,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 - **Phân tầng Backend (NestJS):** Thay đổi từ cấu trúc 5 file Express trong preset sang cấu trúc module NestJS (`<module>.module.ts`, `<module>.controller.ts`, `<module>.service.ts`, `<module>.repository.ts`, `dto/`). Controller không chứa nghiệp vụ; chỉ Repository gọi Prisma (ngoại lệ Service mở `prisma.$transaction` cho thao tác nhiều bảng như tách đơn, giữ `reservedStock`, thanh toán/hoàn tiền).
 - **Chuẩn Response & Lỗi BE:** Giữ envelope thống nhất `{ success, message, data }` (danh sách trả `data.items` và `data.pagination`), validation toàn cục bằng `ValidationPipe` (`whitelist: true`), bắt lỗi Prisma/nghiệp vụ thống nhất qua Exception Filter và `AppError` / Nest `HttpException`.
 - **Xác thực & Phân quyền BE:** Kết hợp `JwtAuthGuard` và `RolesGuard` kiểm tra cả vai trò (`GUEST`, `CUSTOMER`, `SELLER`, `ADMIN`), trạng thái tài khoản (`ACTIVE`/`LOCKED`) và quyền sở hữu tài nguyên trên server.
+- **Realtime (Socket.IO):** Gateway xác thực JWT ngay tại `auth` handshake, tự động join room riêng `user:<userId>` (không broadcast chéo người dùng), cấu hình `transports: ['websocket', 'polling']` để tự fallback HTTP long-polling khi mạng/proxy chặn WebSocket hoặc khi Render cold-start.
 - **Hợp đồng Webhook & Idempotency:** Route webhook Stripe phải giữ `rawBody` để xác minh chữ ký; ghi nhận thanh toán và hoàn tiền phải có cơ chế idempotency chống xử lý trùng.
 - **Tài liệu API:** `docs/api-spec/api-spec.md` vẫn là nguồn chuẩn cho contract FE–BE; `@nestjs/swagger` dùng để xem và thử nghiệm API khi dev.
 - **Quy ước Frontend (Next.js App Router):** Component không gọi `axios` trực tiếp, mọi request đi qua `src/api/<module>Api.ts` dùng chung `axiosClient` (tự gắn Bearer token và refresh khi gặp 401). Enum, route, role, status quản lý tập trung tại `src/constants/` và giữ khớp với `docs/business/enum.md`. Server state dùng TanStack Query; form dùng `react-hook-form` + `zod`.

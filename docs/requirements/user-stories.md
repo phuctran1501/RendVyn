@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # User stories và tiêu chí chấp nhận
@@ -41,7 +41,7 @@ Scenario: Yêu cầu quét bổ sung khi thiếu góc nhìn hoặc chất lượ
   Given không gian sống đang ở trạng thái CAPTURING với phương thức GUIDED_SCAN
   When hệ thống phát hiện thiếu góc nhìn hoặc khung hình chưa đạt chất lượng
   Then trạng thái không gian chuyển sang NEEDS_MORE_INPUT
-  And hệ thống tạo thông báo ROOM_SCAN_INCOMPLETE hướng dẫn quét bổ sung
+  And hệ thống hiển thị hướng dẫn quét bổ sung ngay trên giao diện mà không tạo thông báo spam trên chuông
 ```
 
 ### US-02: Tạo không gian 3D bằng Image Upload
@@ -200,7 +200,7 @@ Scenario: Chặn SELLER chưa duyệt hoặc bị khóa đăng bán sản phẩm
 Scenario: SELLER tạo sản phẩm mới kèm biến thể dùng chung mô hình 3D và chờ ADMIN duyệt
   Given SELLER có cửa hàng ở trạng thái APPROVED
   When SELLER tạo sản phẩm mới kèm các biến thể màu sắc/chất liệu dùng chung mô hình 3D khớp kích thước thực
-  Then sản phẩm được tạo ở trạng thái PENDING_REVIEW và gửi thông báo PRODUCT_PENDING_REVIEW tới ADMIN
+  Then sản phẩm được tạo ở trạng thái PENDING_REVIEW và cập nhật số lượng chờ duyệt trên Admin Dashboard
 
 Scenario: ADMIN kiểm duyệt sản phẩm từ PENDING_REVIEW sang ACTIVE
   Given sản phẩm đang ở trạng thái PENDING_REVIEW
@@ -507,13 +507,19 @@ Scenario: Chặn tạo phòng thủ công khi kích thước nhập không hợp
 - **Tôi muốn:** Xem danh sách thông báo của mình và đánh dấu đã đọc
 - **Để:** Không bỏ sót biến động về đơn hàng, thanh toán, kiểm duyệt hoặc tiến trình tái dựng phòng
 - **Ưu tiên:** P0
-- **Quy tắc liên quan:** BR-NOTIF-01
+- **Quy tắc liên quan:** BR-NOTIF-01, BR-NOTIF-02
 
 ```gherkin
 Scenario: Người dùng xem danh sách và đánh dấu đã đọc thông báo của chính mình
   Given người dùng đã đăng nhập có các thông báo chưa đọc thuộc tài khoản mình
   When người dùng mở danh sách thông báo và đánh dấu một thông báo là đã đọc
   Then hệ thống trả về danh sách thông báo và cập nhật trạng thái đã đọc với mã phản hồi 200
+
+Scenario: Phân biệt sự kiện tạo thông báo trên chuông và thao tác không tạo bản ghi chuông
+  Given hồ sơ đăng ký mở cửa hàng của SELLER đang ở trạng thái PENDING_APPROVAL
+  When ADMIN từ chối hồ sơ cửa hàng thành REJECTED, đồng thời CUSTOMER thêm sản phẩm vào giỏ hàng và một căn phòng hoàn tất tái dựng 3D
+  Then hệ thống tạo thông báo trên chuông loại SHOP_APPROVAL_UPDATED trong CSDL cho SELLER
+  And không tạo bản ghi thông báo trên chuông cho thao tác thêm vào giỏ hàng hay tiến trình tái dựng phòng 3D
 
 Scenario: Chặn người dùng đọc hoặc đánh dấu thông báo của người khác
   Given người dùng A đã đăng nhập hợp lệ

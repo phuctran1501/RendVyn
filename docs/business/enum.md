@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Enum và trạng thái
@@ -170,26 +170,35 @@ Quản lý yêu cầu trả hàng và hoàn tiền theo từng món hàng trong 
 
 ## Loại thông báo
 
-| Mã loại                         | Khi nào tạo | Người nhận |
-| ------------------------------- | ----------- | ---------- |
-| `ROOM_RECONSTRUCTION_COMPLETED` | Hệ thống tái dựng xong mô hình 3D và chuyển sang `PENDING_CONFIRMATION` | `CUSTOMER` (chủ sở hữu không gian) |
-| `ROOM_RECONSTRUCTION_FAILED`    | Quá trình tái dựng thất bại và chuyển sang `FAILED` | `CUSTOMER` (chủ sở hữu không gian) |
-| `ROOM_SCAN_INCOMPLETE`          | Hệ thống phát hiện khu vực chưa quét đủ hoặc thiếu thông tin góc nhìn | `CUSTOMER` (chủ sở hữu không gian) |
-| `ORDER_PLACED`                  | Khách hàng đặt hàng thành công | `CUSTOMER` |
-| `NEW_ORDER_FOR_SELLER`          | Có đơn hàng mới hợp lệ cho cửa hàng (với đơn online là sau khi `PAID`) | `SELLER` |
-| `PAYMENT_SUCCEEDED`             | Thanh toán trực tuyến thành công (`PAID`) | `CUSTOMER` |
-| `PAYMENT_FAILED`                | Thanh toán trực tuyến thất bại (`FAILED`) hoặc hết hạn (`EXPIRED`) | `CUSTOMER` |
-| `ORDER_STATUS_CHANGED`          | Trạng thái đơn hàng thay đổi trong luồng xử lý giao nhận | `CUSTOMER` |
-| `ORDER_CANCELLED`               | Đơn hàng bị hủy (`CANCELLED`) | `CUSTOMER`, `SELLER` |
-| `RETURN_REQUEST_CREATED`        | Khách hàng tạo yêu cầu trả hàng/hoàn tiền mới cho sản phẩm trong đơn | `SELLER` |
-| `RETURN_REFUND_PROCESSED`       | Có kết quả xử lý yêu cầu trả hàng hoặc hoàn tiền | `CUSTOMER` |
-| `SHOP_PENDING_APPROVAL`         | Có hồ sơ đăng ký cửa hàng mới chờ duyệt (`PENDING_APPROVAL`) | `ADMIN` |
-| `SHOP_APPROVAL_UPDATED`         | `ADMIN` duyệt (`APPROVED`), từ chối (`REJECTED`) hoặc tạm khóa (`SUSPENDED`) cửa hàng | `SELLER` |
-| `PRODUCT_PENDING_REVIEW`        | Có sản phẩm mới hoặc sửa ảnh/3D/kích thước chờ kiểm duyệt (`PENDING_REVIEW`) | `ADMIN` |
-| `PRODUCT_APPROVAL_UPDATED`      | `ADMIN` duyệt (`ACTIVE`) hoặc từ chối (`REJECTED`) sản phẩm/mô hình 3D | `SELLER` |
-| `REVIEW_REPORTED`               | Có đánh giá bị báo cáo vi phạm (`REPORTED`) chờ kiểm duyệt | `ADMIN` |
-| `DISPUTE_OPENED`                | Có khiếu nại/tranh chấp mới được mở (`OPEN`) | `ADMIN`, `SELLER` |
-| `DISPUTE_UPDATED`               | Có cập nhật trạng thái xử lý tranh chấp từ `ADMIN` | `CUSTOMER`, `SELLER` |
+### Phân biệt 3 kênh thông báo và phản hồi
+
+| Tiêu chí | Toast / UI tức thời (FE) | Badge đếm trên Dashboard | Thông báo trên chuông (`NotificationType`) |
+| --- | --- | --- | --- |
+| **Lưu trữ & trạng thái** | Chỉ hiển thị tạm thời hoặc theo trạng thái màn hình hiện tại, **không lưu CSDL thông báo** | Đếm trực tiếp từ bản ghi nghiệp vụ theo trạng thái, **không tạo bản ghi chuông** | Lưu trong CSDL, có trạng thái đã đọc/chưa đọc, thời gian và liên kết đối tượng; đẩy realtime qua Socket.IO |
+| **Thuộc `NotificationType`?** | Không | Không | Có (12 mã liệt kê bên dưới) |
+| **Khi nào dùng** | Thao tác người dùng vừa bấm; hướng dẫn quét camera; cập nhật tiến trình tái dựng phòng 3D | Danh sách chờ duyệt tần suất cao của `ADMIN` (`PENDING_REVIEW`, `REPORTED`) | Sự kiện bất đồng bộ quan trọng từ hệ thống hoặc vai trò khác tác động mà người nhận cần theo dõi lại |
+| **Ví dụ điển hình** | *Đã thêm vào giỏ hàng*, *Đặt hàng thành công*, *Đã lưu địa chỉ*, thiếu góc quét camera, tiến trình tái dựng phòng 3D | Số sản phẩm chờ duyệt và số đánh giá bị báo cáo trên sidebar Admin | *Hồ sơ mở cửa hàng bị `ADMIN` từ chối* (`SHOP_APPROVAL_UPDATED`), *Đơn hàng đổi trạng thái* (`ORDER_STATUS_CHANGED`), *Đơn mới* (`NEW_ORDER_FOR_SELLER`) |
+
+> **Quy tắc chống spam chuông:**
+> - Các thao tác do chính người dùng vừa thực hiện (thêm vào giỏ hàng, đặt hàng thành công, lưu địa chỉ...) và tiến trình tái dựng phòng 3D không tạo bản ghi trong chuông; riêng tiến trình tái dựng phòng cập nhật qua trạng thái `RoomSpaceStatus` kèm Socket.IO/Toast khi đang mở ứng dụng.
+> - Với `ORDER_CANCELLED`, chỉ tạo thông báo trên chuông cho **bên còn lại** (khách hủy → gửi `SELLER`; shop/hệ thống hủy → gửi `CUSTOMER`), không gửi lại cho chính người vừa bấm hủy.
+
+### Danh sách `NotificationType` (Thông báo trên chuông)
+
+| Mã loại                    | Khi nào tạo | Người nhận |
+| -------------------------- | ----------- | ---------- |
+| `NEW_ORDER_FOR_SELLER`     | Có đơn hàng mới hợp lệ cho cửa hàng (với đơn online là sau khi `PAID`) | `SELLER` |
+| `PAYMENT_SUCCEEDED`        | Thanh toán trực tuyến thành công (`PAID`) | `CUSTOMER` |
+| `PAYMENT_FAILED`           | Thanh toán trực tuyến thất bại (`FAILED`) hoặc hết hạn (`EXPIRED`) | `CUSTOMER` |
+| `ORDER_STATUS_CHANGED`     | Trạng thái đơn hàng thay đổi trong luồng xử lý giao nhận | `CUSTOMER` |
+| `ORDER_CANCELLED`          | Đơn hàng bị hủy (`CANCELLED`) — chỉ gửi cho bên còn lại (không gửi cho bên tự hủy) | `CUSTOMER` hoặc `SELLER` |
+| `RETURN_REQUEST_CREATED`   | Khách hàng tạo yêu cầu trả hàng/hoàn tiền mới cho sản phẩm trong đơn | `SELLER` |
+| `RETURN_REFUND_PROCESSED`  | Có kết quả xử lý yêu cầu trả hàng hoặc hoàn tiền | `CUSTOMER` |
+| `SHOP_PENDING_APPROVAL`    | Có hồ sơ đăng ký cửa hàng mới chờ duyệt (`PENDING_APPROVAL`) | `ADMIN` |
+| `SHOP_APPROVAL_UPDATED`    | `ADMIN` duyệt (`APPROVED`), từ chối (`REJECTED`) hoặc tạm khóa (`SUSPENDED`) cửa hàng | `SELLER` |
+| `PRODUCT_APPROVAL_UPDATED` | `ADMIN` duyệt (`ACTIVE`) hoặc từ chối (`REJECTED`) sản phẩm/mô hình 3D | `SELLER` |
+| `DISPUTE_OPENED`           | Có khiếu nại/tranh chấp mới được mở (`OPEN`) | `ADMIN`, `SELLER` |
+| `DISPUTE_UPDATED`          | Có cập nhật trạng thái xử lý tranh chấp từ `ADMIN` | `CUSTOMER`, `SELLER` |
 
 ## Chưa chốt
 
