@@ -90,7 +90,7 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> PENDING_CONFIRMATION: Tạo đơn theo SELLER (online chờ PAID mới hiện cho SELLER)
   PENDING_CONFIRMATION --> CONFIRMED: SELLER xác nhận đơn
-  PENDING_CONFIRMATION --> CANCELLED: CUSTOMER hủy, SELLER từ chối hoặc hết hạn thanh toán
+  PENDING_CONFIRMATION --> CANCELLED: CUSTOMER hủy, SELLER từ chối, hết hạn thanh toán hoặc quá hạn xác nhận 48h
   CONFIRMED --> PREPARING: SELLER chuẩn bị hàng
   CONFIRMED --> CANCELLED: CUSTOMER hoặc SELLER hủy (có lý do)
   PREPARING --> SHIPPING: SELLER bàn giao đơn vị vận chuyển

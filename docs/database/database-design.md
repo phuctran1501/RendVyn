@@ -48,6 +48,7 @@ erDiagram
   User ||--o{ ReviewReport : "bao cao"
   User ||--o{ RoomSpace : "tao"
   User ||--o{ Notification : "nhan"
+  User ||--o{ PrivateFile : "tai len"
 
   Shop ||--o{ Product : "ban"
   Shop ||--o{ Order : "nhan don"
@@ -537,7 +538,7 @@ erDiagram
 | `positionJson` | `Json` | Not Null | Tọa độ `{ x, y, z }` và góc xoay trong phòng |
 | `priceSnapshotVnd` | `Int?` | Nullable | Giá lúc đặt thử để phát hiện thay đổi giá (`BR-SPATIAL-03`) |
 
-**SampleRoomSpace** thuộc module `rooms`: không gian 3D mẫu công khai do `ADMIN` tạo để `GUEST` trải nghiệm (`BR-ROOM-06`).
+**SampleRoomSpace** thuộc module `rooms`: không gian 3D mẫu công khai do `ADMIN` tạo để `GUEST` trải nghiệm.
 
 | Trường | Kiểu | Ràng buộc | Ý nghĩa |
 | --- | --- | --- | --- |
@@ -562,6 +563,19 @@ erDiagram
 | `referenceId` | `UUID?` | Nullable | ID đối tượng để điều hướng khi bấm vào chuông |
 | `isRead` | `Boolean` | Default `false`, Index | Trạng thái đã đọc/chưa đọc |
 | `readAt` | `DateTime?` | Nullable | Thời điểm đánh dấu đã đọc |
+
+**PrivateFile** thuộc module `storage`: lưu metadata tệp riêng tư (hồ sơ xác minh shop, bằng chứng trả hàng/tranh chấp, minh chứng chuyển khoản `COD`) để kiểm tra quyền trước khi cấp Signed URL.
+
+| Trường | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `UUID` | PK | Định danh file riêng tư |
+| `ownerId` | `UUID` | FK → `User.id`, Index | Người tải lên |
+| `resourceType` | `String` | Not Null | Loại tài nguyên (`SHOP_VERIFICATION`, `RETURN_EVIDENCE`, `DISPUTE_EVIDENCE`, `COD_REFUND_PROOF`) |
+| `resourceId` | `UUID` | Index, Not Null | ID đối tượng nghiệp vụ gắn liền để kiểm tra quyền truy cập |
+| `storageKey` | `String` | Unique, Not Null | Đường dẫn/key lưu trong kho riêng tư |
+| `mimeType` | `String` | Not Null | Định dạng file (`image/jpeg`, `image/png`, `image/webp`, `application/pdf`) |
+| `sizeBytes` | `Int` | Not Null | Dung lượng file (`<= 5 MB`) |
+| `createdAt` | `DateTime` | Default `now()` | Thời điểm tải lên |
 
 ## 5. Dữ liệu mẫu
 

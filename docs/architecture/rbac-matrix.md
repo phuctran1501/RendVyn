@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Vai trò và phân quyền
@@ -51,6 +51,7 @@ Ký hiệu: `C` tạo, `R` xem, `U` sửa, `D` xóa hoặc ẩn, `-` không có 
 - **Dữ liệu cá nhân của `CUSTOMER`:** Không gian sống 3D, hình ảnh đầu vào quét phòng, bản thiết kế nội thất, danh sách yêu thích, địa chỉ nhận hàng, giỏ hàng, đơn hàng (phía người mua) và đánh giá thuộc quyền sở hữu của `CUSTOMER` tạo ra bản ghi đó.
 - **Dữ liệu kinh doanh của `SELLER`:** Cửa hàng, sản phẩm, biến thể, hình ảnh, mô hình 3D gắn sản phẩm, tồn kho, mã giảm giá cấp cửa hàng, đơn hàng thuộc cửa hàng và báo cáo doanh thu thuộc quyền sở hữu của `SELLER` sở hữu cửa hàng đó.
 - Không công khai hình ảnh hoặc mô hình không gian sống của `CUSTOMER` trong MVP; chỉ chủ sở hữu truy cập được.
+- Các tài liệu riêng tư (hồ sơ xác minh cửa hàng, bằng chứng trả hàng/tranh chấp, minh chứng chuyển khoản hoàn tiền `COD`) lưu trong kho riêng tư (`PrivateFile`); chỉ chủ sở hữu, bên liên quan đơn hàng và `ADMIN` được truy cập qua Signed URL ngắn hạn sau khi Backend kiểm tra quyền.
 - Mọi yêu cầu xem, sửa, xóa tài nguyên không thuộc quyền sở hữu phải bị chặn ở Backend với mã `403`.
 
 ## 5. Nguyên tắc thực thi

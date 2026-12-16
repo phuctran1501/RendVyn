@@ -339,6 +339,21 @@ Scenario: Thanh toán COD cập nhật độc lập cho từng đơn con khi gia
   Given lượt checkout gồm 2 đơn con dùng COD với hai giao dịch thanh toán riêng biệt ở trạng thái PENDING
   When đơn con thứ nhất chuyển sang DELIVERED và đơn con thứ hai đang SHIPPING
   Then giao dịch thanh toán của đơn con thứ nhất chuyển sang PAID trong khi đơn con thứ hai vẫn giữ PENDING
+
+Scenario: Hoàn tiền Stripe thất bại giữ trạng thái FAILED để thử lại mà chưa đóng trả hàng
+  Given yêu cầu trả hàng đã xác nhận nhận hàng hoàn về kho và hệ thống tạo RefundRecord ở trạng thái PENDING
+  When Stripe trả về lỗi hoặc hết giờ khi gọi API hoàn tiền
+  Then RefundRecord chuyển sang FAILED để ADMIN thử lại và ReturnRequest chưa chuyển sang COMPLETED
+
+Scenario: Hoàn tiền đơn COD đã thanh toán bằng chuyển khoản thủ công kèm minh chứng
+  Given đơn hàng COD đã ở trạng thái PaymentStatus PAID và có RefundRecord phương thức MANUAL_BANK_TRANSFER
+  When SELLER tải ảnh minh chứng chuyển khoản riêng tư và xác nhận hoàn tiền thành công
+  Then RefundRecord chuyển sang SUCCEEDED, PaymentStatus cập nhật hoàn tiền tương ứng và ReturnRequest chuyển sang COMPLETED
+
+Scenario: Tự động hoàn tiền khi webhook Stripe báo PAID sau lúc giao dịch đã EXPIRED
+  Given giao dịch ONLINE_SANDBOX đã chuyển sang EXPIRED và tồn kho giữ chỗ đã được giải phóng
+  When webhook Stripe báo PAID đến muộn cho giao dịch đó
+  Then hệ thống giữ nguyên trạng thái đơn đã hủy, tự động gọi Stripe Refund toàn phần và thông báo cho CUSTOMER cùng cảnh báo ADMIN
 ```
 
 ### US-14: Theo dõi, hủy đơn, xác nhận nhận hàng và gửi yêu cầu trả hàng
@@ -377,7 +392,7 @@ Scenario: Chặn hủy đơn khi đã bàn giao vận chuyển
 - **Tôi muốn:** Tiếp nhận đơn đã `PAID` (với đơn online), từ chối/hủy đơn có lý do, cập nhật vận chuyển thủ công và chỉ nhập lại kho khi hàng thực tế hoàn về
 - **Để:** Vận hành đơn hàng cửa hàng mình minh bạch và đảm bảo đúng số liệu tồn kho thật
 - **Ưu tiên:** P0
-- **Quy tắc liên quan:** BR-ORDER-05, BR-ORDER-06, BR-ORDER-08, BR-ORDER-09, BR-ORDER-11, BR-INV-05
+- **Quy tắc liên quan:** BR-ORDER-05, BR-ORDER-06, BR-ORDER-08, BR-ORDER-09, BR-ORDER-11, BR-ORDER-12, BR-INV-05
 
 ```gherkin
 Scenario: Ẩn đơn ONLINE_SANDBOX chưa thanh toán khỏi danh sách xử lý của SELLER
@@ -399,6 +414,11 @@ Scenario: Chặn SELLER thao tác đơn hàng của cửa hàng khác
   Given SELLER A đã đăng nhập hợp lệ
   When SELLER A gửi yêu cầu xem hoặc cập nhật trạng thái đơn hàng thuộc cửa hàng của SELLER B
   Then hệ thống từ chối với mã lỗi 403
+
+Scenario: Tự động hủy đơn khi SELLER quá hạn xác nhận 48h và mở quyền tranh chấp khi ReturnRequest quá hạn 3 ngày
+  Given có đơn PENDING_CONFIRMATION quá 48h chưa xác nhận và một ReturnRequest PENDING quá 3 ngày chưa phản hồi
+  When tác vụ định kỳ xử lý quá hạn SLA chạy thành công
+  Then đơn quá hạn tự động chuyển CANCELLED kèm nhả reservedStock, còn CUSTOMER của ReturnRequest quá hạn được phép mở Dispute OPEN
 ```
 
 ### US-16: Tạo và quản lý mã giảm giá, chương trình khuyến mãi
