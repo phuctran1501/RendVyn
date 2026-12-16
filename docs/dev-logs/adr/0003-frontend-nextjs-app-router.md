@@ -25,7 +25,7 @@ RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng kết h
 
 ## Quyết định
 
-Chọn **Next.js (App Router, TypeScript)** kết hợp `Tailwind CSS 4`, `TanStack Query 5`, `axios`, `react-hook-form` + `zod`, `lucide-react`, `framer-motion`, `dayjs`. Next.js chỉ gọi REST API từ `BE_RendVyn/`, không tự xử lý nghiệp vụ backend.
+Chọn **Next.js (App Router, TypeScript)** kết hợp `Tailwind CSS`, `TanStack Query`, `axios`, `react-hook-form` + `zod`, `lucide-react`, `framer-motion`, `dayjs`. Next.js chỉ gọi REST API từ `BE_RendVyn/`, không tự xử lý nghiệp vụ backend.
 
 ## Hệ quả
 

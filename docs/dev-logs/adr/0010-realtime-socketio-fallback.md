@@ -5,7 +5,7 @@ deciders: Owner (RENDVYN)
 supersedes:
 ---
 
-# ADR-0010: Dùng Socket.IO (ưu tiên WebSocket, fallback HTTP long-polling) cho thông báo và tiến trình nền
+# ADR-0010: Dùng Socket.IO (HTTP long-polling upgrade WebSocket) cho thông báo và tiến trình nền
 
 ## Bối cảnh
 
@@ -13,8 +13,8 @@ RENDVYN cần đẩy thông báo trên chuông (`NotificationType`) tới ngư�
 
 ## Các phương án
 
-1. **Socket.IO (`@nestjs/websockets`, `@nestjs/platform-socket.io`, `socket.io-client`) với `transports: ['websocket', 'polling']`**
-   - Ưu: Ưu tiên WebSocket cho độ trễ thấp và tự động fallback sang HTTP long-polling + auto-reconnect khi WebSocket bị chặn hoặc mất kết nối; tích hợp gọn với NestJS Gateway và hỗ trợ gửi JWT qua `auth` handshake để join room `user:<userId>`.
+1. **Socket.IO (`@nestjs/websockets`, `@nestjs/platform-socket.io`, `socket.io-client`) với mặc định `transports: ['polling', 'websocket']`**
+   - Ưu: Kết nối an toàn qua HTTP long-polling trước rồi tự upgrade ngay lên WebSocket cho độ trễ thấp, đồng thời giữ polling khi WebSocket bị mạng/proxy chặn; chạy ổn định trên mọi bản Socket.IO v4, tích hợp gọn với NestJS Gateway và hỗ trợ gửi JWT qua `auth` handshake để join room `user:<userId>`.
    - Nhược: Nặng hơn WebSocket thuần hoặc SSE một chút ở lớp giao thức.
 2. **SSE (`@Sse()` trong NestJS) + tự viết fallback polling ở FE**
    - Ưu: Giao thức HTTP nhẹ, đẩy 1 chiều có sẵn trong NestJS.
@@ -25,10 +25,10 @@ RENDVYN cần đẩy thông báo trên chuông (`NotificationType`) tới ngư�
 
 ## Quyết định
 
-Chọn **Socket.IO** cấu hình `transports: ['websocket', 'polling']` (ưu tiên WebSocket trước, tự fallback sang HTTP long-polling) để đẩy thông báo trên chuông và cập nhật trạng thái xử lý nền. Phạm vi chỉ giới hạn cho thông báo và trạng thái hệ thống; không mở rộng sang chat trực tiếp hoặc livestream trong MVP.
+Chọn **Socket.IO** cấu hình mặc định `transports: ['polling', 'websocket']` (kết nối an toàn qua HTTP rồi tự upgrade lên WebSocket, giữ polling khi WebSocket bị chặn) để đẩy thông báo trên chuông và cập nhật trạng thái xử lý nền. Phạm vi chỉ giới hạn cho thông báo và trạng thái hệ thống; không mở rộng sang chat trực tiếp hoặc livestream trong MVP.
 
 ## Hệ quả
 
-- **Được:** Trải nghiệm cập nhật tức thì kèm cơ chế fallback ổn định giống SignalR, phân quyền theo room `user:<userId>` qua JWT handshake.
+- **Được:** Trải nghiệm cập nhật tức thì kèm cơ chế fallback ổn định giống SignalR trên mọi bản Socket.IO v4, phân quyền theo room `user:<userId>` qua JWT handshake.
 - **Mất hoặc rủi ro:** Trên gói free của Render khi server ngủ, kết nối Socket.IO có thể mất vài chục giây cold-start để nối lại; nếu về sau chạy nhiều instance backend thì cần bổ sung `@socket.io/redis-adapter`.
-- **Việc phải làm theo:** Cập nhật mục Realtime, Thư viện được phép, Không dùng và Hệ quả trong `STACK.md`; thiết kế Gateway và event realtime ở Giai đoạn 3 (`system-architecture.md`).
+- **Việc phải làm theo:** Cập nhật mục Realtime, Thư viện được phép, Không dùng và Hệ quả trong `STACK.md`; BE phải chủ động ngắt toàn bộ socket trong room `user:<userId>` khi tài khoản bị `LOCKED` hoặc đăng xuất, và FE phải cập nhật `socket.auth.token` sau mỗi lần refresh access token; thiết kế Gateway và event realtime ở Giai đoạn 3 (`system-architecture.md`).
