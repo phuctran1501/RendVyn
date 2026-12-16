@@ -1,56 +1,58 @@
 ---
 trigger: glob
 globs: "BE_*/**"
-description: Quy ước backend gồm phân tầng, response, lỗi, validate, transaction, upload và gọi AI.
+description: Quy ước backend NestJS Clean Architecture + CQRS gồm phân tầng, response, lỗi, validate, transaction, realtime, upload và gọi AI.
 ---
 
 # Quy ước backend
 
-Công nghệ và thư viện được phép: `STACK.md`. Phân tầng và danh sách module: `docs/architecture/system-architecture.md`. Quy ước API: `docs/api-spec/api-conventions.md`. Phân quyền và dữ liệu nhạy cảm: rule `security.md`. Schema và migration: rule `database.md`.
+Công nghệ và thư viện được phép: `STACK.md`. Phân tầng và danh sách 19 module: `docs/architecture/system-architecture.md`. Quy ước API: `docs/api-spec/api-conventions.md`. Phân quyền và dữ liệu nhạy cảm: rule `security.md`. Schema và migration: rule `database.md`.
 
-Quy ước dưới đây là của preset React + Express + Prisma. Dự án không dùng preset thì sửa theo `system-architecture.md` mục 2.
+**Không thêm thư viện ngoài `STACK.md`.** Mọi code backend đặt trong `BE_RendVyn/` bằng TypeScript.
 
-## Phân tầng
+## Phân tầng (Pragmatic Clean Architecture + CQRS)
 
-| Tầng | File | Được làm | Không được làm |
+Mỗi module trong `BE_RendVyn/src/modules/<module>/` tổ chức thành 4 lớp theo hướng phụ thuộc vào trong (**Dependency Inversion**):
+
+| Lớp | Thư mục / File | Được làm | Không được làm |
 | --- | --- | --- | --- |
-| Route | `routes/<module>Routes.js` | Gắn URL, xác thực, phân quyền, `validate` | Nghiệp vụ |
-| Controller | `controllers/<module>Controller.js` | Nhận request, gọi service, trả response | Nghiệp vụ, gọi Prisma |
-| Service | `services/<module>Service.js` | Toàn bộ nghiệp vụ, kiểm tra quyền sở hữu, ném `AppError`, mở transaction | Đọc `req`, `res` |
-| Repository | `repositories/<module>Repository.js` | Chỉ lệnh Prisma | Nghiệp vụ |
-| Validator | `validators/<module>Validator.js` | Schema zod cho body, query, params | |
+| **Presentation** | `presentation/*.controller.ts`, `*.gateway.ts` | Khai báo route REST (`/api/<module>` số nhiều), Swagger decorator, gắn `JwtAuthGuard`/`RolesGuard`, nhận DTO đã qua `ValidationPipe`, gọi `CommandBus` hoặc `QueryBus`, trả response chuẩn | Chứa logic nghiệp vụ `BR-*`, gọi thẳng Prisma hoặc Repository, tự mở transaction |
+| **Application** | `application/commands/`, `queries/`, `events/`, `dto/` | Điều phối use case (`CommandHandler` xử lý ghi và mở `prisma.$transaction`; `QueryHandler` đọc dữ liệu tối ưu), kiểm tra quyền sở hữu, phát `DomainEvent` qua `EventBus` | Trả về đối tượng HTTP/Express (`Request`, `Response`) hoặc phụ thuộc chi tiết web |
+| **Domain** | `domain/entities/`, `errors/`, `repositories/*.interface.ts` | Định nghĩa Entity/Aggregate, Value Object, quy tắc chuyển trạng thái thuần, Domain Error và **Repository Interface** (Port) | Import `@prisma/client`, `@nestjs/*`, `axios`, `stripe` hoặc thư viện hạ tầng |
+| **Infrastructure** | `infrastructure/persistence/`, `adapters/` | Triển khai Repository Interface bằng `PrismaService` (hỗ trợ truyền `tx` của transaction), adapter gọi Stripe, Cloudinary, Mail, AI, Redis | Chứa quy tắc nghiệp vụ cốt lõi hay kiểm tra quyền RBAC |
 
-- Route → Controller → Service → Repository. Service được gọi service khác, không được phụ thuộc vòng. Cần dùng chung thì tách ra `utils/`.
-- Chỉ repository import Prisma client. Ngoại lệ duy nhất: service mở `prisma.$transaction`.
-- Mount route trong `app.js` dạng `/api/<module>`. Thêm đúng một dòng, không đụng dòng của người khác.
-- Tên file camelCase kèm hậu tố tầng. Tên biến, hàm tiếng Anh. Thông báo trả người dùng tiếng Việt có dấu.
+- **Tách đọc / ghi (`@nestjs/cqrs`):** Thao tác ghi đi qua `CommandBus`; thao tác đọc danh sách, chi tiết, tìm kiếm, badge đếm và báo cáo đi qua `QueryBus`. Không dùng Event Sourcing hay Read DB tách rời.
+- **Chống phụ thuộc vòng:** Các module nghiệp vụ gọi nhau theo 1 chiều bắt buộc hoặc giao tiếp lỏng qua `EventBus`. Các module hạ tầng (`notifications`, `realtime`, `storage`, `mail`, `ai`, `scheduler`) chỉ là module được gọi, **không gọi ngược** (ngoại trừ `scheduler` kích hoạt `CommandBus` của `orders`, `payments`, `rooms`).
+- Tên file kebab-case hoặc chuẩn NestJS (`<ten>.command.ts`, `<ten>.handler.ts`, `<ten>.controller.ts`). Tên biến, hàm tiếng Anh. Thông báo trả người dùng tiếng Việt có dấu.
 
 ## Response và lỗi
 
-- Mọi response theo `api-conventions.md`: `{ success, message, data }`. Danh sách trả `data.items` và `data.pagination`.
-- Lỗi nghiệp vụ: `throw new AppError("thông báo", status)`. Không `res.status(...)` rải rác trong service.
-- Middleware xử lý lỗi ánh xạ lỗi Prisma: trùng khóa duy nhất `409`, sai khóa ngoại `400`, không tìm thấy `404`. Lỗi lạ trả `500` kèm request id, không lộ stack trace.
+- Mọi response theo `docs/api-spec/api-conventions.md`: `{ success, message, data }`. Danh sách trả `data.items` và `data.pagination`.
+- Lỗi trả `{ success: false, message, errorCode?, errors? }` qua Global Exception Filter; không tự bịa response thủ công ở controller/handler.
+- Global Exception Filter ánh xạ lỗi Prisma: `P2002` (trùng khóa) → `409`, `P2025` (không tìm thấy) → `404`, `P2003` (sai khóa ngoại) → `400`. Lỗi lạ trả `500` kèm `requestId`, không lộ stack trace.
 - Endpoint mới phải có trong `docs/api-spec/api-spec.md` trước khi tính là xong.
 
-## Validate
+## Validate và xác thực
 
-- Mọi body, query, params đi qua `validate(schema)` ở route.
-- Không tin dữ liệu từ client cho những gì BE tự biết: `userId` lấy từ token, giá tiền lấy từ DB, trạng thái do service quyết.
+- Mọi body, query, params validate bằng `class-validator` + `class-transformer` qua global `ValidationPipe` (`whitelist: true`).
+- Không tin dữ liệu từ client cho những gì BE tự biết: `userId` lấy từ JWT payload, giá tiền và tồn kho lấy từ DB, trạng thái do Domain/`CommandHandler` quyết định.
+- Mọi endpoint quản trị và tài nguyên riêng tư kiểm tra đủ 3 lớp: `JwtAuthGuard` (`UserStatus === ACTIVE`) → `RolesGuard` → kiểm tra quyền sở hữu trong Handler (`403` nếu không sở hữu).
 
-## Transaction và việc phụ
+## Transaction, idempotency và việc phụ
 
-- Ghi nhiều bảng trong một nghiệp vụ thì bọc `prisma.$transaction`.
-- Kiểm tra rồi ghi, ví dụ còn lượt dùng mã giảm giá, thì làm trong transaction hoặc bằng `updateMany` có điều kiện để tránh tranh chấp.
-- Gửi thông báo, email, gọi AI nằm **ngoài** transaction. Việc phụ lỗi không được làm hỏng nghiệp vụ chính: bắt lỗi và ghi log.
+- Bọc `prisma.$transaction` cho mọi thao tác ghi nhiều bảng: đặt hàng tách đơn & giữ `reservedStock` (cập nhật điều kiện `WHERE total_stock - reserved_stock >= quantity`), webhook Stripe `PAID`, hủy đơn / `EXPIRED` & nhả `reservedStock`, bàn giao `SHIPPING` trừ `totalStock`, nhập lại kho khi hoàn hàng, và ghi `RefundRecord`.
+- Chống xử lý trùng bằng ràng buộc duy nhất (`Unique(customerId, idempotencyKey, shopId)` trên `Order`, bảng `ProcessedWebhookEvent` cho webhook Stripe, `idempotencyKey` trên `RefundRecord`). Route `/api/payments/webhook/stripe` phải giữ `rawBody` để xác minh chữ ký.
+- Việc phụ (lưu `Notification` 12 mã, đẩy Socket.IO, gửi email) kích hoạt qua `EventBus` **sau khi transaction commit thành công**; lỗi việc phụ chỉ ghi log, không rollback nghiệp vụ chính.
 
-## Upload và dịch vụ ngoài
+## Realtime, Upload và dịch vụ ngoài
 
-- Upload qua middleware có sẵn, giới hạn định dạng và dung lượng theo `api-spec.md`.
-- File riêng tư không phục vụ công khai, chỉ đọc qua API có kiểm tra quyền.
-- Gọi AI qua lớp `config/ai.js`, có timeout. Lỗi hoặc hết giờ thì trả câu dự phòng, không để request treo.
+- **Socket.IO (`RealtimeGateway`):** Dùng cấu hình `transports: ['polling', 'websocket']`, xác thực JWT ở `auth` handshake (`UserStatus === ACTIVE`), join room riêng `user:<userId>`. Khi tài khoản bị `LOCKED` hoặc đăng xuất, chủ động ngắt toàn bộ socket trong room `user:<userId>`.
+- **Upload (`storage`):** Cloudinary chỉ dùng cho ảnh công khai Phase 1 (`JPEG`, `PNG`, `WebP`, tối đa `5 MB/ảnh`), tuyệt đối không lưu ảnh quét phòng riêng tư; hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline.
+- **AI (`AiModule`):** Gọi qua adapter trong `BE_RendVyn/src/modules/ai/` kèm `AI_TIMEOUT_MS` và câu trả lời fallback; luôn đối chiếu lại `productId`/`variantId` với PostgreSQL trước khi trả về.
+- **Cron (`/api/internal/jobs/*`):** Bảo vệ bằng header `x-cron-secret` (`CRON_SECRET`) và viết idempotent.
 
 ## Tiện ích có sẵn
 
-<!-- Điền khi đã có code: tên file và cách dùng của các tiện ích chung, để agent không viết lại. Ví dụ AppError, response, pagination, validate, upload, storage, notification. -->
+<!-- Điền khi đã có code `BE_RendVyn/`: tên file và cách dùng của ResponseInterceptor, GlobalExceptionFilter, PrismaService, JwtAuthGuard, AiModule... -->
 
 _Chưa có._
