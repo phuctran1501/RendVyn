@@ -23,9 +23,9 @@ Chạy thật, ghi lại lệnh và kết quả. Lệnh không chạy được t
 
 | Vùng bị sửa | Kiểm tra |
 | --- | --- |
-| `FE_*/` | `npm run lint`, `npm run build` trong thư mục đó |
-| `BE_*/` | `npm run lint` nếu có; test của module liên quan nếu server và DB chạy được |
-| `prisma/schema.prisma` | `npx prisma validate`; nhắc rằng chỉ người được phân công mới chạy migration |
+| `FE_*/` | `pnpm run lint`, `pnpm run build` trong thư mục đó |
+| `BE_*/` | `pnpm run lint` nếu có; test của module liên quan nếu server và DB chạy được |
+| `prisma/schema.prisma` | `pnpm exec prisma validate`; nhắc rằng chỉ người được phân công mới chạy migration |
 | `.agents/`, `scripts/agents/` | `node scripts/sync-agents.mjs --check` |
 | `DESIGN_SYSTEM.md` | `node scripts/design/contrast.mjs` |
 | Mọi thay đổi | `gitleaks git --staged --redact --no-banner` hoặc `gitleaks protect --staged --redact` nếu máy có gitleaks |

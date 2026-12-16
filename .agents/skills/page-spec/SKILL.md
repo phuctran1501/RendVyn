@@ -42,7 +42,7 @@ Theo `.agents/rules/frontend.md` và `.agents/rules/design.md`:
 
 ## Bước 4: Kiểm tra
 
-1. Chạy `npm run lint` và `npm run build` trong thư mục FE.
+1. Chạy `pnpm run lint` và `pnpm run build` trong thư mục FE.
 2. Nếu dev server chạy được, kiểm tra bằng skill `playwright-cli`:
    - `playwright-cli open <url>` rồi `playwright-cli snapshot` để đọc cấu trúc trang.
    - `playwright-cli resize 320 800`: không có thanh cuộn ngang.
