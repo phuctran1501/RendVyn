@@ -53,7 +53,7 @@ Tổng cộng **19 module** (13 module nghiệp vụ + 6 module phụ trợ), ba
 | `cart` | P0 | Giỏ hàng đa nhà bán hàng, chọn biến thể/nhóm sản phẩm, nhận sản phẩm `TO_BUY` từ thiết kế 3D | `Cart`, `CartItem` | `catalog` | `BR-CART-01`..`03`, `BR-INV-02` |
 | `promotions` | P0 | Khuyến mãi `SHOP` và `PLATFORM`, kiểm tra điều kiện, tính & phân bổ giảm giá xuống từng đơn con và từng `OrderItem` | `Promotion`, `PromotionUsage` | `shops` | `BR-PROMO-01`..`04` |
 | `orders` | P0 | Đặt hàng tách đơn theo `SELLER`, snapshot giá/`allocatedDiscount`, chống trùng `idempotencyKey`, phí ship theo khu vực, vòng đời `OrderStatus`, vận chuyển thủ công | `Order`, `OrderItem`, `OrderStatusHistory`, `ShippingZoneRate` | `users`, `cart`, `catalog`, `promotions`, `EventBus` (`NEW_ORDER_FOR_SELLER`, `ORDER_STATUS_CHANGED`, `ORDER_CANCELLED`) | `BR-ORDER-01`..`10`, `BR-INV-03`..`05` |
-| `payments` | P0 | Giao dịch `COD` (1/đơn con) và `ONLINE_SANDBOX` (1 chung qua Stripe Test Mode), webhook `rawBody`, idempotency, hết hạn `EXPIRED`, hoàn tiền toàn phần/một phần | `PaymentTransaction`, `PaymentTransactionOrder`, `RefundRecord` | `orders`, `catalog`, `EventBus` (`PAYMENT_SUCCEEDED`, `PAYMENT_FAILED`, `NEW_ORDER_FOR_SELLER`) | `BR-PAY-01`..`06`, `BR-INV-04` |
+| `payments` | P0 | Giao dịch `COD` (1/đơn con) và `ONLINE_SANDBOX` (1 chung qua Stripe Test Mode), webhook `rawBody`, idempotency, hết hạn `EXPIRED`, hoàn tiền toàn phần/một phần | `PaymentTransaction`, `PaymentTransactionOrder`, `RefundRecord`, `ProcessedWebhookEvent` | `orders`, `catalog`, `EventBus` (`PAYMENT_SUCCEEDED`, `PAYMENT_FAILED`, `NEW_ORDER_FOR_SELLER`) | `BR-PAY-01`..`06`, `BR-INV-04` |
 | `returns` | P0 | Yêu cầu trả hàng & hoàn tiền theo từng món, `SELLER` duyệt/từ chối, xác nhận hoàn hàng về kho, kích hoạt hoàn tiền | `ReturnRequest`, `ReturnRequestItem` | `orders`, `catalog`, `payments`, `storage`, `EventBus` (`RETURN_REQUEST_CREATED`, `RETURN_REFUND_PROCESSED`) | `BR-ORDER-08`..`10`, `BR-INV-05`, `BR-PAY-06` |
 | `disputes` | P0 | Khiếu nại/tranh chấp giữa `CUSTOMER` và `SELLER`, `ADMIN` xem xét và ra quyết định cuối (ép hoàn tiền hoặc giữ quyết định `SELLER`) | `Dispute`, `DisputeEvidence` | `orders`, `returns`, `payments`, `storage`, `EventBus` (`DISPUTE_OPENED`, `DISPUTE_UPDATED`) | `BR-DISPUTE-01`..`02`, `BR-ORDER-10` |
 | `reviews` | P0 | Đánh giá 1–5 sao kèm ảnh (sau `COMPLETED`), phản hồi của `SELLER`, báo cáo & kiểm duyệt vi phạm | `Review`, `ReviewReport` | `orders`, `catalog`, `storage` | `BR-REVIEW-01`..`04` |
@@ -79,6 +79,7 @@ Tổng cộng **19 module** (13 module nghiệp vụ + 6 module phụ trợ), ba
 sequenceDiagram
   autonumber
   actor C as "CUSTOMER (Next.js)"
+  actor S as "SELLER"
   participant API as "OrdersController"
   participant CMD as "CreateCheckoutCommand"
   participant DB as "PostgreSQL (Transaction)"
@@ -89,18 +90,23 @@ sequenceDiagram
   C->>API: "POST /api/orders/checkout (idempotencyKey, items, vouchers, ONLINE_SANDBOX)"
   API->>CMD: "Execute Command"
   CMD->>DB: "Bắt đầu prisma.$transaction"
-  Note over CMD,DB: "Kiểm tra idempotencyKey, khóa/cập nhật nguyên tử reservedStock, tính ship + phân bổ mã SHOP/PLATFORM xuống OrderItem"
+  Note over CMD,DB: "Kiểm tra Unique(customerId, idempotencyKey, shopId), cập nhật nguyên tử reservedStock, tính ship + phân bổ mã SHOP/PLATFORM xuống OrderItem"
   DB-->>CMD: "Tạo N Order (PENDING_CONFIRMATION) + 1 PaymentTransaction (PENDING)"
   CMD->>PAY: "Tạo PaymentIntent / CheckoutSession (VND >= 15.000, idempotencyKey)"
-  PAY-->>CMD: "Trả checkoutUrl / clientSecret"
-  CMD-->>C: "201 Created (danh sách đơn con + thông tin thanh toán)"
+  alt "Tạo phiên Stripe thành công"
+    PAY-->>CMD: "Trả checkoutUrl / clientSecret"
+    CMD-->>C: "201 Created (danh sách đơn con + thông tin thanh toán)"
+  else "Stripe lỗi hoặc timeout"
+    PAY-->>CMD: "Error / Timeout"
+    CMD-->>C: "201 Created kèm paymentStatus PENDING + hướng dẫn gọi lại POST /api/payments/stripe/session (hoặc job EXPIRED nhả kho)"
+  end
 
   PAY->>WH: "POST /api/payments/webhook/stripe (rawBody + signature)"
-  WH->>WH: "Xác minh chữ ký & chống xử lý trùng eventId"
+  WH->>WH: "Xác minh chữ ký & kiểm tra ProcessedWebhookEvent (chống trùng eventId)"
   WH->>DB: "Transaction: PaymentTransaction -> PAID, cho phép SELLER thấy đơn con"
   WH-->>EV: "Phát PaymentSucceededEvent (ngoài transaction)"
   EV-->>C: "Lưu Notification PAYMENT_SUCCEEDED + đẩy Socket.IO"
-  EV-->>C: "Lưu Notification NEW_ORDER_FOR_SELLER cho từng SELLER"
+  EV-->>S: "Lưu Notification NEW_ORDER_FOR_SELLER cho từng SELLER"
 ```
 
 ### 4.2. Trả hàng theo món, Tranh chấp (`ADMIN`) và Hoàn tiền từng phần
@@ -117,12 +123,12 @@ sequenceDiagram
   participant EV as "EventBus & Notifications"
 
   C->>BE: "POST /api/returns (orderId, orderItemId, lý do, ảnh)"
-  BE->>DB: "Kiểm tra đơn DELIVERED & chưa hết hạn N ngày -> tạo ReturnRequest (REQUESTED), tạm dừng đếm N ngày"
+  BE->>DB: "Kiểm tra đơn DELIVERED & chưa hết hạn N ngày -> tạo ReturnRequest (PENDING), tạm dừng đếm N ngày"
   BE-->>EV: "Phát ReturnRequestCreatedEvent -> Notification RETURN_REQUEST_CREATED tới SELLER"
 
   alt "SELLER chấp thuận hoàn hàng"
-    S->>BE: "PATCH /api/returns/:id/approve & xác nhận nhận hàng hoàn"
-    BE->>DB: "Transaction: ReturnRequest -> REFUNDED, cộng lại totalStock, tính số tiền hoàn = subtotal - allocatedDiscount"
+    S->>BE: "PATCH /api/seller/returns/:id/approve & /confirm-received"
+    BE->>DB: "Transaction: ReturnRequest -> COMPLETED, PaymentStatus -> PARTIALLY_REFUNDED/REFUNDED, cộng lại totalStock, tính hoàn = subtotal - allocatedDiscount"
     BE->>STRIPE: "Refund một phần theo PaymentIntent (idempotencyKey)"
     BE-->>EV: "Phát ReturnRefundProcessedEvent -> Notification RETURN_REFUND_PROCESSED tới CUSTOMER"
   else "SELLER từ chối -> CUSTOMER mở tranh chấp trong K ngày"

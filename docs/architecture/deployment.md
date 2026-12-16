@@ -1,47 +1,76 @@
 ---
 status: draft
-updated: 2026-12-08
+updated: 2026-12-16
 ---
 
 # Triển khai
 
-Nơi chạy từng phần của hệ thống, biến môi trường theo môi trường, và cách deploy. Nền tảng lấy theo `STACK.md`. Preset React + Express + Prisma dùng Vercel cho FE, Render cho BE, PostgreSQL trên Supabase.
-
-<!--
-Hướng dẫn điền:
-- Chỉ ghi URL khi đã có thật. Chưa deploy thì để trống, không đoán tên miền.
-- Không ghi giá trị bí mật vào đây. Chỉ ghi tên biến và nơi đặt nó.
-- Sửa Docker, CI/CD, cấu hình deploy phải xin phép người dùng trước.
--->
+Nơi chạy từng phần của hệ thống, biến môi trường theo môi trường và cách deploy theo [STACK.md](../../STACK.md). RENDVYN dùng **Vercel** cho Frontend (`FE_RendVyn/`, Next.js), **Render** cho Backend (`BE_RendVyn/`, NestJS) và **PostgreSQL** (Docker local khi dev/test; Supabase hoặc Neon khi deploy), quản lý gói bằng `pnpm`.
 
 ## 1. Môi trường
 
-| Môi trường | FE | BE | CSDL | URL | Deploy khi |
+| Môi trường | FE (`FE_RendVyn/`) | BE (`BE_RendVyn/`) | CSDL & Cache | URL | Deploy khi |
 | --- | --- | --- | --- | --- | --- |
-| Local | `npm run dev` | `npm run dev` | | `http://localhost:...` | Chạy tay |
-| Preview | Mỗi PR, qua `preview.yml` | Không có, dùng BE ghi ở mục 5 | | Comment trên PR | Mở hoặc đẩy commit lên PR |
-| Production | | | | | |
-
-<!-- Thêm dòng Staging nếu dự án có. -->
+| **Local** | `pnpm dev` (Next.js) | `pnpm start:dev` (NestJS) | PostgreSQL + test DB riêng + Redis (tùy chọn) + Mailpit qua Docker Compose | `http://localhost:3000` (FE), `http://localhost:4000` (BE) | Chạy tay |
+| **Preview** | Vercel Preview qua `.github/workflows/preview.yml` | Không tạo bản preview riêng; trỏ tới BE staging/production ghi ở mục 5 | Theo BE mục tiêu | Tự sinh và comment vào PR | Mở hoặc đẩy commit lên PR |
+| **Production** | Vercel (`FE_RendVyn`) | Render Web Service (`BE_RendVyn`) | PostgreSQL (Supabase hoặc Neon) + Redis tùy chọn | _Chưa deploy_ | Đẩy/merge lên `main` |
 
 ## 2. Biến môi trường
 
-| Biến | Dùng ở | Local | Production đặt ở |
-| --- | --- | --- | --- |
-| | | | |
+*(Không ghi giá trị bí mật thật vào tài liệu hoặc Git. Mỗi vùng có file `.env.example` tương ứng.)*
 
-<!-- Danh sách biến lấy từ .env.example. Cột cuối ghi nơi đặt, ví dụ Vercel Project Settings, Render Environment, GitHub Secrets. -->
+### 2.1. Docker Compose gốc (`/.env`)
+
+| Biến | Dùng cho | Local | Production |
+| --- | --- | --- | --- |
+| `POSTGRES_USER` | Tài khoản PostgreSQL local | Đặt trong `/.env` | Không dùng (dùng Managed DB) |
+| `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL local | Đặt trong `/.env` | Không dùng |
+| `POSTGRES_DB` | Tên DB dev local | Đặt trong `/.env` | Không dùng |
+| `POSTGRES_TEST_DB` | Tên DB test riêng cho Jest + Supertest | Đặt trong `/.env` | Không dùng |
+| `REDIS_PORT` | Cổng Redis local | Đặt trong `/.env` | Không dùng |
+| `MAILPIT_SMTP_PORT` | Cổng nhận SMTP của Mailpit local | Đặt trong `/.env` | Không dùng |
+| `MAILPIT_UI_PORT` | Cổng xem hộp thư Mailpit local | Đặt trong `/.env` | Không dùng |
+
+### 2.2. Frontend (`FE_RendVyn/.env.local`)
+
+| Biến | Dùng cho | Local | Production đặt ở |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Base URL của Backend REST API | `http://localhost:4000/api` | Vercel Project Settings (Production & Preview) |
+| `NEXT_PUBLIC_SOCKET_URL` | URL kết nối Socket.IO (`RealtimeGateway`) | `http://localhost:4000` | Vercel Project Settings (Production & Preview) |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Khóa công khai Stripe Test Mode (chỉ khi cần mount element ở FE) | Khóa test `pk_test_...` | Vercel Project Settings |
+
+### 2.3. Backend (`BE_RendVyn/.env`) & Cron (`GitHub Secrets`)
+
+| Biến | Dùng cho | Local | Production đặt ở |
+| --- | --- | --- | --- |
+| `PORT` / `NODE_ENV` | Cổng lắng nghe và chế độ chạy NestJS | `4000` / `development` | Render Environment |
+| `CORS_ORIGIN` | Danh sách origin được phép (FE production + preview Vercel) | `http://localhost:3000` | Render Environment |
+| `DATABASE_URL` | Chuỗi kết nối PostgreSQL chính (Prisma) | Docker local dev DB | Render Environment (Supabase/Neon) |
+| `TEST_DATABASE_URL` | Chuỗi kết nối PostgreSQL tách riêng cho Jest + Supertest | Docker local test DB | Không đặt trên production |
+| `REDIS_URL` | Kết nối Redis cho rate limit / cache (để trống để tắt) | Docker Redis hoặc trống | Render Environment (tùy chọn) |
+| `JWT_ACCESS_SECRET` / `JWT_ACCESS_EXPIRES_IN` | Ký Access Token (`15m`) | Đặt trong `BE_RendVyn/.env` | Render Environment |
+| `JWT_REFRESH_SECRET` / `JWT_REFRESH_EXPIRES_IN` | Ký Refresh Token (`7d`) | Đặt trong `BE_RendVyn/.env` | Render Environment |
+| `OTP_EXPIRES_IN` | Thời hạn mã OTP email (`5m`) | `5m` | Render Environment |
+| `STORAGE_DRIVER` | `local` (fallback offline) hoặc `cloudinary` | `local` hoặc `cloudinary` | Render Environment (`cloudinary`) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Upload ảnh công khai Phase 1 (`<= 5 MB`) | Đặt khi test Cloudinary | Render Environment |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Thanh toán Stripe Test Mode & xác minh chữ ký webhook | Khóa test `sk_test_...` / `whsec_...` | Render Environment |
+| `MAIL_DRIVER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_API_KEY`, `MAIL_FROM` | Gửi email qua Mailpit (`smtp` local) hoặc Resend/Brevo (`api` deploy) | `smtp` → Mailpit | Render Environment (`api` + API key) |
+| `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS` | Cấu hình adapter `AiModule` | Đặt trong `BE_RendVyn/.env` | Render Environment |
+| `CRON_SECRET` | Xác thực header `x-cron-secret` cho `/api/internal/jobs/*` | Đặt trong `BE_RendVyn/.env` | Render Environment **và** GitHub Actions Secrets |
+| `BE_PRODUCTION_URL` | URL gốc BE để GitHub Actions Cron gọi định kỳ | Không dùng local | GitHub Actions Variables/Secrets |
 
 ## 3. Cách deploy
 
-<!--
-Ghi từng bước theo nền tảng đã chọn. Với preset:
-- FE: nối repo vào Vercel, Root Directory là FE_<Tên>, đặt biến VITE_*.
-- BE: tạo Web Service trên Render, Root Directory là BE_<Tên>, lệnh build có prisma generate, đặt biến môi trường.
-- Migration production chạy tay theo docs/database/database-design.md, không tự chạy trong lệnh build.
--->
-
-_Chưa có._
+- **Frontend trên Vercel (`FE_RendVyn`):**
+  1. Kết nối repo GitHub vào Vercel, đặt **Root Directory** là `FE_RendVyn`, cài bằng `pnpm install`, build bằng `pnpm build`.
+  2. Khai báo đủ các biến `NEXT_PUBLIC_*` trong **Vercel Project Settings**.
+- **Backend trên Render (`BE_RendVyn`):**
+  1. Tạo Web Service trên Render, đặt **Root Directory** là `BE_RendVyn`.
+  2. **Build Command:** `pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm build`.
+  3. **Start Command:** `node dist/main.js`.
+  4. Khai báo đầy đủ biến môi trường ở mục 2.3 trên Render Environment (không bật `prisma migrate deploy` tự động trong lệnh build; chỉ Owner chạy migration tay kèm snapshot trước khi deploy theo [database-design.md](../database/database-design.md)).
+- **Cron chống ngủ trên Render free:**
+  - Thiết lập GitHub Actions scheduled workflow dùng `CRON_SECRET` gọi `POST /api/internal/jobs/orders-autocomplete`, `/payments-expire`, và `/scan-images-purge`.
 
 ## 4. Hiện link trên GitHub
 
@@ -52,33 +81,35 @@ _Chưa có._
 
 ## 5. Preview cho PR
 
-`.github/workflows/preview.yml` deploy FE lên Vercel cho mỗi PR, gắn môi trường `Preview` vào mục **Deployments** và comment link vào PR. Mỗi lần đẩy commit, comment cũ được sửa lại thay vì thêm comment mới. BE không có bản preview.
+`.github/workflows/preview.yml` deploy FE lên Vercel cho mỗi PR, gắn môi trường `Preview` vào mục **Deployments** và comment link vào PR. Mỗi lần đẩy commit, comment cũ được sửa lại thay vì thêm comment mới. BE không có bản preview riêng.
 
 **Bật lên:**
 
-1. Nối repo vào Vercel như mục 3, Root Directory là `FE_<Tên>`.
+1. Nối repo vào Vercel như mục 3, Root Directory là `FE_RendVyn`.
 2. Tắt tự tạo preview của Vercel để không deploy hai lần: **Project Settings > Git > Ignored Build Step**, chọn Custom, nhập `if [ "$VERCEL_ENV" = "preview" ]; then exit 0; else exit 1; fi`. Production trên `main` vẫn tự deploy như cũ.
 3. Đặt 3 secret ở **Settings > Secrets and variables > Actions > Secrets**:
 
 | Secret | Lấy ở đâu |
 | --- | --- |
 | `VERCEL_TOKEN` | Vercel > Account Settings > Tokens |
-| `VERCEL_ORG_ID` | File `.vercel/project.json` sau khi chạy `vercel link` trong thư mục FE, trường `orgId` |
+| `VERCEL_ORG_ID` | File `.vercel/project.json` sau khi chạy `vercel link` trong thư mục `FE_RendVyn`, trường `orgId` |
 | `VERCEL_PROJECT_ID` | Cùng file đó, trường `projectId` |
 
 Chưa đặt đủ 3 secret thì workflow bỏ qua, không báo lỗi. PR từ repo fork không nhận được secret nên cũng không có preview.
 
-**API mà bản preview gọi:** lấy từ biến môi trường mục **Preview** trên Vercel, ví dụ `VITE_API_URL`.
+**API mà bản preview gọi:** lấy từ biến môi trường mục **Preview** trên Vercel (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`).
 
-- Trỏ vào BE production thì mọi thao tác trên bản preview ghi vào dữ liệu thật. Chỉ chấp nhận khi đã hiểu rủi ro, tốt hơn là có BE staging riêng.
-- BE phải cho phép CORS từ tên miền preview của Vercel, dạng `https://<du-an>-<chuoi>-<team>.vercel.app`.
-- Dự án có nhiều thư mục `FE_*` thì mỗi thư mục là một project Vercel riêng: chép job `frontend` thành job mới với `VERCEL_PROJECT_ID` khác.
+- Trỏ vào BE production thì mọi thao tác trên bản preview ghi vào dữ liệu thật. Chỉ chấp nhận khi đã hiểu rủi ro; tốt hơn là có BE staging riêng.
+- BE phải cho phép `CORS_ORIGIN` từ tên miền preview của Vercel, dạng `https://<du-an>-<chuoi>-<team>.vercel.app`.
 
 ## 6. Sau khi deploy
 
-- Mở URL production, đi qua luồng chính bằng `playwright-cli`.
-- Kiểm tra log BE không có lỗi khi khởi động.
+- Gọi đánh thức BE trên Render trước khi kiểm thử/demo.
+- Mở URL production, kiểm tra đăng nhập, giỏ hàng, thanh toán sandbox và Socket.IO bằng `playwright-cli`.
+- Kiểm tra log khởi động BE không có lỗi kết nối DB/Redis/Stripe.
 
 ## Chưa chốt
 
-_Chưa có._
+- Lựa chọn cuối cùng cho DB production (**Supabase** vs **Neon**) và dịch vụ Email HTTP API (**Resend** vs **Brevo**).
+- Tên miền production thực tế (chỉ điền sau khi đã tạo service trên Vercel và Render).
+- Chu kỳ chạy cụ thể của GitHub Actions scheduled workflow (`CRON_SECRET`).

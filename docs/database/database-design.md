@@ -27,6 +27,7 @@ Quy ước schema, quy trình migration, sơ đồ quan hệ và từ điển d�
 - **Người được sửa schema và chạy migration:** Chỉ **Owner (chủ dự án)** được sửa `schema.prisma` và chạy migration.
 - **Tách biệt CSDL theo môi trường:** Mỗi môi trường chạy DB riêng (**Docker local dev DB**, **Docker local test DB** riêng cho Jest + Supertest, và **DB production** trên Supabase hoặc Neon).
 - **An toàn dữ liệu deploy:** Cấm `prisma migrate reset`, cấm seed lại đè dữ liệu và cấm `prisma db push` lên DB production; chỉ dùng `prisma migrate deploy` theo từng migration có chủ đích.
+- **Khôi phục khi migration lỗi trên production:** Luôn tạo bản sao lưu snapshot DB trước khi chạy `prisma migrate deploy`; nếu migration gặp lỗi, khôi phục từ bản sao lưu hoặc sửa bằng migration tiến tới (*forward-fix*) và đánh dấu qua `prisma migrate resolve`, tuyệt đối không reset DB.
 - Mỗi migration một mục đích, đặt tên mô tả rõ việc thay đổi.
 - Thêm cột vào bảng đã có dữ liệu thì cho phép rỗng hoặc có giá trị mặc định.
 - Đổi tên hoặc bỏ cột đang dùng: thêm cột mới, chuyển dữ liệu, cập nhật code, rồi mới bỏ cột cũ ở migration sau.
@@ -77,6 +78,7 @@ erDiagram
 
   PaymentTransaction ||--o{ PaymentTransactionOrder : "thanh toan cho"
   PaymentTransaction ||--o{ RefundRecord : "hoan tien"
+  ProcessedWebhookEvent }o--|| PaymentTransaction : "chong trung webhook (providerEventId)"
 
   ReturnRequest ||--o{ ReturnRequestItem : "gom mon"
   ReturnRequest ||--o| Dispute : "tranh chap"
@@ -308,7 +310,7 @@ erDiagram
 | `id` | `UUID` | PK | Định danh đơn hàng |
 | `orderCode` | `String` | Unique, Not Null | Mã đơn hiển thị cho người dùng |
 | `checkoutGroupId` | `UUID` | Index, Not Null | Mã gom các đơn con cùng 1 lượt checkout |
-| `idempotencyKey` | `String` | Index, Not Null | Khóa chống tạo đơn trùng lặp theo lượt checkout |
+| `idempotencyKey` | `String` | Index, Not Null | Khóa chống tạo đơn trùng lặp theo lượt checkout (`Unique(customerId, idempotencyKey, shopId)`) |
 | `customerId` | `UUID` | FK → `User.id`, Index | Khách hàng đặt mua |
 | `shopId` | `UUID` | FK → `Shop.id`, Index | Cửa hàng xử lý đơn |
 | `status` | `OrderStatus` | Default `PENDING_CONFIRMATION`, Index | Trạng thái giao nhận (`OrderStatus`) |
@@ -322,7 +324,8 @@ erDiagram
 | `totalVnd` | `Int` | Not Null | Tổng tiền phải trả của đơn con |
 | `trackingCode` | `String?` | Nullable | Mã vận đơn do `SELLER` nhập thủ công |
 | `carrierName` | `String?` | Nullable | Tên đơn vị vận chuyển do `SELLER` nhập |
-| `deliveredAt` | `DateTime?` | Nullable | Mốc tính `N` ngày tự chuyển `COMPLETED` |
+| `deliveredAt` | `DateTime?` | Nullable | Mốc thời điểm bàn giao tới khách |
+| `autoCompleteAt` | `DateTime?` | Nullable, Index | Thời điểm dự kiến tự chuyển `COMPLETED` (`deliveredAt + N ngày` hoặc sau `K` ngày kháng nghị) |
 | `autoCompletePaused` | `Boolean` | Default `false` | Tạm dừng đếm `N` ngày khi có `ReturnRequest`/`Dispute` mở |
 
 **OrderItem** thuộc module `orders`: snapshot sản phẩm, kích thước, giá bán và phần giảm giá phân bổ xuống từng món.
@@ -361,9 +364,18 @@ erDiagram
 | `amountVnd` | `Int` | Not Null | Tổng số tiền giao dịch (`VND`) |
 | `refundedAmountVnd` | `Int` | Default `0` | Tổng số tiền đã hoàn |
 | `providerRef` | `String?` | Unique, Nullable | Mã `PaymentIntent` / `SessionId` của Stripe |
-| `lastStripeEventId` | `String?` | Unique, Nullable | Khóa chống xử lý trùng webhook Stripe |
 | `expiresAt` | `DateTime?` | Nullable, Index | Thời hạn hết hạn thanh toán `ONLINE_SANDBOX` |
 | `paidAt` | `DateTime?` | Nullable | Thời điểm xác nhận `PAID` |
+
+**ProcessedWebhookEvent** thuộc module `payments`: lưu khóa sự kiện webhook đã xử lý để chống ghi nhận trùng cho mọi loại event Stripe (`payment_intent.succeeded`, `charge.refunded`...).
+
+| Trường | Kiểu | Ràng buộc | Ý nghĩa |
+| --- | --- | --- | --- |
+| `id` | `UUID` | PK | Định danh bản ghi event |
+| `provider` | `String` | Not Null | Cổng thanh toán (`STRIPE`) |
+| `providerEventId` | `String` | Unique, Not Null | Mã sự kiện duy nhất từ webhook Stripe |
+| `eventType` | `String` | Not Null | Loại sự kiện webhook |
+| `processedAt` | `DateTime` | Default `now()` | Thời điểm xử lý thành công |
 
 **PaymentTransactionOrder** thuộc module `payments`: bảng nối nhiều-nhiều giữa `PaymentTransaction` và `Order` (hỗ trợ 1 giao dịch online trả cho nhiều đơn con).
 

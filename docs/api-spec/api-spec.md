@@ -97,6 +97,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `PATCH` | `/api/admin/brands/:id` | Cập nhật thương hiệu | `ADMIN` |
 | `DELETE` | `/api/admin/brands/:id` | Xóa thương hiệu | `ADMIN` |
 | `GET` | `/api/products` | Tìm kiếm (FTS/`pg_trgm`), lọc, sắp xếp, phân trang sản phẩm `ACTIVE` | Công khai (`GUEST`+) |
+| `GET` | `/api/products/compare` | So sánh thông số, kích thước, giá của nhiều sản phẩm | Công khai (`GUEST`+) |
 | `POST` | `/api/products/image-search` | Tìm kiếm sản phẩm tương đồng bằng hình ảnh qua `AiModule` *(P2/P3)* | Công khai / `CUSTOMER` |
 | `GET` | `/api/products/:slug` | Chi tiết sản phẩm, biến thể, ảnh, mô hình 3D và tồn kho khả dụng | Công khai (`GUEST`+) |
 | `POST` | `/api/seller/products` | Tạo sản phẩm mới + biến thể + media/3D (`PENDING_REVIEW`) | `SELLER` (shop `APPROVED`) |
@@ -146,7 +147,9 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `POST` | `/api/orders/me/:id/confirm-delivery` | Khách xác nhận đã nhận hàng (`DELIVERED → COMPLETED`) | `CUSTOMER` (chủ sở hữu) |
 | `GET` | `/api/seller/orders` | Danh sách đơn hàng của shop (ẩn đơn `ONLINE_SANDBOX` chưa `PAID`) | `SELLER` (chủ sở hữu) |
 | `PATCH` | `/api/seller/orders/:id/status` | Cập nhật tiến độ (`CONFIRMED`, `PREPARING`, `SHIPPING`, `DELIVERED`, `DELIVERY_FAILED`, `RETURNED_TO_SELLER`, hoặc hủy/từ chối trước `SHIPPING`) kèm mã vận đơn thủ công | `SELLER` (chủ sở hữu) |
-| `GET` | `/api/admin/orders` | Theo dõi toàn bộ đơn hàng và cấu hình `ShippingZoneRate` | `ADMIN` |
+| `GET` | `/api/admin/orders` | Theo dõi toàn bộ đơn hàng trên nền tảng | `ADMIN` |
+| `GET` | `/api/admin/shipping-rates` | Danh sách mức phí vận chuyển theo khu vực (`ShippingZoneRate`) | `ADMIN` |
+| `PATCH` | `/api/admin/shipping-rates/:id` | Cập nhật mức phí vận chuyển theo khu vực | `ADMIN` |
 
 ### `payments`
 
@@ -154,8 +157,9 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
-| `POST` | `/api/payments/stripe/session` | Khởi tạo hoặc lấy lại phiên thanh toán Stripe Test Mode cho lượt checkout | `CUSTOMER` (chủ sở hữu) |
-| `POST` | `/api/payments/webhook/stripe` | Nhận webhook từ Stripe (`rawBody`, xác minh chữ ký, idempotency) | Hệ thống (Stripe signature) |
+| `POST` | `/api/payments/stripe/session` | Khởi tạo hoặc retry phiên thanh toán Stripe Test Mode cho giao dịch `PENDING`/`FAILED` (idempotent) | `CUSTOMER` (chủ sở hữu) |
+| `POST` | `/api/payments/webhook/stripe` | Nhận webhook từ Stripe (`rawBody`, xác minh chữ ký, chống trùng `ProcessedWebhookEvent`) | Hệ thống (Stripe signature) |
+| `POST` | `/api/payments/me/:transactionId/sync` | Đối chiếu chủ động trạng thái giao dịch từ Stripe khi webhook tới chậm (idempotent) | `CUSTOMER` (chủ sở hữu) |
 | `GET` | `/api/payments/me/:transactionId` | Kiểm tra trạng thái giao dịch thanh toán và lịch sử hoàn tiền | `CUSTOMER` (chủ sở hữu) |
 | `GET` | `/api/admin/payments` | Theo dõi giao dịch thanh toán và lịch sử `RefundRecord` toàn nền tảng | `ADMIN` |
 
@@ -182,7 +186,8 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `GET` | `/api/disputes/me` | Danh sách tranh chấp của khách hàng hoặc của cửa hàng | `CUSTOMER` / `SELLER` (liên quan) |
 | `POST` | `/api/disputes/:id/evidences` | `CUSTOMER` hoặc `SELLER` nộp thêm bằng chứng/giải trình | `CUSTOMER` / `SELLER` (liên quan) |
 | `GET` | `/api/admin/disputes` | Danh sách tranh chấp toàn nền tảng | `ADMIN` |
-| `PATCH` | `/api/admin/disputes/:id/resolve` | `ADMIN` cập nhật xử lý hoặc ra quyết định cuối (ép hoàn tiền hoặc giữ quyết định `SELLER`) | `ADMIN` |
+| `PATCH` | `/api/admin/disputes/:id/status` | Chuyển trạng thái tiếp nhận (`OPEN → UNDER_REVIEW`) hoặc đóng hồ sơ (`CLOSED`) | `ADMIN` |
+| `PATCH` | `/api/admin/disputes/:id/resolve` | `ADMIN` ra quyết định cuối `RESOLVED` (ép hoàn tiền hoặc giữ quyết định `SELLER`) | `ADMIN` |
 
 ### `reviews`
 
@@ -217,6 +222,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `GET` | `/api/rooms` | Danh sách không gian sống 3D riêng tư của bản thân | `CUSTOMER` (chủ sở hữu) |
 | `POST` | `/api/rooms` | Tạo không gian sống mới (`MANUAL_BUILDER`, `IMAGE_UPLOAD`, `GUIDED_SCAN`) | `CUSTOMER` |
 | `GET` | `/api/rooms/:id` | Chi tiết không gian sống 3D và phương án thiết kế | `CUSTOMER` (chủ sở hữu) |
+| `PATCH` | `/api/rooms/:id` | Cập nhật thông tin/kích thước phòng hoặc chuyển từ `FAILED`/`PENDING_CONFIRMATION` sang `MANUAL_BUILDER` | `CUSTOMER` (chủ sở hữu) |
 | `POST` | `/api/rooms/:id/scan-images` | Gửi khung hình đã chọn/ảnh upload (từ chối định dạng video) để tái dựng | `CUSTOMER` (chủ sở hữu) |
 | `POST` | `/api/rooms/:id/reconstruct` | Kích hoạt tái dựng mô hình 3D hoặc thử lại khi `FAILED` *(P2)* | `CUSTOMER` (chủ sở hữu) |
 | `PATCH` | `/api/rooms/:id/confirm` | Xác nhận hoặc điều chỉnh kích thước, cấu trúc sang `CONFIRMED` | `CUSTOMER` (chủ sở hữu) |
