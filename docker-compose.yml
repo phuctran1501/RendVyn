@@ -1,29 +1,47 @@
 # Dịch vụ phụ trợ chạy local.
-# Bật từng dịch vụ cần dùng:  docker compose up -d postgres mailpit
+# Bật từng dịch vụ cần dùng:  docker compose up -d postgres postgres_test mailpit
 # Dừng:                       docker compose down
 # docker compose down -v xóa cả dữ liệu trong volume, phải hỏi trước khi chạy.
-# Khi có thư mục BE_* và FE_*, thêm service cho ứng dụng vào file này.
+# Khi có thư mục BE_RendVyn và FE_RendVyn, có thể bổ sung service ứng dụng vào file này.
 
 services:
-  # PostgreSQL local, dùng khi không dùng DB dùng chung của nhóm
+  # PostgreSQL local phục vụ phát triển (BE_RendVyn/.env -> DATABASE_URL)
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-      POSTGRES_DB: ${POSTGRES_DB:-app_db}
+      POSTGRES_DB: ${POSTGRES_DB:-rendvyn_dev}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-rendvyn_dev}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # Redis tùy chọn cho cache và giới hạn tần suất
+  # PostgreSQL tách riêng cho Jest + Supertest (BE_RendVyn/.env -> TEST_DATABASE_URL)
+  postgres_test:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_TEST_DB:-rendvyn_test}
+    ports:
+      - "127.0.0.1:${POSTGRES_TEST_PORT:-5433}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_TEST_DB:-rendvyn_test}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis tùy chọn cho cache và giới hạn tần suất (để trống REDIS_URL là tắt)
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -41,8 +59,8 @@ services:
     image: axllent/mailpit:latest
     restart: unless-stopped
     ports:
-      - "127.0.0.1:1025:1025"
-      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
 
 volumes:
   postgres_data:

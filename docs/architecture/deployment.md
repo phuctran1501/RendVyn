@@ -27,6 +27,7 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 | `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL local | Đặt trong `/.env` | Không dùng |
 | `POSTGRES_DB` | Tên DB dev local | Đặt trong `/.env` | Không dùng |
 | `POSTGRES_TEST_DB` | Tên DB test riêng cho Jest + Supertest | Đặt trong `/.env` | Không dùng |
+| `POSTGRES_TEST_PORT` | Cổng PostgreSQL test local (`5433`) | Đặt trong `/.env` | Không dùng |
 | `REDIS_PORT` | Cổng Redis local | Đặt trong `/.env` | Không dùng |
 | `MAILPIT_SMTP_PORT` | Cổng nhận SMTP của Mailpit local | Đặt trong `/.env` | Không dùng |
 | `MAILPIT_UI_PORT` | Cổng xem hộp thư Mailpit local | Đặt trong `/.env` | Không dùng |
@@ -45,8 +46,9 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 | --- | --- | --- | --- |
 | `PORT` / `NODE_ENV` | Cổng lắng nghe và chế độ chạy NestJS | `4000` / `development` | Render Environment |
 | `CORS_ORIGIN` | Danh sách origin được phép (FE production + preview Vercel) | `http://localhost:3000` | Render Environment |
-| `DATABASE_URL` | Chuỗi kết nối PostgreSQL chính (Prisma) | Docker local dev DB | Render Environment (Supabase/Neon) |
-| `TEST_DATABASE_URL` | Chuỗi kết nối PostgreSQL tách riêng cho Jest + Supertest | Docker local test DB | Không đặt trên production |
+| `DATABASE_URL` | Chuỗi kết nối PostgreSQL chính (Prisma pooler/app) | Docker local dev DB | Render Environment (Supabase/Neon) |
+| `DIRECT_URL` | Chuỗi kết nối PostgreSQL trực tiếp cho `prisma migrate deploy` | Docker local dev DB | Render Environment / Owner chạy migration |
+| `TEST_DATABASE_URL` | Chuỗi kết nối PostgreSQL tách riêng cho Jest + Supertest (`5433`) | Docker local test DB | Không đặt trên production |
 | `REDIS_URL` | Kết nối Redis cho rate limit / cache (để trống để tắt) | Docker Redis hoặc trống | Render Environment (tùy chọn) |
 | `JWT_ACCESS_SECRET` / `JWT_ACCESS_EXPIRES_IN` | Ký Access Token (`15m`) | Đặt trong `BE_RendVyn/.env` | Render Environment |
 | `JWT_REFRESH_SECRET` / `JWT_REFRESH_EXPIRES_IN` | Ký Refresh Token (`7d`) | Đặt trong `BE_RendVyn/.env` | Render Environment |
@@ -57,6 +59,7 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 | `MAIL_DRIVER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_API_KEY`, `MAIL_FROM` | Gửi email qua Mailpit (`smtp` local) hoặc Resend/Brevo (`api` deploy) | `smtp` → Mailpit | Render Environment (`api` + API key) |
 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS` | Cấu hình adapter `AiModule` | Đặt trong `BE_RendVyn/.env` | Render Environment |
 | `CRON_SECRET` | Xác thực header `x-cron-secret` cho `/api/internal/jobs/*` | Đặt trong `BE_RendVyn/.env` | Render Environment **và** GitHub Actions Secrets |
+| `ORDER_AUTO_COMPLETE_DAYS`, `DISPUTE_WINDOW_DAYS`, `PAYMENT_EXPIRE_MINUTES`, `ORDER_CONFIRM_TIMEOUT_HOURS`, `RETURN_RESPONSE_TIMEOUT_DAYS`, `SCAN_IMAGE_TTL_HOURS` | Các mốc thời hạn SLA mặc định (`7d`, `3d`, `30m`, `48h`, `3d`, `24h`) | Đặt trong `BE_RendVyn/.env` | Render Environment (nếu cần ghi đè mặc định) |
 | `BE_PRODUCTION_URL` | URL gốc BE để GitHub Actions Cron gọi định kỳ | Không dùng local | GitHub Actions Variables/Secrets |
 
 ## 3. Cách deploy

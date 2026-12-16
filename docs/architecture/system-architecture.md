@@ -140,7 +140,7 @@ sequenceDiagram
         BE->>DB: "Cập nhật RefundRecord -> FAILED (chờ ADMIN retry qua /api/admin/refunds/:id/retry)"
       end
     else "Đơn COD đã PAID (MANUAL_BANK_TRANSFER)"
-      S->>BE: "Chuyển khoản ngoài hệ thống & gọi POST /api/seller/refunds/:id/confirm-cod kèm proofUrl"
+      S->>BE: "Chuyển khoản ngoài hệ thống & gọi POST /api/seller/refunds/:id/confirm-cod kèm proofFileId"
       BE->>DB: "Transaction Bước 2: RefundRecord -> SUCCEEDED, PaymentStatus -> PARTIALLY_REFUNDED/REFUNDED, ReturnRequest -> COMPLETED"
       BE-->>EV: "Phát ReturnRefundProcessedEvent -> Notification RETURN_REFUND_PROCESSED tới CUSTOMER"
     end
