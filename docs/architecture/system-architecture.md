@@ -1,81 +1,253 @@
 ---
 status: draft
-updated: 2026-12-08
+updated: 2026-12-16
 ---
 
 # Kiến trúc hệ thống
 
-Mô tả hệ thống được ghép từ những phần nào, mỗi phần làm gì và nói chuyện với nhau ra sao. Công nghệ lấy từ [STACK.md](../../STACK.md), nghiệp vụ lấy từ [business-rules.md](../business/business-rules.md), quyền lấy từ [rbac-matrix.md](rbac-matrix.md). Quy ước API ở [api-conventions.md](../api-spec/api-conventions.md), CSDL ở [database-design.md](../database/database-design.md).
-
-<!--
-Hướng dẫn điền:
-- Chạy /architecture để agent soạn nháp từ các tài liệu đã duyệt, hoặc tự điền.
-- Mỗi module ở mục 3 phải có mục tương ứng trong docs/api-spec/api-spec.md.
-- Sơ đồ dùng Mermaid, mẫu cú pháp ở docs/diagrams/mermaid-templates.md.
-- Giai đoạn 4 rút gọn mục 2, 3, 6 thành .agents/rules/backend.md và frontend.md.
--->
+Mô tả cấu trúc tổng thể của nền tảng RENDVYN theo mô hình **Modular Monolith** áp dụng **Pragmatic Clean Architecture + CQRS** (`@nestjs/cqrs`) ở Backend và **Next.js (App Router)** ở Frontend. Công nghệ lấy từ [STACK.md](../../STACK.md), nghiệp vụ lấy từ [business-rules.md](../business/business-rules.md), trạng thái từ [enum.md](../business/enum.md), quyền từ [rbac-matrix.md](rbac-matrix.md). Quy ước API ở [api-conventions.md](../api-spec/api-conventions.md), CSDL ở [database-design.md](../database/database-design.md).
 
 ## 1. Tổng quan
 
-<!-- Sơ đồ container: trình duyệt, FE, BE, CSDL, dịch vụ ngoài như email, lưu file, AI. Ghi nơi deploy của từng phần. -->
-
 ```mermaid
 flowchart LR
-  user([Người dùng]) --> fe[Frontend]
-  fe -->|HTTPS JSON| be[Backend API]
-  be --> db[(CSDL)]
+  user(["Người dùng (Desktop / Mobile Camera)"]) -->|"HTTPS"| fe["Frontend: Next.js App Router (Vercel)"]
+  fe -->|"HTTPS REST JSON + Socket.IO (polling -> websocket)"| be["Backend API: NestJS Clean Architecture + CQRS (Render)"]
+  cron["GitHub Actions Cron (CRON_SECRET)"] -->|"HTTPS POST /api/internal/jobs/*"| be
+  be -->|"Prisma ORM"| db[("PostgreSQL (Docker local / Supabase hoặc Neon)")]
+  be -->|"Cache / Rate limit (tùy chọn)"| redis[("Redis")]
+  be -->|"PaymentIntent, Refund, Webhook"| stripe["Stripe Test Mode"]
+  be -->|"Ảnh công khai Phase 1"| cloud["Cloudinary (hoặc local uploads/)"]
+  be -->|"Email OTP / Vận hành"| mail["Mailpit (dev) / Resend hoặc Brevo HTTP API"]
+  be -->|"Gợi ý thiết kế / Ảnh (AiModule)"| ai["AI Provider (Gemini / OpenAI-compatible)"]
 ```
 
 ## 2. Phân tầng Backend
 
-<!-- Lấy từ STACK.md mục "Hệ quả cho các giai đoạn sau". Ghi rõ mỗi tầng được làm gì và không được làm gì. -->
+Mỗi module trong `BE_RendVyn/src/modules/<module>/` tuân thủ 4 lớp theo hướng phụ thuộc vào trong (**Dependency Inversion**):
 
-| Tầng | File | Được làm | Không được làm |
+| Lớp | Thư mục / File | Được làm | Không được làm |
 | --- | --- | --- | --- |
-| | | | |
+| **Presentation** | `presentation/*.controller.ts`, `*.gateway.ts` | Khai báo route REST, Swagger decorator, gắn `JwtAuthGuard`/`RolesGuard`, nhận DTO đã qua `ValidationPipe`, gọi `CommandBus` hoặc `QueryBus`, trả response chuẩn | Chứa logic nghiệp vụ `BR-*`, gọi thẳng Prisma hoặc Repository, tự mở transaction |
+| **Application** | `application/commands/`, `queries/`, `events/`, `dto/` | Điều phối use case (`CommandHandler` xử lý ghi và mở `prisma.$transaction`; `QueryHandler` đọc dữ liệu tối ưu), kiểm tra quyền sở hữu tài nguyên, phát `DomainEvent` qua `EventBus` | Trả về đối tượng HTTP/Express (`Request`, `Response`) hoặc phụ thuộc trực tiếp vào chi tiết framework web |
+| **Domain** | `domain/entities/`, `errors/`, `repositories/*.interface.ts` | Định nghĩa Entity/Aggregate, Value Object, quy tắc chuyển trạng thái thuần, Domain Error, và **Repository Interface** (Port) | Import `@prisma/client`, `@nestjs/*`, `axios`, `stripe` hoặc bất kỳ thư viện hạ tầng nào |
+| **Infrastructure** | `infrastructure/persistence/`, `adapters/` | Triển khai Repository Interface bằng `PrismaService` (hỗ trợ truyền `tx` của transaction), adapter gọi Stripe, Cloudinary, Mail, AI, Redis | Chứa quy tắc nghiệp vụ cốt lõi hay kiểm tra quyền RBAC |
 
-**Quy tắc phụ thuộc:** _Chưa điền._ <!-- Tầng nào được gọi tầng nào, service có được gọi service khác không, cách tránh phụ thuộc vòng. -->
+**Quy tắc phụ thuộc:**
+- Chiều phụ thuộc: `Presentation` → `Application` → `Domain` ← `Infrastructure` (qua NestJS DI token gắn Interface với Implementation).
+- **Tách đọc / ghi (CQRS):** Mọi thao tác làm thay đổi dữ liệu (tạo, sửa, hủy, chuyển trạng thái) đi qua `CommandBus`; mọi thao tác truy vấn danh sách, chi tiết, tìm kiếm, badge đếm, báo cáo đi qua `QueryBus` (được phép đọc trực tiếp qua Prisma Read Repository/Query DAO tối ưu mà không cần dựng đầy đủ Domain Aggregate nặng nề).
+- **Chống phụ thuộc vòng:** Các module nghiệp vụ chỉ gọi trực tiếp module khác theo chiều nghiệp vụ bắt buộc hoặc giao tiếp lỏng qua `EventBus` của `@nestjs/cqrs`. Các module hạ tầng (`notifications`, `realtime`, `storage`, `mail`, `ai`, `scheduler`) chỉ là module được gọi, **tuyệt đối không gọi ngược** vào module nghiệp vụ (ngoại trừ `scheduler` kích hoạt `CommandBus` của `orders`, `payments`, `rooms`).
 
 ## 3. Danh sách module
 
-<!-- Mỗi module một dòng. Tên module dùng trong URL /api/<module> và tên file. Cột Quy tắc ghi mã BR liên quan. -->
+Tổng cộng **19 module** (13 module nghiệp vụ + 6 module phụ trợ), bao phủ toàn bộ user story `P0`–`P2`:
 
-| Module | Trách nhiệm | Bảng sở hữu | Gọi module khác | Quy tắc |
-| --- | --- | --- | --- | --- |
-| | | | | |
+### 3.1. Module nghiệp vụ (13 module)
+
+| Module | Giai đoạn | Trách nhiệm | Bảng sở hữu | Gọi module khác / Lắng nghe event | Quy tắc |
+| --- | :---: | --- | --- | --- | --- |
+| `auth` | P0 | Đăng ký, đăng nhập, cấp/xoay vòng JWT, xác minh & quên mật khẩu bằng OTP email | `RefreshToken`, `OtpCode` | `users`, `mail`, `realtime` *(ngắt socket khi logout)* | `BR-AUTH-01`..`04` |
+| `users` | P0 | Hồ sơ người dùng, quản lý vai trò, khóa/mở khóa `UserStatus`, địa chỉ nhận hàng, danh sách yêu thích | `User`, `Address`, `WishlistItem` | `realtime` *(ngắt socket khi `LOCKED`)* | `BR-AUTH-01`..`03`, `BR-ORDER-03`, `BR-CATALOG-03` |
+| `shops` | P0 | Đăng ký mở cửa hàng, hồ sơ xác minh, `ADMIN` duyệt/từ chối/tạm khóa cửa hàng | `Shop` | `users`, `storage`, `EventBus` (`SHOP_PENDING_APPROVAL`, `SHOP_APPROVAL_UPDATED`) | `BR-SHOP-01`..`03` |
+| `catalog` | P0 | Danh mục, thương hiệu, sản phẩm, biến thể, ảnh & mô hình 3D, kiểm duyệt sản phẩm, tìm kiếm FTS/`pg_trgm`, tồn kho `totalStock`/`reservedStock` | `Category`, `Brand`, `Product`, `ProductVariant`, `ProductMedia` | `shops`, `storage`, `ai` *(image search P2/P3)*, `EventBus` (`PRODUCT_APPROVAL_UPDATED`) | `BR-CATALOG-01`..`07`, `BR-INV-01`..`05` |
+| `cart` | P0 | Giỏ hàng đa nhà bán hàng, chọn biến thể/nhóm sản phẩm, nhận sản phẩm `TO_BUY` từ thiết kế 3D | `Cart`, `CartItem` | `catalog` | `BR-CART-01`..`03`, `BR-INV-02` |
+| `promotions` | P0 | Khuyến mãi `SHOP` và `PLATFORM`, kiểm tra điều kiện, tính & phân bổ giảm giá xuống từng đơn con và từng `OrderItem` | `Promotion`, `PromotionUsage` | `shops` | `BR-PROMO-01`..`04` |
+| `orders` | P0 | Đặt hàng tách đơn theo `SELLER`, snapshot giá/`allocatedDiscount`, chống trùng `idempotencyKey`, phí ship theo khu vực, vòng đời `OrderStatus`, vận chuyển thủ công | `Order`, `OrderItem`, `OrderStatusHistory`, `ShippingZoneRate` | `users`, `cart`, `catalog`, `promotions`, `EventBus` (`NEW_ORDER_FOR_SELLER`, `ORDER_STATUS_CHANGED`, `ORDER_CANCELLED`) | `BR-ORDER-01`..`10`, `BR-INV-03`..`05` |
+| `payments` | P0 | Giao dịch `COD` (1/đơn con) và `ONLINE_SANDBOX` (1 chung qua Stripe Test Mode), webhook `rawBody`, idempotency, hết hạn `EXPIRED`, hoàn tiền toàn phần/một phần | `PaymentTransaction`, `PaymentTransactionOrder`, `RefundRecord` | `orders`, `catalog`, `EventBus` (`PAYMENT_SUCCEEDED`, `PAYMENT_FAILED`, `NEW_ORDER_FOR_SELLER`) | `BR-PAY-01`..`06`, `BR-INV-04` |
+| `returns` | P0 | Yêu cầu trả hàng & hoàn tiền theo từng món, `SELLER` duyệt/từ chối, xác nhận hoàn hàng về kho, kích hoạt hoàn tiền | `ReturnRequest`, `ReturnRequestItem` | `orders`, `catalog`, `payments`, `storage`, `EventBus` (`RETURN_REQUEST_CREATED`, `RETURN_REFUND_PROCESSED`) | `BR-ORDER-08`..`10`, `BR-INV-05`, `BR-PAY-06` |
+| `disputes` | P0 | Khiếu nại/tranh chấp giữa `CUSTOMER` và `SELLER`, `ADMIN` xem xét và ra quyết định cuối (ép hoàn tiền hoặc giữ quyết định `SELLER`) | `Dispute`, `DisputeEvidence` | `orders`, `returns`, `payments`, `storage`, `EventBus` (`DISPUTE_OPENED`, `DISPUTE_UPDATED`) | `BR-DISPUTE-01`..`02`, `BR-ORDER-10` |
+| `reviews` | P0 | Đánh giá 1–5 sao kèm ảnh (sau `COMPLETED`), phản hồi của `SELLER`, báo cáo & kiểm duyệt vi phạm | `Review`, `ReviewReport` | `orders`, `catalog`, `storage` | `BR-REVIEW-01`..`04` |
+| `reports` | P0 | Query thống kê doanh thu/đơn hàng/tồn kho (`SELLER`), thống kê toàn sàn và badge đếm `PENDING_REVIEW`/`REPORTED` (`ADMIN`) | *(Chỉ đọc, không sở hữu bảng)* | Đọc tổng hợp qua Prisma Read DAO (`users`, `shops`, `catalog`, `orders`, `payments`, `reviews`, `disputes`) | `BR-REPORT-01`..`02`, `BR-NOTIF-02` |
+| `rooms` | P1–P2 | Không gian 3D (`MANUAL_BUILDER`, `IMAGE_UPLOAD`, `GUIDED_SCAN`), phòng mẫu (`ADMIN`), ảnh quét tạm TTL, thiết kế `OWNED`/`TO_BUY`, kiểm tra va chạm, AI gợi ý & chuyển sang giỏ | `RoomSpace`, `ScanImage`, `RoomDesign`, `RoomDesignItem`, `SampleRoomSpace` | `catalog`, `cart`, `storage`, `ai`, `realtime` *(đẩy tiến trình phòng qua Socket.IO, không lưu chuông)* | `BR-ROOM-01`..`06`, `BR-AI-01`..`05`, `BR-DATA-01`..`04`, `BR-SPATIAL-01`..`06` |
+
+### 3.2. Module phụ trợ / hạ tầng (6 module)
+
+| Module | Trách nhiệm | Bảng sở hữu | Ghi chú |
+| --- | --- | --- | --- |
+| `notifications` | Lắng nghe `EventBus` cho 12 mã `NotificationType`, lưu CSDL, API xem danh sách & đánh dấu đã đọc, gọi `realtime` đẩy tức thì | `Notification` | Không tạo bản ghi chuông cho Toast, `ROOM_*` hay badge đếm (`BR-NOTIF-01`, `BR-NOTIF-02`) |
+| `realtime` | Socket.IO Gateway (`transports: ['polling', 'websocket']`), xác thực JWT ở `auth` handshake, join room `user:<userId>`, ngắt socket khi `LOCKED`/logout | *(Không)* | Chỉ đẩy thông báo chuông và tiến trình phòng 3D (`ADR-0010`) |
+| `storage` | Adapter upload ảnh công khai Phase 1 qua Cloudinary (`<= 5 MB`, JPEG/PNG/WebP) + fallback `STORAGE_DRIVER=local` | *(Không)* | Không lưu ảnh quét phòng riêng tư lên Cloudinary; file 3D/TTL Phase 2–3 chốt sau |
+| `mail` | Gửi email OTP và thông báo vận hành qua Mailpit (dev) hoặc Resend/Brevo HTTP API (deploy) | *(Không)* | Chạy ngoài transaction chính (`ADR-0009`) |
+| `ai` | `AiModule` dạng adapter (Gemini API / OpenAI-compatible), timeout, structured output JSON, kiểm chứng sản phẩm thật và fallback | *(Không)* | Không làm gián đoạn TMĐT khi AI lỗi (`ADR-0008`) |
+| `scheduler` | Chạy job định kỳ (`@nestjs/schedule` dev + endpoint `CRON_SECRET` cho GitHub Actions): đóng đơn sau `N`/`K` ngày, hết hạn `EXPIRED`, xóa ảnh tạm `PURGED` | *(Không)* | Mọi job idempotent (`ADR-0009`) |
 
 ## 4. Luồng chính
 
-<!-- Mỗi luồng quan trọng một sơ đồ sequence: luồng có tiền, có nhiều bước duyệt, có gọi dịch vụ ngoài, có transaction. -->
+### 4.1. Checkout tách đơn đa shop + Thanh toán Stripe Test Mode + Webhook
 
-_Chưa điền._
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as "CUSTOMER (Next.js)"
+  participant API as "OrdersController"
+  participant CMD as "CreateCheckoutCommand"
+  participant DB as "PostgreSQL (Transaction)"
+  participant PAY as "Stripe Test Mode"
+  participant WH as "StripeWebhookController"
+  participant EV as "EventBus & Notifications"
+
+  C->>API: "POST /api/orders/checkout (idempotencyKey, items, vouchers, ONLINE_SANDBOX)"
+  API->>CMD: "Execute Command"
+  CMD->>DB: "Bắt đầu prisma.$transaction"
+  Note over CMD,DB: "Kiểm tra idempotencyKey, khóa/cập nhật nguyên tử reservedStock, tính ship + phân bổ mã SHOP/PLATFORM xuống OrderItem"
+  DB-->>CMD: "Tạo N Order (PENDING_CONFIRMATION) + 1 PaymentTransaction (PENDING)"
+  CMD->>PAY: "Tạo PaymentIntent / CheckoutSession (VND >= 15.000, idempotencyKey)"
+  PAY-->>CMD: "Trả checkoutUrl / clientSecret"
+  CMD-->>C: "201 Created (danh sách đơn con + thông tin thanh toán)"
+
+  PAY->>WH: "POST /api/payments/webhook/stripe (rawBody + signature)"
+  WH->>WH: "Xác minh chữ ký & chống xử lý trùng eventId"
+  WH->>DB: "Transaction: PaymentTransaction -> PAID, cho phép SELLER thấy đơn con"
+  WH-->>EV: "Phát PaymentSucceededEvent (ngoài transaction)"
+  EV-->>C: "Lưu Notification PAYMENT_SUCCEEDED + đẩy Socket.IO"
+  EV-->>C: "Lưu Notification NEW_ORDER_FOR_SELLER cho từng SELLER"
+```
+
+### 4.2. Trả hàng theo món, Tranh chấp (`ADMIN`) và Hoàn tiền từng phần
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as "CUSTOMER"
+  actor S as "SELLER"
+  actor A as "ADMIN"
+  participant BE as "Returns / Disputes / Payments CQRS"
+  participant DB as "PostgreSQL (Transaction)"
+  participant STRIPE as "Stripe Test Mode"
+  participant EV as "EventBus & Notifications"
+
+  C->>BE: "POST /api/returns (orderId, orderItemId, lý do, ảnh)"
+  BE->>DB: "Kiểm tra đơn DELIVERED & chưa hết hạn N ngày -> tạo ReturnRequest (REQUESTED), tạm dừng đếm N ngày"
+  BE-->>EV: "Phát ReturnRequestCreatedEvent -> Notification RETURN_REQUEST_CREATED tới SELLER"
+
+  alt "SELLER chấp thuận hoàn hàng"
+    S->>BE: "PATCH /api/returns/:id/approve & xác nhận nhận hàng hoàn"
+    BE->>DB: "Transaction: ReturnRequest -> REFUNDED, cộng lại totalStock, tính số tiền hoàn = subtotal - allocatedDiscount"
+    BE->>STRIPE: "Refund một phần theo PaymentIntent (idempotencyKey)"
+    BE-->>EV: "Phát ReturnRefundProcessedEvent -> Notification RETURN_REFUND_PROCESSED tới CUSTOMER"
+  else "SELLER từ chối -> CUSTOMER mở tranh chấp trong K ngày"
+    S->>BE: "PATCH /api/returns/:id/reject"
+    C->>BE: "POST /api/disputes (returnRequestId, bằng chứng)"
+    BE->>DB: "Tạo Dispute (OPEN)"
+    BE-->>EV: "Phát DisputeOpenedEvent -> Notification DISPUTE_OPENED tới ADMIN & SELLER"
+    A->>BE: "PATCH /api/disputes/:id/resolve (ép hoàn tiền hoặc giữ quyết định SELLER)"
+    BE->>DB: "Transaction: Dispute -> RESOLVED, cập nhật hoàn tiền/tồn kho nếu ép hoàn, hoặc đóng luồng sang COMPLETED"
+    BE-->>EV: "Phát DisputeUpdatedEvent -> Notification DISPUTE_UPDATED tới CUSTOMER & SELLER"
+  end
+```
+
+### 4.3. Duyệt mở cửa hàng, đẩy thông báo chuông Realtime và thu hồi socket khi `LOCKED`
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor S as "SELLER (Socket.IO Client)"
+  actor A as "ADMIN"
+  participant API as "Shops / Users Controller"
+  participant CMD as "CommandHandler & DB"
+  participant EV as "EventBus & NotificationsModule"
+  participant IO as "RealtimeGateway (Socket.IO)"
+
+  S->>IO: "Kết nối Socket.IO (transports: polling -> websocket, auth.token)"
+  IO->>IO: "Xác thực JWT & UserStatus === ACTIVE -> join room user:<sellerId>"
+
+  A->>API: "PATCH /api/admin/shops/:id/review (APPROVED hoặc REJECTED + lý do)"
+  API->>CMD: "Execute ReviewShopCommand"
+  CMD->>CMD: "Transaction: cập nhật ShopApprovalStatus (+ gán role SELLER nếu APPROVED)"
+  CMD-->>EV: "Phát ShopApprovalUpdatedEvent (ngoài transaction)"
+  EV->>EV: "Lưu bảng Notification (SHOP_APPROVAL_UPDATED)"
+  EV->>IO: "Emit event 'notification:new' tới room user:<sellerId>"
+  IO-->>S: "Hiển thị ngay trên chuông (chấm đỏ +1) không cần reload"
+
+  opt "ADMIN khóa tài khoản vi phạm"
+    A->>API: "PATCH /api/admin/users/:id/status (LOCKED)"
+    API->>CMD: "Thu hồi RefreshToken trong DB -> phát UserLockedEvent"
+    CMD->>IO: "Ngắt kết nối ngay toàn bộ socket trong room user:<userId>"
+  end
+```
+
+### 4.4. Spatial Commerce: Phòng 3D (`CONFIRMED`) → AI gợi ý nội thất thật → Giỏ hàng
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as "CUSTOMER"
+  participant FE as "Next.js 3D Workspace"
+  participant BE as "Rooms / AI / Cart CQRS"
+  participant AI as "AiModule (Adapter)"
+  participant DB as "PostgreSQL"
+
+  C->>FE: "Xác nhận kích thước phòng (RoomSpaceStatus = CONFIRMED)"
+  C->>FE: "Yêu cầu AI gợi ý bố trí (kích thước, phong cách, ngân sách)"
+  FE->>BE: "POST /api/rooms/:id/designs/ai-suggest"
+  BE->>DB: "Kiểm tra phòng đã CONFIRMED (chưa xác nhận -> 409) & đọc sản phẩm/biến thể ACTIVE"
+  BE->>AI: "Gửi ràng buộc phòng + tập sản phẩm thật (kèm timeout)"
+  alt "AI phản hồi hợp lệ"
+    AI-->>BE: "JSON danh sách gợi ý"
+    BE->>DB: "Xác minh mọi productId/variantId tồn tại, ACTIVE và còn hàng"
+    BE-->>FE: "200 OK (phương án bố trí TO_BUY khớp ngân sách)"
+  else "AI lỗi hoặc timeout"
+    AI-->>BE: "Timeout / Error"
+    BE-->>FE: "200 OK kèm cờ fallback (gợi ý lọc theo danh mục/ngân sách không qua AI) — không gián đoạn thiết kế thủ công"
+  end
+  C->>FE: "Đặt thử, kiểm tra va chạm với đồ OWNED/tường/cửa -> chọn sản phẩm TO_BUY"
+  C->>BE: "POST /api/cart/from-design (danh sách itemId đã chọn)"
+  BE->>DB: "Kiểm tra trạng thái ACTIVE & availableStock -> thêm vào CartItem"
+  BE-->>FE: "200 OK -> FE hiện Toast 'Đã thêm vào giỏ hàng' (không tạo bản ghi chuông)"
+```
 
 ## 5. Xác thực và phân quyền
 
-<!-- Token gì, sống bao lâu, lưu ở đâu, refresh thế nào; middleware nào kiểm tra vai trò, quyền chức năng, quyền sở hữu. -->
-
-_Chưa điền._
+- **Cơ chế Token & OTP (cấu hình qua biến môi trường):**
+  - **Access Token (JWT):** thời hạn **`15 phút`**, gửi qua header `Authorization: Bearer <token>`, chứa `sub` (`userId`), danh sách `roles` và `tokenVersion`.
+  - **Refresh Token:** thời hạn **`7 ngày`**, lưu dạng **hash** trong bảng `RefreshToken` kèm cơ chế **xoay vòng (rotation)** khi làm mới và thu hồi toàn bộ khi đăng xuất hoặc bị khóa tài khoản.
+  - **OTP Email:** thời hạn **`5 phút`** cho xác minh email và quên mật khẩu; lưu dạng **hash** trong `OtpCode`, giới hạn số lần gửi lại và số lần nhập sai bằng `@nestjs/throttler`.
+- **Kiểm tra 3 lớp trên Backend:**
+  1. `JwtAuthGuard`: xác thực Access Token và kiểm tra tài khoản đang `UserStatus = ACTIVE` (nếu `LOCKED` từ chối `401`/`403`).
+  2. `RolesGuard`: đối chiếu vai trò theo [rbac-matrix.md](rbac-matrix.md); một tài khoản có thể giữ đồng thời `CUSTOMER` và `SELLER`.
+  3. **Kiểm tra quyền sở hữu (Resource Ownership):** thực hiện trong `CommandHandler` / `QueryHandler` (ví dụ `SELLER` chỉ sửa sản phẩm/đơn hàng của cửa hàng mình, `CUSTOMER` chỉ truy cập phòng 3D, đơn hàng, thông báo của chính mình — vi phạm trả `403`).
+- **Bảo mật Realtime (Socket.IO):** Gateway xác thực JWT tại `auth` handshake (kiểm tra `UserStatus === ACTIVE`) rồi join room `user:<userId>`. Khi `LOCKED` hoặc logout, BE ngắt toàn bộ socket trong room đó; khi FE refresh token qua `axiosClient`, client cập nhật ngay `socket.auth.token` để tránh lỗi khi tự kết nối lại.
 
 ## 6. Frontend
 
-<!-- Nhóm trang theo vai trò, layout, guard bảo vệ route, cách lưu trạng thái đăng nhập, cách gọi API. -->
-
-_Chưa điền._
+- **4 vùng giao diện trong Next.js App Router (`FE_RendVyn/src/`):**
+  - `(public)` — Trang chủ, danh mục, tìm kiếm, chi tiết sản phẩm/cửa hàng, không gian 3D mẫu (`GUEST` & mọi vai trò).
+  - `(customer)` — Giỏ hàng, checkout, đơn hàng/trả hàng/tranh chấp của tôi, địa chỉ, yêu thích, không gian 3D cá nhân, chuông thông báo (yêu cầu đăng nhập).
+  - `(seller)` — Đăng ký mở cửa hàng, quản lý sản phẩm/biến thể/tồn kho, đơn hàng shop, mã giảm giá shop, doanh thu (yêu cầu role `SELLER` & kiểm tra `ShopApprovalStatus`).
+  - `(admin)` — Duyệt cửa hàng, duyệt sản phẩm/3D, danh mục/thương hiệu, mã giảm giá nền tảng, xử lý tranh chấp, kiểm duyệt đánh giá, thống kê & badge đếm chờ duyệt (yêu cầu role `ADMIN`).
+- **Quy ước kết nối BE & trạng thái:**
+  - Next.js chỉ gọi REST API sang `BE_RendVyn/` qua `src/api/<module>Api.ts` dùng chung `axiosClient` (tự gắn Bearer token và hàng đợi refresh 401); **không** viết nghiệp vụ BE hay truy cập CSDL trong Next.js API Routes / Server Actions.
+  - Quản lý Server State bằng `TanStack Query`; Form dùng `react-hook-form` + `zod`; Realtime dùng một `SocketProvider` duy nhất (`socket.io-client` với `transports: ['polling', 'websocket']`); hằng số vai trò, trạng thái, đường dẫn đặt tại `src/constants/` khớp `enum.md`.
 
 ## 7. Tích hợp bên ngoài
 
-<!-- Mỗi dịch vụ ngoài một dòng: dùng làm gì, cấu hình qua biến nào, lỗi hoặc hết giờ thì hệ thống làm gì. -->
-
-| Dịch vụ | Dùng cho | Biến môi trường | Khi lỗi |
+| Dịch vụ | Dùng cho | Biến môi trường (`BE_RendVyn/.env`) | Khi lỗi / hết giờ |
 | --- | --- | --- | --- |
-| | | | |
+| **Stripe Test Mode** | Thanh toán trực tuyến Sandbox, webhook, hoàn tiền toàn phần/một phần | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Giao dịch giữ `PENDING`/`FAILED`, không trừ `totalStock`, cho phép thanh toán lại hoặc chuyển sang `COD`; dùng lớp mock trong Jest |
+| **Cloudinary** | Lưu ảnh công khai Phase 1 (sản phẩm, biến thể, đánh giá, hồ sơ shop; `<= 5 MB/ảnh`, JPEG/PNG/WebP) | `STORAGE_DRIVER`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Trả `502`/`503` kèm thông báo thử lại, không làm hỏng bản ghi chính; dùng `STORAGE_DRIVER=local` khi dev offline hoặc mock trong test |
+| **Email (`Mailpit` / `Resend` hoặc `Brevo`)** | Gửi OTP xác minh/quên mật khẩu và email thông báo vận hành | `MAIL_DRIVER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_API_KEY`, `MAIL_FROM` | Gửi OTP lỗi trả `503` báo gửi lại; email thông báo chạy qua `EventBus` ngoài transaction nên không làm lỗi đơn hàng |
+| **AI Provider (`AiModule`)** | Gợi ý bố trí & sản phẩm thay thế theo ngân sách; tìm kiếm/tái dựng Phase 2–3 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS` | Áp timeout chặt và fallback; **không** làm gián đoạn duyệt hàng, giỏ hàng, thanh toán và thiết kế thủ công (`BR-AI-05`) |
+| **Redis (tùy chọn)** | Rate limit, cache tìm kiếm/sản phẩm, dự phòng queue BullMQ Phase 3 | `REDIS_URL` | Khi `REDIS_URL` trống hoặc mất kết nối, tự fallback sang bộ nhớ cục bộ (in-memory) và bỏ qua cache |
+| **GitHub Actions Cron** | Kích hoạt job định kỳ khi Render free ngủ (`BR-ORDER-10`, `BR-INV-04`, `BR-DATA-02`) | `CRON_SECRET` | Job thiết kế idempotent nên lần chạy kế tiếp tự xử lý bù các bản ghi đến hạn |
 
 ## 8. Xử lý lỗi, log, giao dịch
 
-<!-- Lỗi nghiệp vụ ném thế nào, lỗi lạ trả gì, log gắn request id không, thao tác nào phải bọc transaction, việc phụ nào không được làm hỏng việc chính. -->
-
-_Chưa điền._
+- **Xử lý lỗi chuẩn hóa:**
+  - `DomainError` và `HttpException` đi qua Global Exception Filter trả thống nhất `{ success: false, message, errorCode, errors? }` theo [api-conventions.md](../api-spec/api-conventions.md).
+  - Ánh xạ lỗi Prisma tự động: `P2002` (trùng khóa duy nhất) → `409 Conflict`, `P2025` (không tìm thấy bản ghi) → `404 Not Found`, `P2003` (vi phạm khóa ngoại) → `400 Bad Request`.
+  - Lỗi hệ thống không mong muốn (500) trả thông điệp an toàn, **không** rò rỉ stack trace hoặc câu truy vấn SQL ra client.
+- **Logging:** Gắn `requestId` (`X-Request-Id`) cho mọi request HTTP và log JSON có cấu trúc; tuyệt đối không ghi mật khẩu, JWT, `CRON_SECRET` hay API key vào log.
+- **Các thao tác bắt buộc bọc `prisma.$transaction`:**
+  1. Đặt hàng tách đơn (`orders`) + kiểm tra/giữ `reservedStock` nguyên tử (`WHERE total_stock - reserved_stock >= quantity`) + xóa các món đã đặt khỏi `CartItem` + tăng `PromotionUsage`.
+  2. Webhook Stripe `PAID` (`payments`) + cập nhật trạng thái thanh toán của các đơn con liên kết + ghi nhận `eventId` chống xử lý trùng.
+  3. Hủy đơn trước `SHIPPING` hoặc hết hạn thanh toán `EXPIRED` (`orders` / `payments`) + nhả `reservedStock`.
+  4. Bàn giao vận chuyển `PREPARING → SHIPPING` (`orders`) + giảm đồng thời `reservedStock` và `totalStock`.
+  5. Nhập lại tồn kho khi hoàn hàng (`returns` / `orders`: `RETURNED_TO_SELLER` hoặc `ITEM_RETURNED`) + tăng `totalStock`.
+  6. Ghi nhận hoàn tiền `RefundRecord` và cập nhật `PaymentStatus` (`PARTIALLY_REFUNDED` / `REFUNDED`).
+- **Tác vụ phụ ngoài transaction:** Ghi thông báo trên chuông (`Notification`), phát Socket.IO (`RealtimeGateway`) và gửi email (`MailModule`) được kích hoạt qua `EventBus` **sau khi transaction commit thành công**; lỗi của tác vụ phụ chỉ ghi log cảnh báo và không rollback giao dịch chính.
 
 ## Chưa chốt
 
-_Chưa có._
+- **Tài liệu đầu vào chưa duyệt:** Kiến trúc đang được soạn dựa trên 5 tài liệu Giai đoạn 1 và [STACK.md](../../STACK.md) còn `status: draft` (ADR `0002`–`0011` ở `status: proposed`). Cần rà soát lại nếu phạm vi hoặc công nghệ thay đổi khi duyệt.
+- **Hạng mục kỹ thuật chưa chốt kế thừa từ `STACK.md`:** Thư viện 3D và UI FE; lưu trữ file 3D `.glb`/`.gltf` & ảnh quét phòng tạm TTL (Phase 2/3); nhà cung cấp AI cụ thể & cơ chế tìm kiếm bằng hình ảnh (`pgvector`); chọn giữa Supabase vs Neon và Resend vs Brevo khi deploy.
+- **Chi tiết Phase 3 (tái dựng ảnh 3D):** Quy trình gọi hàng đợi BullMQ (Redis) nếu tác vụ AI tái dựng ảnh vượt ngưỡng thời gian request HTTP thông thường sẽ chốt trước khi triển khai Phase 3.

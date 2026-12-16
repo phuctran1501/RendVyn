@@ -15,7 +15,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 | Cấu trúc repo | 2 project riêng (`FE_RendVyn/`, `BE_RendVyn/`), không workspace gốc | — | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
 | Ngôn ngữ | TypeScript (cả FE và BE) | Chốt khi khởi tạo | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
 | Frontend | Next.js (App Router), Tailwind CSS, TanStack Query, axios, react-hook-form + zod, lucide-react, framer-motion, dayjs *(3D & UI library: Chưa chốt)* | Chốt khi khởi tạo | [ADR-0003](docs/dev-logs/adr/0003-frontend-nextjs-app-router.md) |
-| Backend | Node.js LTS, NestJS, class-validator + class-transformer, @nestjs/swagger, helmet, @nestjs/throttler, CORS tích hợp (`app.enableCors()`) | Node.js 22 LTS (22.18.0 local) | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
+| Backend | Node.js LTS, NestJS, `@nestjs/cqrs`, `class-validator` + `class-transformer`, `@nestjs/swagger`, `helmet`, `@nestjs/throttler`, CORS tích hợp (`app.enableCors()`) | Node.js 22 LTS (22.18.0 local) | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md), [ADR-0011](docs/dev-logs/adr/0011-clean-architecture-and-cqrs.md) |
 | ORM | Prisma | 6.x (chốt minor/patch khi khởi tạo) | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
 | Tài liệu API | Markdown `docs/api-spec/api-spec.md` (nguồn chuẩn) + Swagger UI (`@nestjs/swagger` khi dev) | — | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
 | CSDL và nơi chạy | PostgreSQL (Docker local kèm DB test riêng; Supabase hoặc Neon khi deploy) | Chốt khi khởi tạo | [ADR-0005](docs/dev-logs/adr/0005-database-postgresql-and-redis.md) |
@@ -50,7 +50,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 
 ### Backend
 
-- **Framework & Ngôn ngữ:** `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/config`, `typescript`
+- **Framework & Ngôn ngữ:** `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/config`, `@nestjs/cqrs`, `typescript`
 - **CSDL & ORM & Cache:** `@prisma/client`, `prisma` (v6), driver Redis tùy chọn (`ioredis`; `@nestjs/bullmq` chỉ cài khi bật hàng đợi xử lý bất đồng bộ ở Phase 3)
 - **Validate & Tài liệu API:** `class-validator`, `class-transformer`, `@nestjs/swagger`
 - **Bảo mật, Xác thực, Realtime & Lập lịch:** `@nestjs/jwt`, `@nestjs/passport`, `passport`, `passport-jwt`, `bcrypt`, `helmet`, `@nestjs/throttler`, `@nestjs/websockets`, `@nestjs/platform-socket.io`, `socket.io`, `@nestjs/schedule` *(không cài gói `cors` rời vì dùng `app.enableCors()` tích hợp sẵn trong NestJS; `@socket.io/redis-adapter` chỉ cần khi scale nhiều instance)*
@@ -64,6 +64,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 
 <!-- Công nghệ đã cân nhắc và loại, kèm lý do ngắn, để agent không tự đề xuất lại. -->
 
+- **Event Sourcing và tách Read DB vật lý ở MVP:** Dùng Pragmatic CQRS trên cùng một PostgreSQL để tránh quá tải hạ tầng cho dự án 1 người.
 - **Next.js API Routes / Server Actions để xử lý nghiệp vụ BE hoặc truy cập DB trực tiếp:** Tách rõ FE và BE để phục vụ portfolio Backend Developer.
 - **Express 5 thuần (preset):** Chọn NestJS để có kiến trúc module/DI chuẩn doanh nghiệp và test Jest/Supertest có sẵn.
 - **JavaScript thuần / CommonJS:** Chọn TypeScript cả FE và BE để giảm lỗi kiểu dữ liệu khi nghiệp vụ phức tạp.
@@ -77,7 +78,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 
 <!-- Những gì giai đoạn 3 kiến trúc và giai đoạn 4 rules phải bám theo, ví dụ phân tầng, kiểu response, cách chạy test. -->
 
-- **Phân tầng Backend (NestJS):** Thay đổi từ cấu trúc 5 file Express trong preset sang cấu trúc module NestJS (`<module>.module.ts`, `<module>.controller.ts`, `<module>.service.ts`, `<module>.repository.ts`, `dto/`). Controller không chứa nghiệp vụ; chỉ Repository gọi Prisma (ngoại lệ Service mở `prisma.$transaction` cho thao tác nhiều bảng như tách đơn, giữ `reservedStock`, thanh toán/hoàn tiền).
+- **Phân tầng Backend (NestJS — Pragmatic Clean Architecture + CQRS):** Tổ chức mỗi module nghiệp vụ thành 4 lớp: `domain/` (entity, value object, domain error, repository interface — không phụ thuộc Prisma/NestJS), `application/` (`commands/`, `queries/`, `events/`, `dto/`), `infrastructure/` (Prisma repository, adapter dịch vụ ngoài) và `presentation/` (`controller`, `gateway`). Controller chỉ validate DTO và điều phối qua `CommandBus` / `QueryBus`; `CommandHandler` xử lý ghi và mở `prisma.$transaction` khi cần; `QueryHandler` đọc tối ưu; việc phụ (tạo thông báo trên chuông, đẩy Socket.IO, gửi email) kích hoạt qua `EventBus` nằm ngoài transaction.
 - **Chuẩn Response & Lỗi BE:** Giữ envelope thống nhất `{ success, message, data }` (danh sách trả `data.items` và `data.pagination`), validation toàn cục bằng `ValidationPipe` (`whitelist: true`), bắt lỗi Prisma/nghiệp vụ thống nhất qua Exception Filter và `AppError` / Nest `HttpException`.
 - **Xác thực & Phân quyền BE:** Kết hợp `JwtAuthGuard` và `RolesGuard` kiểm tra cả vai trò (`GUEST`, `CUSTOMER`, `SELLER`, `ADMIN`), trạng thái tài khoản (`ACTIVE`/`LOCKED`) và quyền sở hữu tài nguyên trên server.
 - **Realtime (Socket.IO):** Gateway xác thực JWT ngay tại `auth` handshake và tự động join room riêng `user:<userId>` (không broadcast chéo người dùng); dùng cấu hình mặc định `transports: ['polling', 'websocket']` để kết nối an toàn qua HTTP long-polling rồi tự upgrade lên WebSocket (hoặc giữ polling nếu mạng/proxy chặn WebSocket). Khi tài khoản bị `LOCKED` hoặc đăng xuất, BE chủ động ngắt kết nối toàn bộ socket trong room `user:<userId>`; ở FE, sau mỗi lần refresh access token, client cập nhật `socket.auth.token` để tránh bị từ chối khi reconnect.
