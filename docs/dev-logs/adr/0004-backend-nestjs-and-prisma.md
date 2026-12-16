@@ -31,4 +31,4 @@ Chọn **NestJS trên Node.js LTS** kết hợp **Prisma 6**, `class-validator` 
 
 - **Được:** Kiến trúc backend có cấu trúc module rõ ràng, dễ kiểm thử, chuẩn bị tốt cho phỏng vấn/thực tập Backend Developer.
 - **Mất hoặc rủi ro:** Cấu trúc file và decorator khác với preset Express ban đầu.
-- **Việc phải làm theo:** Cập nhật `STACK.md`; thiết kế module NestJS (`module / controller / service / repository / dto`) ở Giai đoạn 3 và điều chỉnh `.agents/rules/backend.md` ở Giai đoạn 4.
+- **Việc phải làm theo:** Cập nhật `STACK.md`; áp dụng phân tầng 4 lớp Pragmatic Clean Architecture + CQRS theo [ADR-0011](0011-clean-architecture-and-cqrs.md) và điều chỉnh `.agents/rules/backend.md` ở Giai đoạn 4.

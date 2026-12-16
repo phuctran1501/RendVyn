@@ -173,7 +173,7 @@ erDiagram
 | `description` | `String?` | Nullable | Mô tả cửa hàng |
 | `logoUrl` | `String?` | Nullable | Logo cửa hàng |
 | `provinceCode` | `String` | Not Null | Tỉnh/thành xuất hàng (phục vụ tính phí vận chuyển theo khu vực) |
-| `verificationDocUrl` | `String?` | Nullable | Tài liệu xác minh đăng ký kinh doanh |
+| `verificationDocFileId` | `UUID?` | FK → `PrivateFile.id`, Nullable | Hồ sơ xác minh đăng ký kinh doanh lưu trong kho riêng tư |
 | `approvalStatus` | `ShopApprovalStatus` | Default `PENDING_APPROVAL`, Index | Trạng thái duyệt (`PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `SUSPENDED`) |
 | `rejectionReason` | `String?` | Nullable | Lý do từ chối hoặc tạm khóa từ `ADMIN` |
 
@@ -399,7 +399,7 @@ erDiagram
 | `amountVnd` | `Int` | Not Null | Số tiền hoàn (`VND`) |
 | `reason` | `String` | Not Null | Lý do hoàn tiền |
 | `providerRefundId` | `String?` | Unique, Nullable | Mã refund từ Stripe (nếu `STRIPE`) |
-| `proofUrl` | `String?` | Nullable | Khóa file/URL ảnh minh chứng chuyển khoản riêng tư (nếu `MANUAL_BANK_TRANSFER`) |
+| `proofFileId` | `UUID?` | FK → `PrivateFile.id`, Nullable | ID tệp ảnh minh chứng chuyển khoản riêng tư (nếu `MANUAL_BANK_TRANSFER`) |
 | `confirmedById` | `UUID?` | FK → `User.id`, Nullable | Người xác nhận hoàn tiền thủ công `COD` (`SELLER`/`ADMIN`) |
 | `idempotencyKey` | `String` | Unique, Not Null | Khóa chống hoàn tiền trùng lặp |
 
@@ -416,7 +416,7 @@ erDiagram
 | `customerId` | `UUID` | FK → `User.id`, Index | Khách hàng gửi yêu cầu |
 | `status` | `ReturnRequestStatus` | Default `PENDING`, Index | Trạng thái xử lý (`PENDING`, `APPROVED`, `REJECTED`, `ITEM_RETURNED`, `COMPLETED`) |
 | `reason` | `String` | Not Null | Lý do trả hàng |
-| `evidenceUrls` | `String[]` | Default `[]` | Ảnh minh chứng của khách |
+| `evidenceFileIds` | `UUID[]` | Default `[]` | Danh sách ID `PrivateFile` ảnh minh chứng trả hàng của khách |
 | `sellerNote` | `String?` | Nullable | Phản hồi/lý do từ chối của `SELLER` |
 | `rejectedAt` | `DateTime?` | Nullable | Mốc tính `K` ngày để `CUSTOMER` mở tranh chấp |
 
@@ -451,7 +451,7 @@ erDiagram
 | `disputeId` | `UUID` | FK → `Dispute.id`, Index | Tranh chấp cha |
 | `submittedById` | `UUID` | FK → `User.id` | Người nộp |
 | `note` | `String` | Not Null | Giải trình |
-| `fileUrls` | `String[]` | Default `[]` | Ảnh/tài liệu đính kèm |
+| `fileIds` | `UUID[]` | Default `[]` | Danh sách ID `PrivateFile` bằng chứng/tài liệu đính kèm riêng tư |
 
 **Review** thuộc module `reviews`: đánh giá sản phẩm (1–5 sao) chỉ tạo bởi khách đã có đơn `COMPLETED`.
 
