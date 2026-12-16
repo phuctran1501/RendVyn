@@ -38,7 +38,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `auth`
 
-*(Khung endpoint cho `US-19`, `BR-AUTH-01`..`04`)*
+*(Khung endpoint cho `US-06`, `BR-AUTH-03`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `users`
 
-*(Khung endpoint cho `US-06`, `US-12`, `US-19`, `BR-AUTH-01`..`03`, `BR-ORDER-03`, `BR-CATALOG-03`)*
+*(Khung endpoint cho `US-06`, `US-09`, `US-12`, `BR-AUTH-01`, `BR-AUTH-03`, `BR-ORDER-03`, `BR-CATALOG-03`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `shops`
 
-*(Khung endpoint cho `US-06`, `US-09`, `BR-SHOP-01`..`03`)*
+*(Khung endpoint cho `US-07`, `BR-AUTH-01`, `BR-CATALOG-04`, `BR-CATALOG-05`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `catalog`
 
-*(Khung endpoint cho `US-05`, `US-07`, `US-08`, `US-10`, `BR-CATALOG-01`..`07`, `BR-INV-01`..`05`)*
+*(Khung endpoint cho `US-08`, `US-09`, `BR-CATALOG-01`..`07`, `BR-INV-01`..`05`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -100,6 +100,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `GET` | `/api/products/compare` | So sánh thông số, kích thước, giá của nhiều sản phẩm | Công khai (`GUEST`+) |
 | `POST` | `/api/products/image-search` | Tìm kiếm sản phẩm tương đồng bằng hình ảnh qua `AiModule` *(P2/P3)* | Công khai / `CUSTOMER` |
 | `GET` | `/api/products/:slug` | Chi tiết sản phẩm, biến thể, ảnh, mô hình 3D và tồn kho khả dụng | Công khai (`GUEST`+) |
+| `GET` | `/api/seller/products` | Danh sách sản phẩm thuộc cửa hàng của chính `SELLER` (kèm lọc trạng thái) | `SELLER` (chủ sở hữu) |
 | `POST` | `/api/seller/products` | Tạo sản phẩm mới + biến thể + media/3D (`PENDING_REVIEW`) | `SELLER` (shop `APPROVED`) |
 | `PATCH` | `/api/seller/products/:id` | Sửa sản phẩm (sửa ảnh/3D/kích thước chuyển về `PENDING_REVIEW`; sửa giá/tồn kho giữ nguyên) | `SELLER` (chủ sở hữu) |
 | `PATCH` | `/api/seller/products/:id/variants/:variantId` | Cập nhật biến thể, giá bán, tồn kho `totalStock` hoặc ẩn/hiện biến thể | `SELLER` (chủ sở hữu) |
@@ -109,7 +110,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `cart`
 
-*(Khung endpoint cho `US-11`, `BR-CART-01`..`03`, `BR-INV-02`, `BR-SPATIAL-05`)*
+*(Khung endpoint cho `US-11`, `BR-CART-01`..`03`, `BR-INV-02`, `BR-ORDER-12`, `BR-SPATIAL-05`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -136,10 +137,11 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `orders`
 
-*(Khung endpoint cho `US-12`, `US-14`, `US-15`, `BR-ORDER-01`..`10`, `BR-INV-03`..`05`)*
+*(Khung endpoint cho `US-12`, `US-14`, `US-15`, `BR-ORDER-01`..`12`, `BR-INV-03`..`05`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
+| `POST` | `/api/orders/shipping-fee/preview` | Tính thử phí vận chuyển theo từng shop dựa trên địa chỉ nhận hàng trước khi đặt | `CUSTOMER` |
 | `POST` | `/api/orders/checkout` | Đặt hàng tách đơn theo `SELLER`, giữ `reservedStock`, tính phí ship theo khu vực | `CUSTOMER` |
 | `GET` | `/api/orders/me` | Danh sách đơn hàng của khách hàng | `CUSTOMER` (chủ sở hữu) |
 | `GET` | `/api/orders/me/:id` | Chi tiết đơn hàng của khách hàng | `CUSTOMER` (chủ sở hữu) |
@@ -161,11 +163,13 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `POST` | `/api/payments/webhook/stripe` | Nhận webhook từ Stripe (`rawBody`, xác minh chữ ký, chống trùng `ProcessedWebhookEvent`) | Hệ thống (Stripe signature) |
 | `POST` | `/api/payments/me/:transactionId/sync` | Đối chiếu chủ động trạng thái giao dịch từ Stripe khi webhook tới chậm (idempotent) | `CUSTOMER` (chủ sở hữu) |
 | `GET` | `/api/payments/me/:transactionId` | Kiểm tra trạng thái giao dịch thanh toán và lịch sử hoàn tiền | `CUSTOMER` (chủ sở hữu) |
+| `POST` | `/api/seller/refunds/:id/confirm-cod` | `SELLER` xác nhận đã chuyển khoản hoàn tiền thủ công cho đơn `COD` kèm ảnh minh chứng riêng tư | `SELLER` (chủ sở hữu đơn) |
 | `GET` | `/api/admin/payments` | Theo dõi giao dịch thanh toán và lịch sử `RefundRecord` toàn nền tảng | `ADMIN` |
+| `POST` | `/api/admin/refunds/:id/retry` | Thử lại lệnh hoàn tiền Stripe cho `RefundRecord` đang ở trạng thái `FAILED` | `ADMIN` |
 
 ### `returns`
 
-*(Khung endpoint cho `US-14`, `US-15`, `BR-ORDER-08`..`10`, `BR-INV-05`, `BR-PAY-06`)*
+*(Khung endpoint cho `US-14`, `US-15`, `BR-ORDER-06`, `BR-ORDER-10`, `BR-INV-05`, `BR-PAY-05`, `BR-PAY-06`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -178,12 +182,13 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `disputes`
 
-*(Khung endpoint cho `US-17`, `BR-DISPUTE-01`..`02`, `BR-ORDER-10`)*
+*(Khung endpoint cho `US-18`, `BR-AUTH-02`, `BR-ORDER-10`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
-| `POST` | `/api/disputes` | `CUSTOMER` mở tranh chấp (sau khi bị từ chối trả hàng hoặc không đồng thuận) | `CUSTOMER` (chủ sở hữu) |
+| `POST` | `/api/disputes` | `CUSTOMER` mở tranh chấp (sau khi bị từ chối trả hàng hoặc quá hạn phản hồi `3 ngày`) | `CUSTOMER` (chủ sở hữu) |
 | `GET` | `/api/disputes/me` | Danh sách tranh chấp của khách hàng hoặc của cửa hàng | `CUSTOMER` / `SELLER` (liên quan) |
+| `GET` | `/api/disputes/:id` | Xem chi tiết hồ sơ tranh chấp và bằng chứng liên quan | `CUSTOMER` / `SELLER` (liên quan) hoặc `ADMIN` |
 | `POST` | `/api/disputes/:id/evidences` | `CUSTOMER` hoặc `SELLER` nộp thêm bằng chứng/giải trình | `CUSTOMER` / `SELLER` (liên quan) |
 | `GET` | `/api/admin/disputes` | Danh sách tranh chấp toàn nền tảng | `ADMIN` |
 | `PATCH` | `/api/admin/disputes/:id/status` | Chuyển trạng thái tiếp nhận (`OPEN → UNDER_REVIEW`) hoặc đóng hồ sơ (`CLOSED`) | `ADMIN` |
@@ -191,7 +196,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `reviews`
 
-*(Khung endpoint cho `US-18`, `BR-REVIEW-01`..`04`)*
+*(Khung endpoint cho `US-17`, `BR-REVIEW-01`..`04`, `BR-ORDER-12`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -204,7 +209,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `reports`
 
-*(Khung endpoint cho `US-20`, `BR-REPORT-01`, `BR-REPORT-02`, `BR-NOTIF-02`)*
+*(Khung endpoint cho `US-19`, `BR-REPORT-01`, `BR-REPORT-02`, `BR-NOTIF-02`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -213,7 +218,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `rooms`
 
-*(Khung endpoint cho `US-01`..`US-05`, `BR-ROOM-01`..`06`, `BR-DATA-01`..`04`, `BR-SPATIAL-01`..`06`, `BR-AI-01`..`05`)*
+*(Khung endpoint cho `US-01`..`US-05`, `US-10`, `US-20`, `BR-ROOM-01`..`05`, `BR-AI-01`..`06`, `BR-DATA-01`..`04`, `BR-SPATIAL-01`..`06`)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -229,6 +234,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `DELETE` | `/api/rooms/:id` | Xóa không gian sống và toàn bộ ảnh quét liên quan (`DELETED`/`PURGED`) | `CUSTOMER` (chủ sở hữu) |
 | `POST` | `/api/rooms/:id/designs` | Tạo phương án thiết kế mới cho phòng | `CUSTOMER` (chủ sở hữu) |
 | `PATCH` | `/api/rooms/:id/designs/:designId` | Cập nhật đồ `OWNED`/`TO_BUY`, kiểm tra kích thước & va chạm (chặn `409` nếu chưa `CONFIRMED`) | `CUSTOMER` (chủ sở hữu) |
+| `DELETE` | `/api/rooms/:id/designs/:designId` | Xóa phương án thiết kế thuộc phòng của bản thân | `CUSTOMER` (chủ sở hữu) |
 | `POST` | `/api/rooms/:id/designs/ai-suggest` | Yêu cầu AI gợi ý bố trí/sản phẩm thay thế khớp kích thước và ngân sách | `CUSTOMER` (chủ sở hữu) |
 
 ### `notifications`
@@ -253,11 +259,13 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `storage`
 
-*(Adapter lưu trữ cho `STACK.md` — Phase 1 ảnh công khai Cloudinary/local)*
+*(Adapter lưu trữ cho `STACK.md` — tách rõ ảnh công khai Phase 1 và tài liệu riêng tư)*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
-| `POST` | `/api/storage/images` | Tải ảnh công khai (`JPEG/PNG/WebP`, `<= 5 MB`) phục vụ sản phẩm, cửa hàng, đánh giá, minh chứng | Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`) |
+| `POST` | `/api/storage/public-images` | Tải ảnh công khai (`JPEG/PNG/WebP`, `<= 5 MB`) phục vụ sản phẩm, biến thể, logo shop, đánh giá | Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`) |
+| `POST` | `/api/storage/private-files` | Tải file riêng tư (hồ sơ xác minh shop, bằng chứng trả hàng/tranh chấp, minh chứng hoàn tiền `COD`; lưu kho riêng tư) | Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`) |
+| `GET` | `/api/storage/private-files/:id` | Cấp Signed URL ngắn hạn hoặc stream file riêng tư sau khi BE kiểm tra quyền sở hữu / `ADMIN` | Chủ sở hữu, bên liên quan đơn hoặc `ADMIN` |
 
 ### `mail`
 
@@ -273,6 +281,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
-| `POST` | `/api/internal/jobs/orders-autocomplete` | Tự chuyển đơn `DELIVERED` quá `N`/`K` ngày sang `COMPLETED` (`BR-ORDER-10`) | Hệ thống (`x-cron-secret`) |
-| `POST` | `/api/internal/jobs/payments-expire` | Hủy đơn online quá hạn thanh toán `EXPIRED` và nhả `reservedStock` (`BR-INV-04`) | Hệ thống (`x-cron-secret`) |
-| `POST` | `/api/internal/jobs/scan-images-purge` | Xóa tự động ảnh quét phòng tạm hết hạn TTL sang `PURGED` (`BR-DATA-02`) | Hệ thống (`x-cron-secret`) |
+| `POST` | `/api/internal/jobs/orders-autocomplete` | Tự chuyển đơn `DELIVERED` quá `N=7 ngày` / `K=3 ngày` sang `COMPLETED` (`BR-ORDER-10`) | Hệ thống (`x-cron-secret`) |
+| `POST` | `/api/internal/jobs/orders-sla-timeout` | Tự hủy đơn `PENDING_CONFIRMATION` quá `48h` & mở quyền tranh chấp `ReturnRequest` quá `3 ngày` (`BR-ORDER-12`) | Hệ thống (`x-cron-secret`) |
+| `POST` | `/api/internal/jobs/payments-expire` | Hủy đơn online quá hạn thanh toán `30 phút` (`EXPIRED`) và nhả `reservedStock` (`BR-INV-04`) | Hệ thống (`x-cron-secret`) |
+| `POST` | `/api/internal/jobs/scan-images-purge` | Xóa tự động ảnh quét phòng tạm hết hạn `24h` sang `PURGED` (`BR-DATA-02`) | Hệ thống (`x-cron-secret`) |

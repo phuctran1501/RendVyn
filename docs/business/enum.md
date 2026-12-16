@@ -102,12 +102,30 @@ Quản lý độc lập với `OrderStatus`; mọi trạng thái hoàn tiền ch
 
 | Giá trị              | Ý nghĩa | Chuyển sang |
 | -------------------- | ------- | ----------- |
-| `PENDING`            | Chờ thanh toán (hoặc chờ thu tiền khi giao hàng với `COD`) | `PAID`, `FAILED`, `EXPIRED` |
+| `PENDING`            | Chờ thanh toán (hoặc chờ thu tiền khi giao hàng với `COD`) | `PAID`, `FAILED`, `EXPIRED`, `CANCELLED` |
 | `PAID`               | Giao dịch thanh toán thành công | `PARTIALLY_REFUNDED`, `REFUNDED` |
-| `FAILED`             | Giao dịch thanh toán thất bại | `PENDING` |
+| `FAILED`             | Giao dịch thanh toán thất bại | `PENDING`, `CANCELLED` |
 | `EXPIRED`            | Quá thời hạn thanh toán | |
+| `CANCELLED`          | Đơn hàng đã bị hủy trước khi thu tiền (`COD` chưa giao hoặc đơn online hủy trước thanh toán) | |
 | `PARTIALLY_REFUNDED` | Đã hoàn tiền một phần (hủy/trả một đơn con hoặc một số món trong giao dịch chung) | `REFUNDED` |
 | `REFUNDED`           | Đã hoàn tiền toàn phần | |
+
+### RefundStatus
+
+Quản lý trạng thái từng yêu cầu/giao dịch hoàn tiền (`RefundRecord`), bảo đảm chỉ chốt hoàn tất sau khi cổng thanh toán hoặc chuyển khoản thủ công xác nhận.
+
+| Giá trị     | Ý nghĩa | Chuyển sang |
+| ----------- | ------- | ----------- |
+| `PENDING`   | Đã ghi nhận lệnh hoàn tiền, đang chờ Stripe xử lý hoặc chờ hoàn tiền thủ công cho đơn `COD` | `SUCCEEDED`, `FAILED` |
+| `SUCCEEDED` | Hoàn tiền thành công (Stripe xác nhận hoặc `SELLER`/`ADMIN` xác nhận kèm minh chứng cho `COD`) | |
+| `FAILED`    | Hoàn tiền qua Stripe thất bại, cho phép `ADMIN` hoặc hệ thống thử lại | `PENDING`, `SUCCEEDED` |
+
+### RefundMethod
+
+| Giá trị                | Ý nghĩa | Chuyển sang |
+| ---------------------- | ------- | ----------- |
+| `STRIPE`               | Hoàn tiền trực tuyến tự động qua Stripe Test Mode (cho đơn `ONLINE_SANDBOX`) | |
+| `MANUAL_BANK_TRANSFER` | Chuyển khoản thủ công ngoài hệ thống kèm ảnh minh chứng (cho đơn `COD` đã `PAID`) | |
 
 ### OrderStatus
 

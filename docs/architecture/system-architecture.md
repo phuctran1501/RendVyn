@@ -46,19 +46,19 @@ Tổng cộng **19 module** (13 module nghiệp vụ + 6 module phụ trợ), ba
 
 | Module | Giai đoạn | Trách nhiệm | Bảng sở hữu | Gọi module khác / Lắng nghe event | Quy tắc |
 | --- | :---: | --- | --- | --- | --- |
-| `auth` | P0 | Đăng ký, đăng nhập, cấp/xoay vòng JWT, xác minh & quên mật khẩu bằng OTP email | `RefreshToken`, `OtpCode` | `users`, `mail`, `realtime` *(ngắt socket khi logout)* | `BR-AUTH-01`..`04` |
-| `users` | P0 | Hồ sơ người dùng, quản lý vai trò, khóa/mở khóa `UserStatus`, địa chỉ nhận hàng, danh sách yêu thích | `User`, `Address`, `WishlistItem` | `realtime` *(ngắt socket khi `LOCKED`)* | `BR-AUTH-01`..`03`, `BR-ORDER-03`, `BR-CATALOG-03` |
-| `shops` | P0 | Đăng ký mở cửa hàng, hồ sơ xác minh, `ADMIN` duyệt/từ chối/tạm khóa cửa hàng | `Shop` | `users`, `storage`, `EventBus` (`SHOP_PENDING_APPROVAL`, `SHOP_APPROVAL_UPDATED`) | `BR-SHOP-01`..`03` |
+| `auth` | P0 | Đăng ký, đăng nhập, cấp/xoay vòng JWT, xác minh & quên mật khẩu bằng OTP email | `RefreshToken`, `OtpCode` | `users`, `mail`, `realtime` *(ngắt socket khi logout)* | `BR-AUTH-03` |
+| `users` | P0 | Hồ sơ người dùng, quản lý vai trò, khóa/mở khóa `UserStatus`, địa chỉ nhận hàng (2 cấp), danh sách yêu thích | `User`, `Address`, `WishlistItem` | `realtime` *(ngắt socket khi `LOCKED`)* | `BR-AUTH-01`, `BR-AUTH-03`, `BR-ORDER-03`, `BR-CATALOG-03` |
+| `shops` | P0 | Đăng ký mở cửa hàng, hồ sơ xác minh, `ADMIN` duyệt/từ chối/tạm khóa cửa hàng | `Shop` | `users`, `storage`, `EventBus` (`SHOP_PENDING_APPROVAL`, `SHOP_APPROVAL_UPDATED`) | `BR-AUTH-01`, `BR-CATALOG-04`, `BR-CATALOG-05` |
 | `catalog` | P0 | Danh mục, thương hiệu, sản phẩm, biến thể, ảnh & mô hình 3D, kiểm duyệt sản phẩm, tìm kiếm FTS/`pg_trgm`, tồn kho `totalStock`/`reservedStock` | `Category`, `Brand`, `Product`, `ProductVariant`, `ProductMedia` | `shops`, `storage`, `ai` *(image search P2/P3)*, `EventBus` (`PRODUCT_APPROVAL_UPDATED`) | `BR-CATALOG-01`..`07`, `BR-INV-01`..`05` |
-| `cart` | P0 | Giỏ hàng đa nhà bán hàng, chọn biến thể/nhóm sản phẩm, nhận sản phẩm `TO_BUY` từ thiết kế 3D | `Cart`, `CartItem` | `catalog` | `BR-CART-01`..`03`, `BR-INV-02` |
+| `cart` | P0 | Giỏ hàng đa nhà bán hàng, chọn biến thể/nhóm sản phẩm, nhận sản phẩm `TO_BUY` từ thiết kế 3D, chặn tự mua hàng shop mình | `Cart`, `CartItem` | `catalog` | `BR-CART-01`..`03`, `BR-INV-02`, `BR-ORDER-12` |
 | `promotions` | P0 | Khuyến mãi `SHOP` và `PLATFORM`, kiểm tra điều kiện, tính & phân bổ giảm giá xuống từng đơn con và từng `OrderItem` | `Promotion`, `PromotionUsage` | `shops` | `BR-PROMO-01`..`04` |
-| `orders` | P0 | Đặt hàng tách đơn theo `SELLER`, snapshot giá/`allocatedDiscount`, chống trùng `idempotencyKey`, phí ship theo khu vực, vòng đời `OrderStatus`, vận chuyển thủ công | `Order`, `OrderItem`, `OrderStatusHistory`, `ShippingZoneRate` | `users`, `cart`, `catalog`, `promotions`, `EventBus` (`NEW_ORDER_FOR_SELLER`, `ORDER_STATUS_CHANGED`, `ORDER_CANCELLED`) | `BR-ORDER-01`..`10`, `BR-INV-03`..`05` |
-| `payments` | P0 | Giao dịch `COD` (1/đơn con) và `ONLINE_SANDBOX` (1 chung qua Stripe Test Mode), webhook `rawBody`, idempotency, hết hạn `EXPIRED`, hoàn tiền toàn phần/một phần | `PaymentTransaction`, `PaymentTransactionOrder`, `RefundRecord`, `ProcessedWebhookEvent` | `orders`, `catalog`, `EventBus` (`PAYMENT_SUCCEEDED`, `PAYMENT_FAILED`, `NEW_ORDER_FOR_SELLER`) | `BR-PAY-01`..`06`, `BR-INV-04` |
-| `returns` | P0 | Yêu cầu trả hàng & hoàn tiền theo từng món, `SELLER` duyệt/từ chối, xác nhận hoàn hàng về kho, kích hoạt hoàn tiền | `ReturnRequest`, `ReturnRequestItem` | `orders`, `catalog`, `payments`, `storage`, `EventBus` (`RETURN_REQUEST_CREATED`, `RETURN_REFUND_PROCESSED`) | `BR-ORDER-08`..`10`, `BR-INV-05`, `BR-PAY-06` |
-| `disputes` | P0 | Khiếu nại/tranh chấp giữa `CUSTOMER` và `SELLER`, `ADMIN` xem xét và ra quyết định cuối (ép hoàn tiền hoặc giữ quyết định `SELLER`) | `Dispute`, `DisputeEvidence` | `orders`, `returns`, `payments`, `storage`, `EventBus` (`DISPUTE_OPENED`, `DISPUTE_UPDATED`) | `BR-DISPUTE-01`..`02`, `BR-ORDER-10` |
-| `reviews` | P0 | Đánh giá 1–5 sao kèm ảnh (sau `COMPLETED`), phản hồi của `SELLER`, báo cáo & kiểm duyệt vi phạm | `Review`, `ReviewReport` | `orders`, `catalog`, `storage` | `BR-REVIEW-01`..`04` |
+| `orders` | P0 | Đặt hàng tách đơn theo `SELLER`, snapshot giá/`allocatedDiscount`, chống trùng `idempotencyKey`, phí ship theo khu vực, vòng đời `OrderStatus`, vận chuyển thủ công, chặn tự mua | `Order`, `OrderItem`, `OrderStatusHistory`, `ShippingZoneRate` | `users`, `cart`, `catalog`, `promotions`, `EventBus` (`NEW_ORDER_FOR_SELLER`, `ORDER_STATUS_CHANGED`, `ORDER_CANCELLED`) | `BR-ORDER-01`..`12`, `BR-INV-03`..`05` |
+| `payments` | P0 | Giao dịch `COD` (1/đơn con) và `ONLINE_SANDBOX` (1 chung qua Stripe Test Mode), webhook `rawBody`, idempotency, hết hạn `EXPIRED`, hoàn tiền `STRIPE`/`MANUAL_BANK_TRANSFER`, xử lý thanh toán muộn sau hết hạn | `PaymentTransaction`, `PaymentTransactionOrder`, `RefundRecord`, `ProcessedWebhookEvent` | `orders`, `catalog`, `EventBus` *(lắng nghe `OrderCancelledEvent` để hoàn tiền; phát `PAYMENT_SUCCEEDED`, `PAYMENT_FAILED`, `NEW_ORDER_FOR_SELLER`)* | `BR-PAY-01`..`06`, `BR-INV-04` |
+| `returns` | P0 | Yêu cầu trả hàng & hoàn tiền theo từng món, `SELLER` duyệt/từ chối, xác nhận hoàn hàng về kho, kích hoạt hoàn tiền | `ReturnRequest`, `ReturnRequestItem` | `orders`, `catalog`, `payments`, `storage`, `EventBus` (`RETURN_REQUEST_CREATED`, `RETURN_REFUND_PROCESSED`) | `BR-ORDER-06`, `BR-ORDER-10`, `BR-INV-05`, `BR-PAY-05`, `BR-PAY-06` |
+| `disputes` | P0 | Khiếu nại/tranh chấp giữa `CUSTOMER` và `SELLER`, `ADMIN` xem xét và ra quyết định cuối (ép hoàn tiền hoặc giữ quyết định `SELLER`) | `Dispute`, `DisputeEvidence` | `orders`, `returns`, `payments`, `storage`, `EventBus` (`DISPUTE_OPENED`, `DISPUTE_UPDATED`) | `BR-AUTH-02`, `BR-ORDER-10` |
+| `reviews` | P0 | Đánh giá 1–5 sao kèm ảnh (sau `COMPLETED`), phản hồi của `SELLER`, báo cáo & kiểm duyệt vi phạm | `Review`, `ReviewReport` | `orders`, `catalog`, `storage` | `BR-REVIEW-01`..`04`, `BR-ORDER-12` |
 | `reports` | P0 | Query thống kê doanh thu/đơn hàng/tồn kho (`SELLER`), thống kê toàn sàn và badge đếm `PENDING_REVIEW`/`REPORTED` (`ADMIN`) | *(Chỉ đọc, không sở hữu bảng)* | Đọc tổng hợp qua Prisma Read DAO (`users`, `shops`, `catalog`, `orders`, `payments`, `reviews`, `disputes`) | `BR-REPORT-01`..`02`, `BR-NOTIF-02` |
-| `rooms` | P1–P2 | Không gian 3D (`MANUAL_BUILDER`, `IMAGE_UPLOAD`, `GUIDED_SCAN`), phòng mẫu (`ADMIN`), ảnh quét tạm TTL, thiết kế `OWNED`/`TO_BUY`, kiểm tra va chạm, AI gợi ý & chuyển sang giỏ | `RoomSpace`, `ScanImage`, `RoomDesign`, `RoomDesignItem`, `SampleRoomSpace` | `catalog`, `cart`, `storage`, `ai`, `realtime` *(đẩy tiến trình phòng qua Socket.IO, không lưu chuông)* | `BR-ROOM-01`..`06`, `BR-AI-01`..`05`, `BR-DATA-01`..`04`, `BR-SPATIAL-01`..`06` |
+| `rooms` | P1–P2 | Không gian 3D (`MANUAL_BUILDER`, `IMAGE_UPLOAD`, `GUIDED_SCAN`), phòng mẫu (`ADMIN`), ảnh quét tạm TTL, thiết kế `OWNED`/`TO_BUY`, kiểm tra va chạm, AI gợi ý & chuyển sang giỏ | `RoomSpace`, `ScanImage`, `RoomDesign`, `RoomDesignItem`, `SampleRoomSpace` | `catalog`, `cart`, `storage`, `ai`, `realtime` *(đẩy tiến trình phòng qua Socket.IO, không lưu chuông)* | `BR-ROOM-01`..`05`, `BR-AI-01`..`06`, `BR-DATA-01`..`04`, `BR-SPATIAL-01`..`06` |
 
 ### 3.2. Module phụ trợ / hạ tầng (6 module)
 
@@ -66,10 +66,10 @@ Tổng cộng **19 module** (13 module nghiệp vụ + 6 module phụ trợ), ba
 | --- | --- | --- | --- |
 | `notifications` | Lắng nghe `EventBus` cho 12 mã `NotificationType`, lưu CSDL, API xem danh sách & đánh dấu đã đọc, gọi `realtime` đẩy tức thì | `Notification` | Không tạo bản ghi chuông cho Toast, `ROOM_*` hay badge đếm (`BR-NOTIF-01`, `BR-NOTIF-02`) |
 | `realtime` | Socket.IO Gateway (`transports: ['polling', 'websocket']`), xác thực JWT ở `auth` handshake, join room `user:<userId>`, ngắt socket khi `LOCKED`/logout | *(Không)* | Chỉ đẩy thông báo chuông và tiến trình phòng 3D (`ADR-0010`) |
-| `storage` | Adapter upload ảnh công khai Phase 1 qua Cloudinary (`<= 5 MB`, JPEG/PNG/WebP) + fallback `STORAGE_DRIVER=local` | *(Không)* | Không lưu ảnh quét phòng riêng tư lên Cloudinary; file 3D/TTL Phase 2–3 chốt sau |
+| `storage` | Tách 2 luồng: `public-images` qua Cloudinary (`<= 5 MB`, JPEG/PNG/WebP) và `private-files` (hồ sơ xác minh shop, bằng chứng tranh chấp/trả hàng, minh chứng hoàn tiền `COD` — chỉ cấp Signed URL ngắn hạn sau kiểm tra quyền); fallback `STORAGE_DRIVER=local` | *(Không)* | Không lưu ảnh quét phòng hay tài liệu riêng tư ra URL công khai |
 | `mail` | Gửi email OTP và thông báo vận hành qua Mailpit (dev) hoặc Resend/Brevo HTTP API (deploy) | *(Không)* | Chạy ngoài transaction chính (`ADR-0009`) |
 | `ai` | `AiModule` dạng adapter (Gemini API / OpenAI-compatible), timeout, structured output JSON, kiểm chứng sản phẩm thật và fallback | *(Không)* | Không làm gián đoạn TMĐT khi AI lỗi (`ADR-0008`) |
-| `scheduler` | Chạy job định kỳ (`@nestjs/schedule` dev + endpoint `CRON_SECRET` cho GitHub Actions): đóng đơn sau `N`/`K` ngày, hết hạn `EXPIRED`, xóa ảnh tạm `PURGED` | *(Không)* | Mọi job idempotent (`ADR-0009`) |
+| `scheduler` | Chạy job định kỳ (`@nestjs/schedule` dev + endpoint `CRON_SECRET` cho GitHub Actions): đóng đơn `N`/`K` ngày, hết hạn `EXPIRED`, hủy đơn quá hạn xác nhận `48h` / mở tranh chấp quá `3 ngày`, xóa ảnh tạm `PURGED` | *(Không)* | Mọi job idempotent (`ADR-0009`) |
 
 ## 4. Luồng chính
 
@@ -128,9 +128,22 @@ sequenceDiagram
 
   alt "SELLER chấp thuận hoàn hàng"
     S->>BE: "PATCH /api/seller/returns/:id/approve & /confirm-received"
-    BE->>DB: "Transaction: ReturnRequest -> COMPLETED, PaymentStatus -> PARTIALLY_REFUNDED/REFUNDED, cộng lại totalStock, tính hoàn = subtotal - allocatedDiscount"
-    BE->>STRIPE: "Refund một phần theo PaymentIntent (idempotencyKey)"
-    BE-->>EV: "Phát ReturnRefundProcessedEvent -> Notification RETURN_REFUND_PROCESSED tới CUSTOMER"
+    BE->>DB: "Transaction Bước 1: cộng lại totalStock, tạo RefundRecord (PENDING, idempotencyKey)"
+    alt "Đơn ONLINE_SANDBOX (STRIPE)"
+      BE->>STRIPE: "Gọi Stripe Refund một phần = subtotal - allocatedDiscount"
+      alt "Stripe thành công"
+        STRIPE-->>BE: "Trả providerRefundId"
+        BE->>DB: "Transaction Bước 2: RefundRecord -> SUCCEEDED, PaymentStatus -> PARTIALLY_REFUNDED/REFUNDED, ReturnRequest -> COMPLETED"
+        BE-->>EV: "Phát ReturnRefundProcessedEvent -> Notification RETURN_REFUND_PROCESSED tới CUSTOMER"
+      else "Stripe lỗi / timeout"
+        STRIPE-->>BE: "Error"
+        BE->>DB: "Cập nhật RefundRecord -> FAILED (chờ ADMIN retry qua /api/admin/refunds/:id/retry)"
+      end
+    else "Đơn COD đã PAID (MANUAL_BANK_TRANSFER)"
+      S->>BE: "Chuyển khoản ngoài hệ thống & gọi POST /api/seller/refunds/:id/confirm-cod kèm proofUrl"
+      BE->>DB: "Transaction Bước 2: RefundRecord -> SUCCEEDED, PaymentStatus -> PARTIALLY_REFUNDED/REFUNDED, ReturnRequest -> COMPLETED"
+      BE-->>EV: "Phát ReturnRefundProcessedEvent -> Notification RETURN_REFUND_PROCESSED tới CUSTOMER"
+    end
   else "SELLER từ chối -> CUSTOMER mở tranh chấp trong K ngày"
     S->>BE: "PATCH /api/returns/:id/reject"
     C->>BE: "POST /api/disputes (returnRequestId, bằng chứng)"

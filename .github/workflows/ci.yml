@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
       - name: .claude khớp .agents
         run: node scripts/sync-agents.mjs --check
       - name: Tương phản màu khi DESIGN_SYSTEM.md đã duyệt
@@ -59,13 +59,17 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
     steps:
       - uses: actions/checkout@v5
-      # Đổi cho khớp phiên bản Node trong STACK.md
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      # Khớp Node 22 LTS và pnpm trong STACK.md
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
       - name: Lint, build, kiểm tra schema
         run: |
           found=0
@@ -74,10 +78,10 @@ jobs:
             found=1
             echo "::group::$dir"
             cd "$dir"
-            if [ -f package-lock.json ]; then npm ci; else npm install; fi
-            npm run lint --if-present
-            npm run build --if-present
-            if [ -f prisma/schema.prisma ]; then npx prisma validate; fi
+            if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
+            pnpm run lint --if-present
+            pnpm run build --if-present
+            if [ -f prisma/schema.prisma ]; then pnpm exec prisma validate; fi
             cd - > /dev/null
             echo "::endgroup::"
           done
@@ -87,7 +91,7 @@ jobs:
           for dir in FE_*/ BE_*/; do
             [ -f "$dir/package.json" ] || continue
             cd "$dir"
-            # Bỏ qua khi chưa có script test hoặc vẫn là script mặc định của npm init
+            # Bỏ qua khi chưa có script test hoặc vẫn là script mặc định
             test_script=$(node -p "require('./package.json').scripts?.test ?? ''")
             if [ -z "$test_script" ] || echo "$test_script" | grep -q "no test specified"; then
               echo "$dir chưa có test, bỏ qua."
@@ -96,8 +100,8 @@ jobs:
             fi
             echo "::group::Test $dir"
             # Dựng schema vào CSDL tạm trước khi test
-            if [ -d prisma/migrations ]; then npx prisma migrate deploy; fi
-            npm test
+            if [ -d prisma/migrations ]; then pnpm exec prisma migrate deploy; fi
+            pnpm test
             cd - > /dev/null
             echo "::endgroup::"
           done

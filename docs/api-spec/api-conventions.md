@@ -78,8 +78,8 @@ Thất bại:
 | `200` | Thành công |
 | `201` | Tạo mới thành công |
 | `400` | Dữ liệu sai định dạng hoặc vi phạm quy tắc nghiệp vụ |
-| `401` | Chưa đăng nhập, token sai, hết hạn hoặc tài khoản bị `LOCKED` |
-| `403` | Đã đăng nhập nhưng không đủ vai trò hoặc không phải chủ sở hữu |
+| `401` | Chưa đăng nhập, token sai hoặc hết hạn |
+| `403` | Đã đăng nhập nhưng không đủ vai trò, không phải chủ sở hữu, hoặc tài khoản bị `LOCKED` (`errorCode: ACCOUNT_LOCKED`, theo `BR-AUTH-03`) |
 | `404` | Không tìm thấy, hoặc không có quyền biết tài nguyên tồn tại |
 | `409` | Xung đột trạng thái: trùng `idempotencyKey`, vượt `availableStock`, sai trạng thái chuyển đổi |
 | `413` | File vượt dung lượng tối đa |

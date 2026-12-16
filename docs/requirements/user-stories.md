@@ -284,7 +284,7 @@ Scenario: Chặn thêm vào giỏ hàng khi vượt quá tồn kho khả dụng
 - **Tôi muốn:** Quản lý địa chỉ nhận hàng, áp dụng tối đa 1 mã `SHOP` mỗi shop và 1 mã `PLATFORM`, xem phí ship theo khu vực và đặt hàng tách đơn
 - **Để:** Hệ thống tách đơn theo từng cửa hàng, phân bổ giảm giá xuống từng món và giữ chỗ tồn kho an toàn
 - **Ưu tiên:** P0
-- **Quy tắc liên quan:** BR-ORDER-01, BR-ORDER-02, BR-ORDER-03, BR-ORDER-07, BR-INV-03, BR-PROMO-03, BR-PROMO-04
+- **Quy tắc liên quan:** BR-ORDER-01, BR-ORDER-02, BR-ORDER-03, BR-ORDER-07, BR-ORDER-12, BR-INV-03, BR-PROMO-03, BR-PROMO-04
 
 ```gherkin
 Scenario: Quản lý địa chỉ nhận hàng và đặt hàng tách đơn kèm phân bổ giảm giá
@@ -303,6 +303,11 @@ Scenario: Chặn tạo đơn hàng trùng lặp
   Given CUSTOMER vừa gửi một yêu cầu đặt hàng với cùng khóa chống trùng lặp
   When yêu cầu đặt hàng đó bị gửi lặp lại lần thứ hai
   Then hệ thống từ chối tạo đơn mới với mã lỗi 409
+
+Scenario: Chặn SELLER tự thêm giỏ hoặc đặt mua sản phẩm của chính cửa hàng mình
+  Given tài khoản sở hữu đồng thời vai trò CUSTOMER và SELLER đang có cửa hàng APPROVED
+  When tài khoản đó thêm vào giỏ hoặc đặt mua biến thể sản phẩm thuộc chính cửa hàng của mình
+  Then hệ thống từ chối với mã lỗi 403
 ```
 
 ### US-13: Thanh toán (`COD` và `ONLINE_SANDBOX`), xử lý callback và hoàn tiền
@@ -311,7 +316,7 @@ Scenario: Chặn tạo đơn hàng trùng lặp
 - **Tôi muốn:** Thanh toán bằng `COD` theo từng đơn con hoặc 1 giao dịch `ONLINE_SANDBOX` chung cho lượt checkout và được hoàn tiền đúng phần thực trả
 - **Để:** Hoàn tất thanh toán chính xác, không ghi nhận trùng lặp và hoàn đúng số tiền từng món khi trả hàng
 - **Ưu tiên:** P0
-- **Quy tắc liên quan:** BR-PAY-01, BR-PAY-02, BR-PAY-03, BR-PAY-04, BR-PAY-05, BR-INV-04
+- **Quy tắc liên quan:** BR-PAY-01, BR-PAY-02, BR-PAY-03, BR-PAY-04, BR-PAY-05, BR-PAY-06, BR-INV-04
 
 ```gherkin
 Scenario: Thanh toán ONLINE_SANDBOX thành công và chống callback trùng lặp

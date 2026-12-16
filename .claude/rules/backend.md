@@ -41,14 +41,15 @@ Mỗi module trong `BE_RendVyn/src/modules/<module>/` tổ chức thành 4 lớp
 
 ## Transaction, idempotency và việc phụ
 
-- Bọc `prisma.$transaction` cho mọi thao tác ghi nhiều bảng: đặt hàng tách đơn & giữ `reservedStock` (cập nhật điều kiện `WHERE total_stock - reserved_stock >= quantity`), webhook Stripe `PAID`, hủy đơn / `EXPIRED` & nhả `reservedStock`, bàn giao `SHIPPING` trừ `totalStock`, nhập lại kho khi hoàn hàng, và ghi `RefundRecord`.
+- Bọc `prisma.$transaction` cho mọi thao tác ghi nhiều bảng: đặt hàng tách đơn & giữ `reservedStock` (cập nhật điều kiện `WHERE total_stock - reserved_stock >= quantity`), webhook Stripe `PAID`, hủy đơn / `EXPIRED` & nhả `reservedStock`, bàn giao `SHIPPING` trừ `totalStock`, nhập lại kho khi hoàn hàng, và xử lý `RefundRecord` 2 bước (`PENDING` trước khi gọi Stripe → chỉ `SUCCEEDED` và hoàn tất trả hàng sau khi cổng thanh toán/chuyển khoản `COD` xác nhận thành công; lỗi giữ `FAILED` để thử lại).
+- Webhook Stripe `PAID` tới sau khi giao dịch đã `EXPIRED` không mở lại đơn mà tự động gọi Stripe Refund toàn phần (`LATE_PAYMENT_AFTER_EXPIRY`). Đơn hủy trước khi thu tiền chuyển `PaymentStatus = CANCELLED`.
 - Chống xử lý trùng bằng ràng buộc duy nhất (`Unique(customerId, idempotencyKey, shopId)` trên `Order`, bảng `ProcessedWebhookEvent` cho webhook Stripe, `idempotencyKey` trên `RefundRecord`). Route `/api/payments/webhook/stripe` phải giữ `rawBody` để xác minh chữ ký.
-- Việc phụ (lưu `Notification` 12 mã, đẩy Socket.IO, gửi email) kích hoạt qua `EventBus` **sau khi transaction commit thành công**; lỗi việc phụ chỉ ghi log, không rollback nghiệp vụ chính.
+- Việc phụ (lưu `Notification` 12 mã, đẩy Socket.IO, gửi email, tự hoàn tiền `OrderCancelledEvent`) kích hoạt qua `EventBus` **sau khi transaction commit thành công**; lỗi việc phụ chỉ ghi log, không rollback nghiệp vụ chính.
 
 ## Realtime, Upload và dịch vụ ngoài
 
 - **Socket.IO (`RealtimeGateway`):** Dùng cấu hình `transports: ['polling', 'websocket']`, xác thực JWT ở `auth` handshake (`UserStatus === ACTIVE`), join room riêng `user:<userId>`. Khi tài khoản bị `LOCKED` hoặc đăng xuất, chủ động ngắt toàn bộ socket trong room `user:<userId>`.
-- **Upload (`storage`):** Cloudinary chỉ dùng cho ảnh công khai Phase 1 (`JPEG`, `PNG`, `WebP`, tối đa `5 MB/ảnh`), tuyệt đối không lưu ảnh quét phòng riêng tư; hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline.
+- **Upload (`storage`):** Tách rõ ảnh công khai (`public-images` qua Cloudinary `<= 5 MB`, `JPEG/PNG/WebP`) và file riêng tư (`private-files` cho hồ sơ xác minh shop, bằng chứng tranh chấp/trả hàng, minh chứng hoàn tiền `COD` — chỉ cấp Signed URL ngắn hạn sau khi kiểm tra quyền); hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline.
 - **AI (`AiModule`):** Gọi qua adapter trong `BE_RendVyn/src/modules/ai/` kèm `AI_TIMEOUT_MS` và câu trả lời fallback; luôn đối chiếu lại `productId`/`variantId` với PostgreSQL trước khi trả về.
 - **Cron (`/api/internal/jobs/*`):** Bảo vệ bằng header `x-cron-secret` (`CRON_SECRET`) và viết idempotent.
 

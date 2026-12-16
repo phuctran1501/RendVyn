@@ -142,8 +142,8 @@ erDiagram
 | `userId` | `UUID` | FK → `User.id`, Index | Chủ sở hữu địa chỉ |
 | `recipientName` | `String` | Not Null | Tên người nhận |
 | `phone` | `String` | Not Null | Số điện thoại nhận hàng |
-| `provinceCode` | `String` | Not Null | Mã tỉnh/thành phố (tính vùng vận chuyển) |
-| `districtName` | `String` | Not Null | Quận/huyện |
+| `provinceCode` | `String` | Not Null | Mã tỉnh/thành phố (địa chỉ 2 cấp sau 7/2025, tính vùng vận chuyển) |
+| `districtName` | `String?` | Nullable | Quận/huyện (tùy chọn giữ tương thích dữ liệu cũ) |
 | `wardName` | `String` | Not Null | Phường/xã |
 | `streetAddress` | `String` | Not Null | Số nhà, tên đường |
 | `isDefault` | `Boolean` | Default `false` | Địa chỉ mặc định |
@@ -385,7 +385,7 @@ erDiagram
 | `orderId` | `UUID` | PK/FK → `Order.id` | Đơn hàng con được thanh toán |
 | `allocatedAmountVnd` | `Int` | Not Null | Phần tiền của đơn con trong giao dịch |
 
-**RefundRecord** thuộc module `payments`: ghi nhận từng lần hoàn tiền toàn phần hoặc một phần.
+**RefundRecord** thuộc module `payments`: ghi nhận từng lần hoàn tiền toàn phần hoặc một phần theo quy trình 2 bước (`BR-PAY-06`).
 
 | Trường | Kiểu | Ràng buộc | Ý nghĩa |
 | --- | --- | --- | --- |
@@ -393,9 +393,13 @@ erDiagram
 | `paymentTransactionId` | `UUID` | FK → `PaymentTransaction.id`, Index | Giao dịch gốc |
 | `orderId` | `UUID` | FK → `Order.id`, Index | Đơn hàng được hoàn tiền |
 | `returnRequestId` | `UUID?` | FK → `ReturnRequest.id`, Nullable | Yêu cầu trả hàng liên quan (nếu hoàn do trả hàng) |
+| `method` | `RefundMethod` | Not Null | `STRIPE` hoặc `MANUAL_BANK_TRANSFER` (`COD`) |
+| `status` | `RefundStatus` | Default `PENDING`, Index | Trạng thái xử lý (`PENDING`, `SUCCEEDED`, `FAILED`) |
 | `amountVnd` | `Int` | Not Null | Số tiền hoàn (`VND`) |
 | `reason` | `String` | Not Null | Lý do hoàn tiền |
-| `providerRefundId` | `String?` | Unique, Nullable | Mã refund từ Stripe (nếu `ONLINE_SANDBOX`) |
+| `providerRefundId` | `String?` | Unique, Nullable | Mã refund từ Stripe (nếu `STRIPE`) |
+| `proofUrl` | `String?` | Nullable | Khóa file/URL ảnh minh chứng chuyển khoản riêng tư (nếu `MANUAL_BANK_TRANSFER`) |
+| `confirmedById` | `UUID?` | FK → `User.id`, Nullable | Người xác nhận hoàn tiền thủ công `COD` (`SELLER`/`ADMIN`) |
 | `idempotencyKey` | `String` | Unique, Not Null | Khóa chống hoàn tiền trùng lặp |
 
 ---

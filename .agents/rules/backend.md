@@ -14,12 +14,12 @@ Công nghệ và thư viện được phép: `STACK.md`. Phân tầng và danh s
 
 Mỗi module trong `BE_RendVyn/src/modules/<module>/` tổ chức thành 4 lớp theo hướng phụ thuộc vào trong (**Dependency Inversion**):
 
-| Lớp | Thư mục / File | Được làm | Không được làm |
-| --- | --- | --- | --- |
-| **Presentation** | `presentation/*.controller.ts`, `*.gateway.ts` | Khai báo route REST (`/api/<module>` số nhiều), Swagger decorator, gắn `JwtAuthGuard`/`RolesGuard`, nhận DTO đã qua `ValidationPipe`, gọi `CommandBus` hoặc `QueryBus`, trả response chuẩn | Chứa logic nghiệp vụ `BR-*`, gọi thẳng Prisma hoặc Repository, tự mở transaction |
-| **Application** | `application/commands/`, `queries/`, `events/`, `dto/` | Điều phối use case (`CommandHandler` xử lý ghi và mở `prisma.$transaction`; `QueryHandler` đọc dữ liệu tối ưu), kiểm tra quyền sở hữu, phát `DomainEvent` qua `EventBus` | Trả về đối tượng HTTP/Express (`Request`, `Response`) hoặc phụ thuộc chi tiết web |
-| **Domain** | `domain/entities/`, `errors/`, `repositories/*.interface.ts` | Định nghĩa Entity/Aggregate, Value Object, quy tắc chuyển trạng thái thuần, Domain Error và **Repository Interface** (Port) | Import `@prisma/client`, `@nestjs/*`, `axios`, `stripe` hoặc thư viện hạ tầng |
-| **Infrastructure** | `infrastructure/persistence/`, `adapters/` | Triển khai Repository Interface bằng `PrismaService` (hỗ trợ truyền `tx` của transaction), adapter gọi Stripe, Cloudinary, Mail, AI, Redis | Chứa quy tắc nghiệp vụ cốt lõi hay kiểm tra quyền RBAC |
+| Lớp                | Thư mục / File                                               | Được làm                                                                                                                                                                                   | Không được làm                                                                    |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| **Presentation**   | `presentation/*.controller.ts`, `*.gateway.ts`               | Khai báo route REST (`/api/<module>` số nhiều), Swagger decorator, gắn `JwtAuthGuard`/`RolesGuard`, nhận DTO đã qua `ValidationPipe`, gọi `CommandBus` hoặc `QueryBus`, trả response chuẩn | Chứa logic nghiệp vụ `BR-*`, gọi thẳng Prisma hoặc Repository, tự mở transaction  |
+| **Application**    | `application/commands/`, `queries/`, `events/`, `dto/`       | Điều phối use case (`CommandHandler` xử lý ghi và mở `prisma.$transaction`; `QueryHandler` đọc dữ liệu tối ưu), kiểm tra quyền sở hữu, phát `DomainEvent` qua `EventBus`                   | Trả về đối tượng HTTP/Express (`Request`, `Response`) hoặc phụ thuộc chi tiết web |
+| **Domain**         | `domain/entities/`, `errors/`, `repositories/*.interface.ts` | Định nghĩa Entity/Aggregate, Value Object, quy tắc chuyển trạng thái thuần, Domain Error và **Repository Interface** (Port)                                                                | Import `@prisma/client`, `@nestjs/*`, `axios`, `stripe` hoặc thư viện hạ tầng     |
+| **Infrastructure** | `infrastructure/persistence/`, `adapters/`                   | Triển khai Repository Interface bằng `PrismaService` (hỗ trợ truyền `tx` của transaction), adapter gọi Stripe, Cloudinary, Mail, AI, Redis                                                 | Chứa quy tắc nghiệp vụ cốt lõi hay kiểm tra quyền RBAC                            |
 
 - **Tách đọc / ghi (`@nestjs/cqrs`):** Thao tác ghi đi qua `CommandBus`; thao tác đọc danh sách, chi tiết, tìm kiếm, badge đếm và báo cáo đi qua `QueryBus`. Không dùng Event Sourcing hay Read DB tách rời.
 - **Chống phụ thuộc vòng:** Các module nghiệp vụ gọi nhau theo 1 chiều bắt buộc hoặc giao tiếp lỏng qua `EventBus`. Các module hạ tầng (`notifications`, `realtime`, `storage`, `mail`, `ai`, `scheduler`) chỉ là module được gọi, **không gọi ngược** (ngoại trừ `scheduler` kích hoạt `CommandBus` của `orders`, `payments`, `rooms`).
@@ -40,14 +40,15 @@ Mỗi module trong `BE_RendVyn/src/modules/<module>/` tổ chức thành 4 lớp
 
 ## Transaction, idempotency và việc phụ
 
-- Bọc `prisma.$transaction` cho mọi thao tác ghi nhiều bảng: đặt hàng tách đơn & giữ `reservedStock` (cập nhật điều kiện `WHERE total_stock - reserved_stock >= quantity`), webhook Stripe `PAID`, hủy đơn / `EXPIRED` & nhả `reservedStock`, bàn giao `SHIPPING` trừ `totalStock`, nhập lại kho khi hoàn hàng, và ghi `RefundRecord`.
+- Bọc `prisma.$transaction` cho mọi thao tác ghi nhiều bảng: đặt hàng tách đơn & giữ `reservedStock` (cập nhật điều kiện `WHERE total_stock - reserved_stock >= quantity`), webhook Stripe `PAID`, hủy đơn / `EXPIRED` & nhả `reservedStock`, bàn giao `SHIPPING` trừ `totalStock`, nhập lại kho khi hoàn hàng, và xử lý `RefundRecord` 2 bước (`PENDING` trước khi gọi Stripe → chỉ `SUCCEEDED` và hoàn tất trả hàng sau khi cổng thanh toán/chuyển khoản `COD` xác nhận thành công; lỗi giữ `FAILED` để thử lại).
+- Webhook Stripe `PAID` tới sau khi giao dịch đã `EXPIRED` không mở lại đơn mà tự động gọi Stripe Refund toàn phần (`LATE_PAYMENT_AFTER_EXPIRY`). Đơn hủy trước khi thu tiền chuyển `PaymentStatus = CANCELLED`.
 - Chống xử lý trùng bằng ràng buộc duy nhất (`Unique(customerId, idempotencyKey, shopId)` trên `Order`, bảng `ProcessedWebhookEvent` cho webhook Stripe, `idempotencyKey` trên `RefundRecord`). Route `/api/payments/webhook/stripe` phải giữ `rawBody` để xác minh chữ ký.
-- Việc phụ (lưu `Notification` 12 mã, đẩy Socket.IO, gửi email) kích hoạt qua `EventBus` **sau khi transaction commit thành công**; lỗi việc phụ chỉ ghi log, không rollback nghiệp vụ chính.
+- Việc phụ (lưu `Notification` 12 mã, đẩy Socket.IO, gửi email, tự hoàn tiền `OrderCancelledEvent`) kích hoạt qua `EventBus` **sau khi transaction commit thành công**; lỗi việc phụ chỉ ghi log, không rollback nghiệp vụ chính.
 
 ## Realtime, Upload và dịch vụ ngoài
 
 - **Socket.IO (`RealtimeGateway`):** Dùng cấu hình `transports: ['polling', 'websocket']`, xác thực JWT ở `auth` handshake (`UserStatus === ACTIVE`), join room riêng `user:<userId>`. Khi tài khoản bị `LOCKED` hoặc đăng xuất, chủ động ngắt toàn bộ socket trong room `user:<userId>`.
-- **Upload (`storage`):** Cloudinary chỉ dùng cho ảnh công khai Phase 1 (`JPEG`, `PNG`, `WebP`, tối đa `5 MB/ảnh`), tuyệt đối không lưu ảnh quét phòng riêng tư; hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline.
+- **Upload (`storage`):** Tách rõ ảnh công khai (`public-images` qua Cloudinary `<= 5 MB`, `JPEG/PNG/WebP`) và file riêng tư (`private-files` cho hồ sơ xác minh shop, bằng chứng tranh chấp/trả hàng, minh chứng hoàn tiền `COD` — chỉ cấp Signed URL ngắn hạn sau khi kiểm tra quyền); hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline.
 - **AI (`AiModule`):** Gọi qua adapter trong `BE_RendVyn/src/modules/ai/` kèm `AI_TIMEOUT_MS` và câu trả lời fallback; luôn đối chiếu lại `productId`/`variantId` với PostgreSQL trước khi trả về.
 - **Cron (`/api/internal/jobs/*`):** Bảo vệ bằng header `x-cron-secret` (`CRON_SECRET`) và viết idempotent.
 

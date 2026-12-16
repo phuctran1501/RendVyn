@@ -119,6 +119,7 @@ stateDiagram-v2
 - **BR-ORDER-09:** `SELLER` có quyền từ chối đơn ở `PENDING_CONFIRMATION` hoặc hủy đơn ở `CONFIRMED`/`PREPARING` (bắt buộc nhập lý do); khi đó hệ thống giảm `reservedStock` và kích hoạt hoàn tiền nếu đơn đã `PAID`.
 - **BR-ORDER-10:** Khi đơn ở trạng thái `DELIVERED` đang có `ReturnRequest` hoặc `Dispute` chưa đóng thì tạm dừng bộ đếm `N` ngày tự chuyển `COMPLETED`. Nếu `ReturnRequest` bị `REJECTED`, đơn giữ ở `DELIVERED` thêm `K` ngày để `CUSTOMER` mở tranh chấp nếu muốn; hết thời hạn `N` ngày (không có yêu cầu mở) hoặc `K` ngày (không mở tranh chấp) hoặc tranh chấp đóng theo hướng giữ quyết định của `SELLER` thì đơn tự động chuyển sang `COMPLETED` và kết thúc hẳn.
 - **BR-ORDER-11:** Khi đơn ở `DELIVERY_FAILED` không giao lại được và hàng hoàn thực tế về kho, đơn chuyển sang trạng thái cuối `RETURNED_TO_SELLER`, nhập lại `totalStock` (`BR-INV-05`) và nếu đơn đã `PAID` thì kích hoạt hoàn tiền toàn phần trong `PaymentStatus`.
+- **BR-ORDER-12:** Tài khoản giữ đồng thời vai trò `CUSTOMER` và `SELLER` bị cấm thêm sản phẩm thuộc cửa hàng của chính mình vào giỏ hàng, đặt mua hoặc tự đánh giá (chặn `403`). Để tránh đơn kẹt, đơn `PENDING_CONFIRMATION` quá `48 giờ` mà `SELLER` không xác nhận sẽ tự động chuyển `CANCELLED` (nhả `reservedStock`, hoàn tiền nếu đã `PAID`); yêu cầu trả hàng `PENDING` quá `3 ngày` mà `SELLER` không phản hồi sẽ tự động cho phép `CUSTOMER` mở tranh chấp (`DisputeStatus = OPEN`).
 
 ## Thanh toán
 
@@ -127,6 +128,7 @@ stateDiagram-v2
 - **BR-PAY-03:** Hệ thống xử lý thông báo kết quả (callback/webhook) từ cổng thanh toán Sandbox để cập nhật thành công (`PAID`), thất bại (`FAILED`) hoặc hết hạn (`EXPIRED`).
 - **BR-PAY-04:** Ngăn chặn ghi nhận giao dịch trùng lặp khi nhận thông báo lặp từ cổng thanh toán.
 - **BR-PAY-05:** Thực hiện hoàn tiền toàn phần (`REFUNDED`) hoặc một phần (`PARTIALLY_REFUNDED`) khi giao dịch đã `PAID` có đơn con bị hủy, giao thất bại hoàn kho (`RETURNED_TO_SELLER`), hoặc trả hàng được chấp thuận (`ReturnRequest`/`Dispute`). Khi trả từng món hợp lệ, số tiền hoàn bằng giá trị thực trả của món đó (`subtotal - allocatedDiscount`, không hoàn phí vận chuyển trừ khi trả toàn bộ đơn do lỗi của cửa hàng).
+- **BR-PAY-06:** Hoàn tiền thực hiện theo quy trình 2 bước an toàn: tạo `RefundRecord` ở trạng thái `PENDING` trước khi gọi cổng thanh toán; chỉ chuyển `RefundRecord` sang `SUCCEEDED`, cập nhật `PaymentStatus` (`PARTIALLY_REFUNDED`/`REFUNDED`) và kết thúc `ReturnRequest` sang `COMPLETED` sau khi cổng thanh toán xác nhận thành công (nếu lỗi giữ `FAILED` để thử lại). Với đơn `COD` đã `PAID`, hoàn tiền thực hiện qua chuyển khoản thủ công (`MANUAL_BANK_TRANSFER`) kèm ảnh minh chứng riêng tư và xác nhận của `SELLER`/`ADMIN`. Nếu đơn hủy trước khi thu tiền thì `PaymentStatus` chuyển sang `CANCELLED`. Nếu webhook Stripe báo `PAID` sau khi giao dịch đã `EXPIRED` và kho đã nhả, hệ thống **không** mở lại đơn mà tự động gọi Stripe Refund toàn phần (`LATE_PAYMENT_AFTER_EXPIRY`), thông báo `CUSTOMER` và cảnh báo `ADMIN`.
 
 ## Khuyến mãi
 
@@ -165,12 +167,10 @@ stateDiagram-v2
 
 - Cô lập lỗi AI: sự cố ở pipeline đánh giá ảnh hoặc tái dựng 3D không được làm gián đoạn luồng duyệt sản phẩm, giỏ hàng, đặt hàng và thanh toán.
 - Quyền riêng tư mặc định: mọi không gian sống và ảnh quét của `CUSTOMER` luôn riêng tư trong MVP.
+- Thời hạn vận hành mặc định (cấu hình qua biến môi trường): `N = 7 ngày` tự chuyển `DELIVERED → COMPLETED`; `K = 3 ngày` để `CUSTOMER` mở tranh chấp sau khi `ReturnRequest` bị `REJECTED`; hạn thanh toán `ONLINE_SANDBOX = 30 phút`; hạn `SELLER` xác nhận đơn `PENDING_CONFIRMATION = 48 giờ`; hạn `SELLER` phản hồi `ReturnRequest = 3 ngày`; thời hạn lưu trữ tạm ảnh quét phòng (`STORED_TEMPORARILY`) = `24 giờ`.
 
 ## Chưa chốt
 
-- Giá trị `N` ngày tự động chuyển đơn từ `DELIVERED` sang `COMPLETED` và thời hạn kháng nghị `K` ngày sau khi yêu cầu trả hàng bị `REJECTED`.
-- Thời hạn lưu trữ tạm thời tối đa cho hình ảnh đầu vào (`STORED_TEMPORARILY`) trước khi tự động xóa.
-- Thời hạn hết hạn thanh toán của giao dịch `ONLINE_SANDBOX` trước khi chuyển `EXPIRED`.
 - Giới hạn số lượng khung hình, dung lượng ảnh nén tối đa và số không gian sống mỗi `CUSTOMER`.
 - Có hoàn lại lượt sử dụng mã giảm giá khi đơn hàng bị hủy hoặc hoàn tiền toàn phần hay không.
 - Cơ chế kiểm tra tự động kích thước bounding box của file 3D và ngưỡng sai số cho phép (chốt ở Giai đoạn 3).
