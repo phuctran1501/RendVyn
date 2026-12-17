@@ -1,6 +1,6 @@
 ---
-status: draft
-updated: 2026-12-16
+status: approved
+updated: 2026-12-17
 preset: react-express-prisma (tùy biến sang Next.js + NestJS + TypeScript)
 ---
 

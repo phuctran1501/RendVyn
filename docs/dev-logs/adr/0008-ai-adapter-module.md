@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-16
 deciders: Owner (RENDVYN)
 supersedes:

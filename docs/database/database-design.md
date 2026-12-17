@@ -1,6 +1,6 @@
 ---
-status: draft
-updated: 2026-12-16
+status: approved
+updated: 2026-12-17
 ---
 
 # Thiết kế cơ sở dữ liệu
