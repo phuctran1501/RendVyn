@@ -53,6 +53,7 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 | `JWT_ACCESS_SECRET` / `JWT_ACCESS_EXPIRES_IN` | Ký Access Token (`15m`) | Đặt trong `BE_RendVyn/.env` | Render Environment |
 | `JWT_REFRESH_SECRET` / `JWT_REFRESH_EXPIRES_IN` | Ký Refresh Token (`7d`) | Đặt trong `BE_RendVyn/.env` | Render Environment |
 | `OTP_EXPIRES_IN` | Thời hạn mã OTP email (`5m`) | `5m` | Render Environment |
+| `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` | Thông tin khởi tạo tài khoản `ADMIN` qua `prisma/seed.ts` | Đặt trong `BE_RendVyn/.env` | Render Environment (chỉ dùng khi seed lần đầu, bắt buộc đổi mật khẩu mạnh) |
 | `STORAGE_DRIVER` | `local` (fallback offline) hoặc `cloudinary` | `local` hoặc `cloudinary` | Render Environment (`cloudinary`) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Upload ảnh công khai Phase 1 (`<= 5 MB`) | Đặt khi test Cloudinary | Render Environment |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Thanh toán Stripe Test Mode & xác minh chữ ký webhook | Khóa test `sk_test_...` / `whsec_...` | Render Environment |
@@ -71,7 +72,7 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
   1. Tạo Web Service trên Render, đặt **Root Directory** là `BE_RendVyn`.
   2. **Build Command:** `pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm build`.
   3. **Start Command:** `node dist/main.js`.
-  4. Khai báo đầy đủ biến môi trường ở mục 2.3 trên Render Environment (không bật `prisma migrate deploy` tự động trong lệnh build; chỉ Owner chạy migration tay kèm snapshot trước khi deploy theo [database-design.md](../database/database-design.md)).
+  4. Khai báo đầy đủ biến môi trường ở mục 2.3 trên Render Environment (không bật `prisma migrate deploy` tự động trong lệnh build; chỉ DB Lead chạy migration tay kèm snapshot trước khi deploy theo [database-design.md](../database/database-design.md)).
 - **Cron chống ngủ trên Render free:**
   - Thiết lập GitHub Actions scheduled workflow dùng `CRON_SECRET` gọi `POST /api/internal/jobs/orders-autocomplete`, `/payments-expire`, và `/scan-images-purge`.
 

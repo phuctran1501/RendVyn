@@ -16,7 +16,7 @@ Một tài khoản `CUSTOMER` có thể đồng thời trở thành `SELLER` sau
 | `GUEST`    | Khách        | Chưa đăng nhập; xem sản phẩm, so sánh sản phẩm, xem mô hình 3D, đánh giá và trải nghiệm không gian 3D mẫu | Không cần tài khoản |
 | `CUSTOMER` | Khách hàng   | Quản lý hồ sơ, nhiều không gian sống 3D và phương án thiết kế, dùng AI hỗ trợ thiết kế/tìm sản phẩm bằng ảnh, đặt thử nội thất, mua sắm, theo dõi/hủy/trả hàng và đánh giá sản phẩm | Tự đăng ký tài khoản `CUSTOMER` |
 | `SELLER`   | Nhà bán hàng | Quản lý cửa hàng, sản phẩm, biến thể, mô hình 3D, tồn kho, mã giảm giá, xử lý đơn hàng/giao hàng/trả hàng và xem báo cáo của cửa hàng mình | Đăng ký mở cửa hàng kèm thông tin xác minh rồi chờ `ADMIN` duyệt (`APPROVED`) |
-| `ADMIN`    | Quản trị viên| Quản lý người dùng, duyệt cửa hàng, kiểm duyệt sản phẩm/mô hình 3D, quản lý danh mục/thương hiệu, khuyến mãi nền tảng, giải quyết tranh chấp và xem thống kê | _Chưa chốt: tạo bằng seed hay cấp quyền_ |
+| `ADMIN`    | Quản trị viên| Quản lý người dùng, duyệt cửa hàng, kiểm duyệt sản phẩm/mô hình 3D, quản lý danh mục/thương hiệu, khuyến mãi nền tảng, giải quyết tranh chấp và xem thống kê | Tạo sẵn qua script `prisma/seed.ts` đọc từ biến môi trường (`ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`) |
 
 ## 2. Quyền chức năng
 
@@ -62,5 +62,4 @@ Ký hiệu: `C` tạo, `R` xem, `U` sửa, `D` xóa hoặc ẩn, `-` không có 
 
 ## Chưa chốt
 
-- Cách tạo tài khoản `ADMIN` (seed sẵn hay được cấp quyền).
 - Có chia nhỏ quyền chức năng trong nội bộ `ADMIN` hoặc `SELLER` không.

@@ -14,7 +14,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 | --- | --- | --- | --- |
 | Cấu trúc repo | 2 project riêng (`FE_RendVyn/`, `BE_RendVyn/`), không workspace gốc | — | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
 | Ngôn ngữ | TypeScript (cả FE và BE) | Chốt khi khởi tạo | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
-| Frontend | Next.js (App Router), Tailwind CSS, TanStack Query, axios, react-hook-form + zod, lucide-react, framer-motion, dayjs *(3D & UI library: Chưa chốt)* | Chốt khi khởi tạo | [ADR-0003](docs/dev-logs/adr/0003-frontend-nextjs-app-router.md) |
+| Frontend | Next.js (App Router), Tailwind CSS, `shadcn/ui`, TanStack Query, axios, react-hook-form + zod, lucide-react, framer-motion, dayjs *(Thư viện 3D: Chưa chốt)* | Chốt khi khởi tạo | [ADR-0003](docs/dev-logs/adr/0003-frontend-nextjs-app-router.md) |
 | Backend | Node.js LTS, NestJS, `@nestjs/cqrs`, `class-validator` + `class-transformer`, `@nestjs/swagger`, `helmet`, `@nestjs/throttler`, CORS tích hợp (`app.enableCors()`) | Node.js 22 LTS (22.18.0 local) | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md), [ADR-0011](docs/dev-logs/adr/0011-clean-architecture-and-cqrs.md) |
 | ORM | Prisma | 6.x (chốt minor/patch khi khởi tạo) | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
 | Tài liệu API | Markdown `docs/api-spec/api-spec.md` (nguồn chuẩn) + Swagger UI (`@nestjs/swagger` khi dev) | — | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
@@ -42,11 +42,11 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 ### Frontend
 
 - **Framework & Ngôn ngữ:** `next` (App Router), `react`, `react-dom`, `typescript`
-- **Styling & Icon & Motion:** `tailwindcss`, `lucide-react`, `framer-motion`
+- **Styling, UI & Motion:** `tailwindcss`, `shadcn/ui` (copy component vào `src/components/ui/` và tùy biến 100% theo token `DESIGN_SYSTEM.md`, kèm `@radix-ui/*`, `clsx`, `tailwind-merge`), `lucide-react`, `framer-motion`
 - **Server state, HTTP & Realtime:** `@tanstack/react-query`, `axios`, `socket.io-client`
 - **Form & Validate & Ngày giờ:** `react-hook-form`, `@hookform/resolvers`, `zod`, `dayjs` (locale `vi`)
 - **Công cụ dev & Chất lượng:** `eslint`, `prettier`
-- *(Thư viện 3D và thư viện UI component bổ sung sau khi chốt ở mục Chưa chốt.)*
+- *(Thư viện 3D bổ sung sau khi chốt ở mục Chưa chốt.)*
 
 ### Backend
 
@@ -94,8 +94,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 
 1. **Phiên bản thư viện cụ thể:** Các phiên bản minor/patch của Next.js, NestJS, Prisma và gói phụ thuộc sẽ ghi phiên bản thật vào `STACK.md` ngay khi khởi tạo `FE_RendVyn/` và `BE_RendVyn/`.
 2. **Thư viện 3D cho Frontend (Phase 2):** Chưa chốt giữa Three.js + React Three Fiber, Three.js thuần, hoặc Babylon.js.
-3. **Thư viện UI component cho Frontend:** Chưa chốt giữa `shadcn/ui`, tự viết trong `components/ui`, hoặc thư viện UI khác.
-4. **Lưu trữ file 3D (`.glb`/`.gltf`) và ảnh quét phòng tạm có TTL (Phase 2/3):** Đã chọn Cloudinary cho ảnh công khai Phase 1; nơi lưu model 3D và ảnh quét phòng riêng tư có hạn tự xóa (S3-compatible / Cloudflare R2 / Supabase Storage / giải pháp khác) để chốt trước Phase 2/3.
-5. **Nhà cung cấp AI cụ thể & AI vision/3D (Phase 3):** Đã chốt kiến trúc `AiModule` dạng adapter, nhưng chưa chốt dùng Gemini API hay nhà cung cấp OpenAI-compatible cụ thể, và chưa chốt công nghệ tái dựng 3D từ ảnh ở Phase 3.
-6. **Dịch vụ deploy CSDL và Email production:** Chưa chốt chọn **Supabase** hay **Neon** cho PostgreSQL production, và **Resend** hay **Brevo** HTTP API cho gửi email production.
-7. **Cơ chế tìm kiếm sản phẩm bằng hình ảnh (Phase 2/3):** Đã chọn đi qua `AiModule`; chi tiết kỹ thuật lưu và truy vấn vector đặc trưng (`pgvector` trên PostgreSQL hay giải pháp embedding qua model) để chốt ở Phase 2/3.
+3. **Lưu trữ file 3D (`.glb`/`.gltf`) và ảnh quét phòng tạm có TTL (Phase 2/3):** Đã chọn Cloudinary cho ảnh công khai Phase 1; nơi lưu model 3D và ảnh quét phòng riêng tư có hạn tự xóa (S3-compatible / Cloudflare R2 / Supabase Storage / giải pháp khác) để chốt trước Phase 2/3.
+4. **Nhà cung cấp AI cụ thể & AI vision/3D (Phase 3):** Đã chốt kiến trúc `AiModule` dạng adapter, nhưng chưa chốt dùng Gemini API hay nhà cung cấp OpenAI-compatible cụ thể, và chưa chốt công nghệ tái dựng 3D từ ảnh ở Phase 3.
+5. **Dịch vụ deploy CSDL và Email production:** Chưa chốt chọn **Supabase** hay **Neon** cho PostgreSQL production, và **Resend** hay **Brevo** HTTP API cho gửi email production.
+6. **Cơ chế tìm kiếm sản phẩm bằng hình ảnh (Phase 2/3):** Đã chọn đi qua `AiModule`; chi tiết kỹ thuật lưu và truy vấn vector đặc trưng (`pgvector` trên PostgreSQL hay giải pháp embedding qua model) để chốt ở Phase 2/3.

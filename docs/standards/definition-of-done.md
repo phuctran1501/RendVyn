@@ -1,6 +1,6 @@
 ---
-status: draft
-updated: 2026-12-08
+status: approved
+updated: 2026-12-17
 ---
 
 # Definition of Done
@@ -52,6 +52,7 @@ Một task hoặc PR chỉ tính là **xong** khi đạt mọi mục áp dụng 
 
 ## Riêng dự án
 
-<!-- Mục bổ sung cho riêng dự án, ví dụ "API phải được người phụ trách FE xác nhận trước khi merge". -->
-
-_Chưa có._
+- **Quy trình nhóm 3 thành viên Fullstack:** không push trực tiếp lên `main`; mỗi Pull Request cần tối thiểu **1 thành viên khác duyệt** trước khi merge.
+- **Đồng bộ API contract:** mọi thay đổi endpoint hoặc payload phải cập nhật [api-spec.md](../api-spec/api-spec.md) trong cùng PR trước khi FE nối.
+- **An toàn migration:** mỗi thành viên chạy Docker PostgreSQL riêng trên máy local; chỉ **1 người giữ vai trò DB Lead** chạy `prisma migrate deploy` trên DB chung/production sau khi PR schema đã được duyệt.
+- **Quản lý task/issue:** không chia Milestone, chia theo từng task issue đặt tên theo mẫu `[Loại task] Tên task` với bộ tiền tố `[SETUP]`, `[DB]`, `[FEATURE]`, `[UI]`, `[TEST]`, `[FIX]`, `[DOCS]` tại [backlog.md](../task/backlog.md).

@@ -136,6 +136,7 @@ stateDiagram-v2
 - **BR-PROMO-02:** Khuyến mãi hỗ trợ `DiscountType` là `FIXED_AMOUNT` hoặc `PERCENTAGE`, kèm thời hạn hiệu lực, giá trị đơn hàng tối thiểu và giới hạn lượt sử dụng.
 - **BR-PROMO-03:** Hệ thống kiểm tra đầy đủ điều kiện áp dụng mã giảm giá trước khi xác nhận đơn hàng.
 - **BR-PROMO-04:** Mỗi đơn hàng được áp dụng tối đa 1 mã `SHOP` và 1 mã `PLATFORM` (không cộng dồn nhiều mã cùng phạm vi; không triển khai Flash Sale, tích điểm thành viên hoặc khuyến mãi kết hợp nhiều tầng). Khi checkout tách nhiều đơn con, mức giảm của mã `PLATFORM` được phân bổ theo tỷ lệ giá trị hàng của từng đơn con, và cả giảm giá `SHOP` lẫn `PLATFORM` đều phân bổ tiếp xuống từng dòng sản phẩm (`OrderItem`) theo tỷ lệ giá trị dòng hàng để làm căn cứ hoàn tiền từng món.
+- **BR-PROMO-05:** Lượt sử dụng mã giảm giá (`PromotionUsage`) được hoàn lại cho mã khi toàn bộ đơn hàng áp dụng mã đó bị hủy trước khi bàn giao vận chuyển (`SHIPPING`) hoặc khi giao dịch `ONLINE_SANDBOX` hết hạn thanh toán (`EXPIRED`). Không hoàn lượt sử dụng khi chỉ trả hàng một phần món sau trạng thái `DELIVERED`.
 
 ## Đánh giá sản phẩm
 
@@ -172,6 +173,5 @@ stateDiagram-v2
 ## Chưa chốt
 
 - Giới hạn số lượng khung hình, dung lượng ảnh nén tối đa và số không gian sống mỗi `CUSTOMER`.
-- Có hoàn lại lượt sử dụng mã giảm giá khi đơn hàng bị hủy hoặc hoàn tiền toàn phần hay không.
 - Cơ chế kiểm tra tự động kích thước bounding box của file 3D và ngưỡng sai số cho phép (chốt ở Giai đoạn 3).
 - Xóa cứng hay ẩn mềm khi `CUSTOMER` xóa không gian sống đã có bản thiết kế từng liên kết với đơn hàng đã đặt.

@@ -59,12 +59,11 @@ RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng chuyên
 
 ### Mốc thời gian
 
-- **Tính chất dự án:** Dự án cá nhân định hướng xây dựng sản phẩm có khả năng ứng dụng thực tế, phục vụ portfolio, thực tập doanh nghiệp.
-- **Lộ trình phát triển chia làm 3 giai đoạn:**
-  - _Giai đoạn 1 – Nền tảng thương mại điện tử:_ người dùng, phân quyền, cửa hàng, sản phẩm, tồn kho, giỏ hàng, đặt hàng, thanh toán và quản lý đơn hàng.
-  - _Giai đoạn 2 – Spatial Commerce và AI:_ tạo căn phòng 3D, bố trí sản phẩm, kiểm tra tính tương thích, AI đề xuất thiết kế và chuyển bản thiết kế thành giỏ hàng.
-  - _Giai đoạn 3 – Tái dựng không gian nâng cao:_ nhận diện và tái dựng không gian từ hình ảnh (`Image Upload`) và quét có hướng dẫn (`Guided Room Scan`, không dùng video), mở rộng chức năng AI và tối ưu trải nghiệm.
-- **Mốc thời gian cụ thể (demo, nộp bài, ra mắt):** _Chưa chốt (sẽ xác định sau khi hoàn tất phân tích nghiệp vụ và đánh giá tính khả thi)._
+- **Tính chất dự án:** Dự án **nhóm 3 thành viên Fullstack**, định hướng xây dựng sản phẩm có khả năng ứng dụng thực tế, phục vụ đồ án thực tập doanh nghiệp và portfolio.
+- **Mốc thời gian thực hiện (1–2 tháng):**
+  - _Tháng 1 (Tuần 1–4) – Giai đoạn 1 (`P0` – MVP cốt lõi):_ hoàn thiện hạ tầng chung và toàn bộ nền tảng thương mại điện tử đa nhà bán hàng (`auth`, `users`, `shops`, `catalog`, `cart`, `promotions`, `orders`, `payments`, `returns`, `disputes`, `reviews`, `notifications`, `reports`, `scheduler`).
+  - _Tháng 2 (Tuần 5–8) – Giai đoạn 2 (`P1` – Spatial Commerce & AI):_ hoàn thiện tạo phòng 3D thủ công (`Manual Room Builder`), không gian 3D mẫu, đặt thử nội thất, kiểm tra tương thích vật lý, AI gợi ý theo ngân sách và chuyển bản thiết kế sang giỏ hàng.
+  - _Giai đoạn 3 (`P2` – Mở rộng sau `P1` nếu còn thời gian):_ `Image Upload` và `Guided Room Scan` (thu thập khung hình qua camera, tuyệt đối không dùng video) cùng tìm kiếm bằng hình ảnh.
 
 ## Operating Context
 
@@ -98,7 +97,10 @@ RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng chuyên
 
 ### Ràng buộc quy trình nhóm
 
-_Chưa điền._
+- **Đội hình & phân công:** Nhóm **3 thành viên Fullstack**, chia việc linh hoạt theo từng task issue (khung thời gian **1–2 tháng**), không khóa cứng một người một vùng sau khi xong phần khởi tạo chung.
+- **Quản lý task/issue:** Không chia Milestone; toàn bộ đầu việc quản lý bằng task issue đặt tên theo mẫu `[Loại task] Tên task` với bộ tiền tố `[SETUP]`, `[DB]`, `[FEATURE]`, `[UI]`, `[TEST]`, `[FIX]`, `[DOCS]`.
+- **Quy trình Git & Review PR:** Làm việc trên nhánh `feature/<tên>`, `fix/<tên>`, `docs/<tên>`, `chore/<tên>`; cấm push trực tiếp lên `main`; mỗi PR cần tối thiểu **1 thành viên khác duyệt** và vượt qua CI + [Definition of Done](docs/standards/definition-of-done.md) trước khi merge.
+- **Quyền chạy CSDL & migration:** Mỗi thành viên tự chạy Docker PostgreSQL local; chỉ **1 thành viên (DB Lead)** được chạy `prisma migrate deploy` trên DB chung/production sau khi PR schema đã được duyệt.
 
 ## Success Metrics
 
@@ -134,6 +136,4 @@ Tôn vinh không gian sống và chất liệu thật (*"Bước vào một căn
 
 ## Chưa chốt
 
-- Mốc thời gian cụ thể cho dự án (demo, nộp bài, bảo vệ, ra mắt).
-- Cách tạo tài khoản `ADMIN` (seed sẵn hay được cấp quyền).
-- Các hạng mục công nghệ còn mở (thư viện 3D, thư viện UI FE, lưu file 3D & ảnh quét phòng tạm TTL, nhà cung cấp AI/DB/Email cụ thể, cơ chế tìm kiếm bằng hình ảnh) — theo dõi tại [STACK.md](STACK.md).
+- Các hạng mục công nghệ còn mở (thư viện 3D, lưu file 3D & ảnh quét phòng tạm TTL, nhà cung cấp AI/DB/Email cụ thể, cơ chế tìm kiếm bằng hình ảnh) — theo dõi tại [STACK.md](STACK.md).

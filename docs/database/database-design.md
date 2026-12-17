@@ -24,7 +24,7 @@ Quy ước schema, quy trình migration, sơ đồ quan hệ và từ điển d�
 
 ## 2. Quy trình migration
 
-- **Người được sửa schema và chạy migration:** Chỉ **Owner (chủ dự án)** được sửa `schema.prisma` và chạy migration.
+- **Người được sửa schema và chạy migration:** Mọi thành viên trong nhóm 3 người tự chạy migration trên Docker PostgreSQL local của mình; chỉ **1 thành viên giữ vai trò DB Lead** được chạy `prisma migrate deploy` trên DB chung/production sau khi PR sửa `schema.prisma` đã được duyệt.
 - **Tách biệt CSDL theo môi trường:** Mỗi môi trường chạy DB riêng (**Docker local dev DB**, **Docker local test DB** riêng cho Jest + Supertest, và **DB production** trên Supabase hoặc Neon).
 - **An toàn dữ liệu deploy:** Cấm `prisma migrate reset`, cấm seed lại đè dữ liệu và cấm `prisma db push` lên DB production; chỉ dùng `prisma migrate deploy` theo từng migration có chủ đích.
 - **Khôi phục khi migration lỗi trên production:** Luôn tạo bản sao lưu snapshot DB trước khi chạy `prisma migrate deploy`; nếu migration gặp lỗi, khôi phục từ bản sao lưu hoặc sửa bằng migration tiến tới (*forward-fix*) và đánh dấu qua `prisma migrate resolve`, tuyệt đối không reset DB.

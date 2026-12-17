@@ -51,26 +51,44 @@ Thêm `--dry-run` để xem trước mà không ghi gì.
 
 <!-- Mỗi thư mục FE_* và BE_* có .env.example riêng. Liệt kê từng nhóm biến: tên, bắt buộc hay không, lấy giá trị ở đâu. Không ghi giá trị thật vào file này. -->
 
-| Nhóm | Biến | Ghi chú |
-| --- | --- | --- |
-| | | |
+Tham chiếu mẫu đầy đủ tại [.env.example](.env.example). Nhóm 3 người tách riêng 3 file trên máy (`/.env`, `BE_RendVyn/.env`, `FE_RendVyn/.env.local`, không commit lên Git):
 
-_Chưa điền._
+| Nhóm | File | Biến chính | Bắt buộc? | Ghi chú / Nguồn lấy |
+| --- | --- | --- | :---: | --- |
+| Docker local | `/.env` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_TEST_DB`, `POSTGRES_TEST_PORT`, `REDIS_PORT`, `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT` | Có (local) | Dùng giá trị mẫu từ `.env.example` cho dev/test |
+| Backend Core & DB | `BE_RendVyn/.env` | `NODE_ENV`, `PORT`, `CORS_ORIGIN`, `DATABASE_URL`, `DIRECT_URL`, `TEST_DATABASE_URL` | Có | Dev cổng `5432`, Test cổng `5433` (tách biệt theo Docker Compose) |
+| Auth JWT & OTP | `BE_RendVyn/.env` | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `OTP_EXPIRES_IN` | Có | Tự sinh chuỗi ngẫu nhiên bằng `crypto.randomBytes(48)` |
+| Seed Admin | `BE_RendVyn/.env` | `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` | Có (khi seed) | Dùng tạo tài khoản `ADMIN` ban đầu qua `prisma/seed.ts` |
+| Redis | `BE_RendVyn/.env` | `REDIS_URL` | Tùy chọn | Để trống để fallback in-memory khi dev |
+| Storage | `BE_RendVyn/.env` | `STORAGE_DRIVER`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Có | Đặt `STORAGE_DRIVER=local` khi dev offline; Cloudinary cho staging/prod |
+| Stripe Sandbox | `BE_RendVyn/.env` | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Có | Lấy key Test Mode từ Stripe Dashboard (`sk_test_...`, `whsec_...`) |
+| Mail | `BE_RendVyn/.env` | `MAIL_DRIVER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_API_KEY`, `MAIL_FROM` | Có | Local dùng `MAIL_DRIVER=smtp` trỏ Mailpit (`1025`); prod dùng Resend/Brevo |
+| AI Adapter | `BE_RendVyn/.env` | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS` | Phase 2–3 | Phase 1 có thể để trống/mock theo `BR-AI-05` |
+| Cron & SLA | `BE_RendVyn/.env` | `CRON_SECRET`, `ORDER_AUTO_COMPLETE_DAYS`, `DISPUTE_WINDOW_DAYS`, `PAYMENT_EXPIRE_MINUTES`, `ORDER_CONFIRM_TIMEOUT_HOURS`, `RETURN_RESPONSE_TIMEOUT_DAYS`, `SCAN_IMAGE_TTL_HOURS` | Có | Giá trị SLA mặc định: `7d`, `3d`, `30m`, `48h`, `3d`, `24h` |
+| Frontend | `FE_RendVyn/.env.local` | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Có | Trỏ `http://localhost:4000/api` và `http://localhost:4000` khi local |
 
 ## 5. Cơ sở dữ liệu
 
-<!-- DB chạy ở đâu, ai cấp chuỗi kết nối, lệnh generate client, tài khoản mẫu sau khi seed. Quy định migration xem docs/database/database-design.md mục 2. -->
+- **Local từng máy (nhóm 3 người):** Mỗi thành viên chạy Docker PostgreSQL riêng (DB dev cổng `5432`, DB test riêng cổng `5433` cho Jest + Supertest) theo `docker-compose.yml`.
+- **Quyền chạy migration:** Mọi thành viên tự chạy `prisma migrate dev` trên máy local khi làm task `[DB]`; chỉ **1 người giữ vai trò DB Lead** được chạy `prisma migrate deploy` trên DB chung/production sau khi PR schema được duyệt. Cấm `prisma migrate reset` và `db push` trên DB dùng chung (chi tiết ở [database-design.md](docs/database/database-design.md)).
+- **Lệnh thao tác Prisma (chạy trong `BE_RendVyn/`):**
 
-_Chưa điền._
+```bash
+pnpm exec prisma generate
+pnpm exec prisma migrate dev
+pnpm exec prisma db seed
+```
+
+- **Tài khoản mẫu sau khi seed:** `prisma/seed.ts` tạo tài khoản `ADMIN` đọc từ `ADMIN_SEED_EMAIL` và `ADMIN_SEED_PASSWORD` trong `BE_RendVyn/.env` (cùng dữ liệu danh mục/thương hiệu cơ bản cho dev).
 
 ## 6. Chạy dự án
 
-<!-- Lệnh chạy BE và FE, cổng, cách kiểm tra BE đã chạy, ví dụ GET /health. -->
+Quản lý gói bằng `pnpm` trên Node.js `22 LTS` (chi tiết quy ước ở [STACK.md](STACK.md)).
 
-| Phần | Lệnh | Địa chỉ |
+| Phần | Thư mục & Lệnh chạy (dev) | Địa chỉ & Kiểm tra nhanh |
 | --- | --- | --- |
-| Backend | | |
-| Frontend | | |
+| Backend (NestJS + CQRS) | `cd BE_RendVyn && pnpm install && pnpm run start:dev` | `http://localhost:4000/api` (Swagger dev: `/api/docs`, kiểm tra sống: `GET /api/health`) |
+| Frontend (Next.js App Router) | `cd FE_RendVyn && pnpm install && pnpm run dev` | `http://localhost:3000` |
 
 ## 7. Docker
 
