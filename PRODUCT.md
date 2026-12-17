@@ -18,7 +18,7 @@ Một tài khoản `CUSTOMER` có thể đồng thời trở thành `SELLER` sau
 - `GUEST`: Khách chưa đăng nhập; xem danh mục sản phẩm và cửa hàng, tìm kiếm/lọc/so sánh sản phẩm, xem chi tiết, hình ảnh và mô hình 3D sản phẩm, xem đánh giá, trải nghiệm không gian 3D mẫu và đăng ký tài khoản.
 - `CUSTOMER`: Khách hàng có tài khoản; thực hiện mọi chức năng của `GUEST`, quản lý thông tin cá nhân và địa chỉ nhận hàng, tạo và quản lý nhiều không gian sống (bằng `GUIDED_SCAN`, `IMAGE_UPLOAD`, `MANUAL_BUILDER`), lưu và so sánh nhiều phương án thiết kế, đặt thử nội thất, dùng AI hỗ trợ thiết kế/tìm kiếm sản phẩm bằng hình ảnh/chọn sản phẩm theo phong cách và ngân sách, kiểm tra tương thích vật lý, quản lý yêu thích và giỏ hàng, chuyển sản phẩm từ bản thiết kế sang giỏ hàng, đặt hàng (không bắt buộc dùng AI/3D), thanh toán, theo dõi/hủy/trả hàng và hoàn tiền cho đơn hàng, đánh giá sản phẩm đã mua và đăng ký trở thành `SELLER`.
 - `SELLER`: Nhà bán hàng (cá nhân hoặc doanh nghiệp); đăng ký mở cửa hàng kèm thông tin xác minh và chờ `ADMIN` phê duyệt; quản lý cửa hàng, sản phẩm, biến thể (màu sắc, chất liệu, kích thước, giá bán), hình ảnh và mô hình 3D gắn sản phẩm, tồn kho, mã giảm giá cấp cửa hàng; tiếp nhận và xử lý đơn hàng, quản lý giao hàng (cập nhật vận chuyển thủ công), xử lý hủy/trả hàng/hoàn tiền, phản hồi đánh giá và xem báo cáo doanh thu, hiệu quả kinh doanh.
-- `ADMIN`: Quản trị viên vận hành nền tảng; quản lý tài khoản người dùng, xét duyệt đăng ký `SELLER`, quản lý và kiểm duyệt cửa hàng, quản lý danh mục và thương hiệu, kiểm duyệt sản phẩm/hình ảnh/mô hình 3D, tạo khuyến mãi toàn nền tảng, quản lý giao dịch, xử lý báo cáo vi phạm/khiếu nại, hỗ trợ giải quyết tranh chấp giữa `CUSTOMER` và `SELLER`, quản lý chính sách/quy định nền tảng và theo dõi thống kê, tình trạng hệ thống.
+- `ADMIN`: Quản trị viên vận hành nền tảng; quản lý tài khoản người dùng, xét duyệt đăng ký `SELLER`, quản lý và kiểm duyệt cửa hàng, quản lý danh mục và thương hiệu, kiểm duyệt sản phẩm/hình ảnh/mô hình 3D, tạo khuyến mãi toàn nền tảng, quản lý giao dịch, xử lý báo cáo vi phạm/khiếu nại, hỗ trợ giải quyết tranh chấp giữa `CUSTOMER` và `SELLER` và theo dõi thống kê, tình trạng hệ thống.
 
 ## Product Purpose
 
@@ -55,6 +55,7 @@ RENDVYN là nền tảng thương mại điện tử đa nhà bán hàng chuyên
 - Tích hợp API đơn vị vận chuyển thực tế và theo dõi vị trí đơn hàng bằng GPS.
 - Livestream bán hàng, Affiliate Marketing, chat trực tiếp giữa khách hàng và nhà bán hàng.
 - Dịch vụ tài chính, trả góp và đăng ký thuê bao trả phí.
+- CMS quản lý chính sách/quy định động (nội dung chính sách hiển thị dạng tĩnh hoặc ngoài phạm vi MVP).
 
 ### Mốc thời gian
 
@@ -111,15 +112,18 @@ Phiên bản đầu tiên thành công khi người dùng hoàn thành quy trìn
 
 ## Brand Commitments
 
-_Chưa điền._
+Tôn vinh không gian sống và chất liệu thật (*"Bước vào một căn hộ mới: sáng, gọn, mọi món đồ đều có chỗ"*); giao diện tối giản hơi lạnh (`~85%` nền trắng/xám) để căn phòng và sản phẩm giữ vai trò trung tâm, không phủ màu lên ảnh sản phẩm, không phóng đại hay vẽ thêm sản phẩm không có thật.
 
 ## Product Principles
 
-_Chưa điền._
+1. **Căn phòng và sản phẩm là nhân vật chính:** giao diện lùi lại nhường chỗ cho gỗ, vải và ánh sáng thật.
+2. **Giải quyết băn khoăn trước khi trang trí:** ưu tiên trả lời nhanh câu hỏi có vừa không, đặt ở đâu, phối màu ra sao, giao hàng thế nào.
+3. **Con số rõ ràng:** giá bán, kích thước, tồn kho và phí vận chuyển luôn minh bạch, không giấu sau hiệu ứng.
+4. **Đặc sắc đúng chỗ:** trang chủ và phòng 3D ấn tượng; trang mua sắm nhanh và yên; trang quản lý gọn gàng.
 
 ## Accessibility & Inclusion
 
-_Chưa điền._
+Đạt chuẩn tương phản màu tối thiểu **WCAG AA** (`4.5:1` cho chữ thường, `3:1` cho chữ lớn và icon mang nghĩa); nút và ô nhập có vùng chạm tối thiểu `44px`; hỗ trợ thao tác bàn phím cơ bản (`Tab`, `Esc` đóng hộp thoại, focus nhìn thấy được); nút chỉ có icon phải có nhãn truy cập; tôn trọng chế độ giảm chuyển động của hệ điều hành và dùng font hỗ trợ đầy đủ dấu tiếng Việt (`Be Vietnam Pro`).
 
 ## Evidence on Hand
 
@@ -132,5 +136,4 @@ _Chưa điền._
 
 - Mốc thời gian cụ thể cho dự án (demo, nộp bài, bảo vệ, ra mắt).
 - Cách tạo tài khoản `ADMIN` (seed sẵn hay được cấp quyền).
-- Định hướng thương hiệu (`Brand Commitments`) và nguyên tắc sản phẩm (`Product Principles`).
 - Các hạng mục công nghệ còn mở (thư viện 3D, thư viện UI FE, lưu file 3D & ảnh quét phòng tạm TTL, nhà cung cấp AI/DB/Email cụ thể, cơ chế tìm kiếm bằng hình ảnh) — theo dõi tại [STACK.md](STACK.md).

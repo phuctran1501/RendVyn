@@ -16,7 +16,7 @@ Một tài khoản `CUSTOMER` có thể đồng thời trở thành `SELLER` sau
 | `GUEST`    | Khách        | Chưa đăng nhập; xem sản phẩm, so sánh sản phẩm, xem mô hình 3D, đánh giá và trải nghiệm không gian 3D mẫu | Không cần tài khoản |
 | `CUSTOMER` | Khách hàng   | Quản lý hồ sơ, nhiều không gian sống 3D và phương án thiết kế, dùng AI hỗ trợ thiết kế/tìm sản phẩm bằng ảnh, đặt thử nội thất, mua sắm, theo dõi/hủy/trả hàng và đánh giá sản phẩm | Tự đăng ký tài khoản `CUSTOMER` |
 | `SELLER`   | Nhà bán hàng | Quản lý cửa hàng, sản phẩm, biến thể, mô hình 3D, tồn kho, mã giảm giá, xử lý đơn hàng/giao hàng/trả hàng và xem báo cáo của cửa hàng mình | Đăng ký mở cửa hàng kèm thông tin xác minh rồi chờ `ADMIN` duyệt (`APPROVED`) |
-| `ADMIN`    | Quản trị viên| Quản lý người dùng, duyệt cửa hàng, kiểm duyệt sản phẩm/mô hình 3D, quản lý danh mục/thương hiệu, khuyến mãi nền tảng, giải quyết tranh chấp, quản lý chính sách và xem thống kê | _Chưa chốt: tạo bằng seed hay cấp quyền_ |
+| `ADMIN`    | Quản trị viên| Quản lý người dùng, duyệt cửa hàng, kiểm duyệt sản phẩm/mô hình 3D, quản lý danh mục/thương hiệu, khuyến mãi nền tảng, giải quyết tranh chấp và xem thống kê | _Chưa chốt: tạo bằng seed hay cấp quyền_ |
 
 ## 2. Quyền chức năng
 
@@ -41,7 +41,7 @@ Ký hiệu: `C` tạo, `R` xem, `U` sửa, `D` xóa hoặc ẩn, `-` không có 
 | Đánh giá sản phẩm, phản hồi và báo cáo vi phạm | `R*` | `CR*` | `R, C*` | `RU*` | Chỉ `CUSTOMER` có đơn `COMPLETED` mới tạo đánh giá; `SELLER` chỉ tạo/sửa phản hồi của mình (không sửa đánh giá của khách); mọi người dùng đã đăng nhập (`CUSTOMER`, `SELLER`) đều có thể báo cáo đánh giá vi phạm; `ADMIN` kiểm duyệt ẩn/hiện |
 | Thông báo | `-` | `RU*` | `RU*` | `RU*` | Mỗi người dùng chỉ xem và đánh dấu đã đọc thông báo của chính mình |
 | Báo cáo và thống kê | `-` | `-` | `R*` | `R` | `SELLER` chỉ xem số liệu của cửa hàng mình; `ADMIN` xem số liệu toàn nền tảng |
-| Tài khoản người dùng và chính sách nền tảng | `-` | `RU*` | `RU*` | `CRUD*` | `CUSTOMER`/`SELLER` xem và sửa hồ sơ của mình; `ADMIN` quản lý tài khoản (khóa/mở khóa `UserStatus`) và chính sách nền tảng |
+| Tài khoản người dùng | `-` | `RU*` | `RU*` | `CRUD*` | `CUSTOMER`/`SELLER` xem và sửa hồ sơ của mình; `ADMIN` quản lý tài khoản (khóa/mở khóa `UserStatus`) |
 | Khiếu nại và tranh chấp | `-` | `CR*` | `RU*` | `RU*` | `CUSTOMER` mở tranh chấp khi `SELLER` từ chối yêu cầu trả hàng hoặc không đồng thuận; `SELLER` phản hồi theo đơn của mình; `ADMIN` xử lý theo `DisputeStatus` |
 
 ## 4. Quy tắc sở hữu

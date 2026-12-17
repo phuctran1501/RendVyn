@@ -221,16 +221,21 @@ Scenario: Chặn SELLER sửa sản phẩm của cửa hàng khác
 ### US-09: Tìm kiếm, so sánh sản phẩm, trải nghiệm không gian mẫu và yêu thích
 
 - **Là:** `GUEST`, `CUSTOMER`
-- **Tôi muốn:** Tìm kiếm, lọc, so sánh sản phẩm, xem mô hình 3D, trải nghiệm không gian 3D mẫu và lưu sản phẩm yêu thích (`CUSTOMER`)
+- **Tôi muốn:** Tìm kiếm, lọc, so sánh sản phẩm, xem mô hình 3D, trải nghiệm không gian 3D mẫu (`P1`) và lưu sản phẩm yêu thích (`CUSTOMER`)
 - **Để:** Dễ dàng lựa chọn sản phẩm phù hợp trước khi đưa vào thiết kế hoặc mua hàng
-- **Ưu tiên:** P0
+- **Ưu tiên:** P0 *(riêng phần không gian 3D mẫu công khai thuộc P1 – Giai đoạn 2)*
 - **Quy tắc liên quan:** BR-CATALOG-03, BR-CATALOG-04, BR-AI-01
 
 ```gherkin
-Scenario: Tìm kiếm, so sánh sản phẩm và trải nghiệm không gian 3D mẫu
-  Given hệ thống có các sản phẩm ACTIVE và không gian 3D mẫu công khai
-  When GUEST tìm kiếm, lọc, so sánh thông số sản phẩm hoặc mở không gian 3D mẫu
-  Then hệ thống hiển thị danh sách phân trang, chi tiết biến thể, mô hình 3D và đánh giá VISIBLE
+Scenario: Tìm kiếm, lọc, so sánh sản phẩm và xem chi tiết (P0)
+  Given hệ thống có các sản phẩm ACTIVE thuộc nhiều cửa hàng
+  When GUEST tìm kiếm, lọc, so sánh thông số kích thước sản phẩm hoặc mở trang chi tiết sản phẩm
+  Then hệ thống hiển thị danh sách phân trang, chi tiết biến thể, thông số kích thước và đánh giá VISIBLE
+
+Scenario: Trải nghiệm không gian 3D mẫu công khai (P1)
+  Given hệ thống có không gian 3D mẫu công khai do ADMIN tạo
+  When GUEST mở trang danh sách không gian 3D mẫu (/sample-rooms)
+  Then hệ thống hiển thị không gian 3D mẫu tương tác kèm sản phẩm liên kết
 
 Scenario: Chặn GUEST thêm sản phẩm vào danh sách yêu thích
   Given người dùng ở vai trò GUEST chưa đăng nhập

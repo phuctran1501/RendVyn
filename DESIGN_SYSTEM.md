@@ -59,6 +59,10 @@ contrast:
   - [info-strong, page]
   - [white, primary-950]
   - [primary-100, primary-950]
+  - [success-strong, surface]
+  - [warning-strong, surface]
+  - [danger-strong, surface]
+  - [info-strong, surface]
 typography:
   fontFamily: "'Be Vietnam Pro', system-ui, sans-serif"
   weights:
@@ -157,6 +161,25 @@ Hướng dẫn điền:
 - **Nút phụ (secondary):** nền `primary-100`, chữ `primary`.
 - **Không dùng cho chữ:** `accent`, `primary-light`, `success`, `warning`, `danger`, `info`. Các màu này chỉ cho nét, viền, chấm và icon.
 - **Không dùng màu thay chữ.** Trạng thái luôn có nhãn văn bản.
+- **Trạng thái tương tác:**
+  - **Vô hiệu hóa (`disabled`):** nền `surface`, chữ `muted`, viền `line`, con trỏ `not-allowed`, tắt hiệu ứng `hover`.
+  - **Đang nhấn (`active`):** nút chính dùng `primary-950` (hoặc `scale(0.98)`), nút phụ dùng `primary-200`, nút nguy hiểm nhấn tối hơn 1 bậc.
+
+**Ánh xạ tông màu huy hiệu theo [docs/business/enum.md](docs/business/enum.md):**
+
+*(Tông trung tính dùng nền `surface`, chữ `muted`, viền `line`, chấm tròn `muted`.)*
+
+| Enum | `success` | `warning` | `danger` | `info` | Trung tính (`muted`) |
+| --- | --- | --- | --- | --- | --- |
+| `UserStatus` | `ACTIVE` | — | `LOCKED` | — | — |
+| `ShopApprovalStatus` | `APPROVED` | `PENDING_APPROVAL` | `REJECTED`, `SUSPENDED` | — | — |
+| `ProductStatus` | `ACTIVE` | `PENDING_REVIEW` | `REJECTED` | — | `INACTIVE`, `DISCONTINUED` |
+| `OrderStatus` | `COMPLETED`, `DELIVERED` | `PENDING_CONFIRMATION` | `CANCELLED`, `DELIVERY_FAILED` | `CONFIRMED`, `PREPARING`, `SHIPPING` | `RETURNED_TO_SELLER` |
+| `PaymentStatus` | `PAID` | `PENDING` | `FAILED`, `EXPIRED` | `PARTIALLY_REFUNDED`, `REFUNDED` | `CANCELLED` |
+| `RefundStatus` | `SUCCEEDED` | `PENDING` | `FAILED` | — | — |
+| `ReturnRequestStatus` | `COMPLETED` | `PENDING` | `REJECTED` | `APPROVED`, `ITEM_RETURNED` | — |
+| `DisputeStatus` | `RESOLVED` | — | `OPEN` | `UNDER_REVIEW` | `CLOSED` |
+| `RoomSpaceStatus` | `CONFIRMED` | `PENDING_CONFIRMATION`, `NEEDS_MORE_INPUT` | `FAILED` | `CAPTURING`, `PROCESSING` | `DRAFT`, `DELETED` |
 
 ## 4. Typography
 
@@ -233,6 +256,12 @@ _Chưa có._
 | Lỗi | Thông báo lấy từ BE, nút Thử lại |
 | Đang gửi | Nút `disabled` kèm trạng thái loading, chống bấm đúp |
 | Thành công | Toast hoặc cập nhật ngay trên giao diện |
+
+**Quy ước dữ liệu cực đại, media lỗi và điều hướng form:**
+
+- **Tên dài và bảng lớn:** tên sản phẩm trên thẻ/danh sách cắt tối đa 2 dòng (`line-clamp-2`), hiển thị đầy đủ qua thuộc tính `title` hoặc tại trang chi tiết; danh sách/bảng nhiều dòng phân trang theo [api-conventions.md](docs/api-spec/api-conventions.md).
+- **Ảnh hoặc mô hình 3D lỗi tải:** hiển thị khung giữ nguyên tỷ lệ nền `surface`, viền `line` kèm icon `lucide-react` trung tính, không làm vỡ lưới sản phẩm.
+- **Quay lại hoặc làm mới (`Back`/`F5`) ở form nhiều bước:** luồng `/checkout` chống gửi trùng đơn bằng `idempotencyKey` theo `BR-ORDER-07`; các bước chưa gửi của `/checkout` và `/rooms/new` giữ nháp tạm ở state/session phía client cho tới khi xác nhận gửi.
 
 ## 10. Chuyển động
 

@@ -78,7 +78,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `GET` | `/api/shops/:slug` | Xem trang công khai cửa hàng đang `APPROVED` | Công khai (`GUEST`+) |
 | `POST` | `/api/shops/apply` | `CUSTOMER` gửi hồ sơ đăng ký mở cửa hàng kèm thông tin xác minh | `CUSTOMER` |
 | `GET` | `/api/shops/me` | Xem thông tin và trạng thái duyệt cửa hàng của mình | `CUSTOMER`/`SELLER` (chủ sở hữu) |
-| `PATCH` | `/api/shops/me` | Cập nhật thông tin cửa hàng hoặc nộp lại hồ sơ sau khi `REJECTED` | `SELLER` (chủ sở hữu) |
+| `PATCH` | `/api/shops/me` | Cập nhật thông tin cửa hàng hoặc nộp lại hồ sơ sau khi `REJECTED` | `CUSTOMER`/`SELLER` (chủ sở hữu shop) |
 | `GET` | `/api/admin/shops` | Danh sách cửa hàng kèm bộ lọc `ShopApprovalStatus` | `ADMIN` |
 | `PATCH` | `/api/admin/shops/:id/review` | Duyệt (`APPROVED`), từ chối (`REJECTED`) hoặc tạm khóa (`SUSPENDED`) cửa hàng | `ADMIN` |
 
@@ -101,11 +101,13 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `POST` | `/api/products/image-search` | Tìm kiếm sản phẩm tương đồng bằng hình ảnh qua `AiModule` *(P2/P3)* | Công khai / `CUSTOMER` |
 | `GET` | `/api/products/:slug` | Chi tiết sản phẩm, biến thể, ảnh, mô hình 3D và tồn kho khả dụng | Công khai (`GUEST`+) |
 | `GET` | `/api/seller/products` | Danh sách sản phẩm thuộc cửa hàng của chính `SELLER` (kèm lọc trạng thái) | `SELLER` (chủ sở hữu) |
+| `GET` | `/api/seller/products/:id` | Chi tiết sản phẩm của cửa hàng (mọi trạng thái, biến thể, `totalStock`/`reservedStock`, mô hình 3D) để chỉnh sửa | `SELLER` (chủ sở hữu) |
 | `POST` | `/api/seller/products` | Tạo sản phẩm mới + biến thể + media/3D (`PENDING_REVIEW`) | `SELLER` (shop `APPROVED`) |
 | `PATCH` | `/api/seller/products/:id` | Sửa sản phẩm (sửa ảnh/3D/kích thước chuyển về `PENDING_REVIEW`; sửa giá/tồn kho giữ nguyên) | `SELLER` (chủ sở hữu) |
 | `PATCH` | `/api/seller/products/:id/variants/:variantId` | Cập nhật biến thể, giá bán, tồn kho `totalStock` hoặc ẩn/hiện biến thể | `SELLER` (chủ sở hữu) |
 | `DELETE` | `/api/seller/products/:id` | Ẩn (`INACTIVE`) hoặc ngừng bán (`DISCONTINUED`) sản phẩm | `SELLER` (chủ sở hữu) |
 | `GET` | `/api/admin/products` | Danh sách sản phẩm chờ kiểm duyệt hoặc toàn sàn | `ADMIN` |
+| `GET` | `/api/admin/products/:id` | Chi tiết sản phẩm, ảnh, mô hình 3D và kích thước khối bao phục vụ kiểm duyệt | `ADMIN` |
 | `PATCH` | `/api/admin/products/:id/review` | Kiểm duyệt sản phẩm sang `ACTIVE` hoặc `REJECTED` | `ADMIN` |
 
 ### `cart`
@@ -148,6 +150,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `POST` | `/api/orders/me/:id/cancel` | Khách hủy đơn khi chưa `SHIPPING` (nhả `reservedStock`) | `CUSTOMER` (chủ sở hữu) |
 | `POST` | `/api/orders/me/:id/confirm-delivery` | Khách xác nhận đã nhận hàng (`DELIVERED → COMPLETED`) | `CUSTOMER` (chủ sở hữu) |
 | `GET` | `/api/seller/orders` | Danh sách đơn hàng của shop (ẩn đơn `ONLINE_SANDBOX` chưa `PAID`) | `SELLER` (chủ sở hữu) |
+| `GET` | `/api/seller/orders/:id` | Chi tiết đơn hàng của cửa hàng (snapshot sản phẩm, địa chỉ, vận đơn, trả hàng) | `SELLER` (chủ sở hữu) |
 | `PATCH` | `/api/seller/orders/:id/status` | Cập nhật tiến độ (`CONFIRMED`, `PREPARING`, `SHIPPING`, `DELIVERED`, `DELIVERY_FAILED`, `RETURNED_TO_SELLER`, hoặc hủy/từ chối trước `SHIPPING`) kèm mã vận đơn thủ công | `SELLER` (chủ sở hữu) |
 | `GET` | `/api/admin/orders` | Theo dõi toàn bộ đơn hàng trên nền tảng | `ADMIN` |
 | `GET` | `/api/admin/shipping-rates` | Danh sách mức phí vận chuyển theo khu vực (`ShippingZoneRate`) | `ADMIN` |

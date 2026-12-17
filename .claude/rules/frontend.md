@@ -26,7 +26,7 @@ Công nghệ và thư viện được phép: `STACK.md`. Giao diện: rule `desi
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `app/` | App Router chia 4 vùng `(public)`, `(customer)`, `(seller)`, `(admin)` |
+| `app/` | App Router chia 5 vùng `(public)`, `(authenticated)`, `(customer)`, `(seller)`, `(admin)` |
 | `api/` | `axiosClient.ts` và các file `<module>Api.ts` khớp module BE |
 | `assets/styles/` | `theme.css` chứa design token, khớp frontmatter `DESIGN_SYSTEM.md` |
 | `components/ui/` | Thành phần nhỏ: nút, ô nhập, huy hiệu, công tắc, toast, skeleton |
@@ -53,7 +53,7 @@ Công nghệ và thư viện được phép: `STACK.md`. Giao diện: rule `desi
 ## Đăng nhập và phân quyền
 
 - Lấy người dùng hiện tại qua `useAuth()` dùng chung. Component không tự đọc ghi `localStorage`.
-- Vùng `(customer)`, `(seller)`, `(admin)` bọc guard kiểm tra đăng nhập và vai trò (hỗ trợ tài khoản giữ đồng thời `CUSTOMER` và `SELLER`). Thiếu quyền thì chuyển trang 403, không đăng xuất.
+- Vùng `(authenticated)` chỉ kiểm tra đã đăng nhập (dành cho `/account`, `/account/notifications`); các vùng `(customer)`, `(seller)`, `(admin)` bọc guard kiểm tra đăng nhập và vai trò (hỗ trợ tài khoản giữ đồng thời `CUSTOMER` và `SELLER`). Thiếu quyền thì chuyển trang `/403`, không đăng xuất.
 - Ẩn nút theo quyền chỉ để giao diện gọn; quyền thật do BE chặn.
 
 ## Phản hồi và hiển thị dữ liệu
@@ -70,7 +70,10 @@ Công nghệ và thư viện được phép: `STACK.md`. Giao diện: rule `desi
 
 <!-- Điền sau khi hoàn tất /design-system ở Giai đoạn 5. -->
 
-_Chưa có._
+- Ba mức thể hiện dùng chung token trong `DESIGN_SYSTEM.md` (`BE_RendVyn` tách biệt, `FE_RendVyn` tại `src/assets/styles/theme.css`): Trải nghiệm (`/`, `/sample-rooms`, `/rooms/[id]`), Mua sắm (lưới đều, nền đặc), Quản lý (`SELLER`, `ADMIN`, bảng rõ nét, gần như không hiệu ứng).
+- Khoảng `85%` màn hình giữ nền trắng/xám (`page`, `surface`, `white`), không dark mode, không gradient trên nút/thẻ, không phủ màu lên ảnh sản phẩm; điểm nhận diện đường kích thước kiểu bản vẽ (`accent` / `accent-strong`).
+- Thanh điều hướng dưới 5 mục trên điện thoại ẩn ở `/rooms/[id]`, `/sample-rooms`, `/checkout`, `/checkout/result` và màn hình xác thực/lỗi; trang `/products/[slug]` đặt thanh hành động cố định ngay trên thanh dưới.
+- Huy hiệu trạng thái dùng nền 10% màu, chữ `*-strong` và ánh xạ theo bảng mục 3 trong `DESIGN_SYSTEM.md`.
 
 ## Spec trang
 
