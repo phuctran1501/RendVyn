@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 updated: 2026-12-17
 route: "/products/[slug]"
 roles: ["GUEST", "CUSTOMER", "SELLER", "ADMIN"]

@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 updated: 2026-12-17
 route: "/403"
 roles: ["GUEST", "CUSTOMER", "SELLER", "ADMIN"]

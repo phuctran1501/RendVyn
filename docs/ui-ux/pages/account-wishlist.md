@@ -1,5 +1,5 @@
 ---
-status: draft
+status: approved
 updated: 2026-12-17
 route: "/account/wishlist"
 roles: ["CUSTOMER"]
