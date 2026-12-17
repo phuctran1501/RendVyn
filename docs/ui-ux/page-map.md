@@ -89,76 +89,76 @@ flowchart LR
 
 | Vùng | Trang | Đường dẫn | Guard | Story | Ưu tiên | Spec |
 | --- | --- | --- | --- | --- | --- | --- |
-| `(public)` | Trang chủ | `/` | Công khai (`GUEST`+) | `US-09` | `P0` | chưa có |
-| `(public)` | Danh sách, tìm kiếm & lọc sản phẩm | `/products` | Công khai (`GUEST`+; tìm bằng ảnh mở ở P2) | `US-09` | `P0` | chưa có |
-| `(public)` | So sánh sản phẩm | `/products/compare` | Công khai (`GUEST`+) | `US-09` | `P0` | chưa có |
-| `(public)` | Chi tiết sản phẩm, 3D & đánh giá | `/products/[slug]` | Công khai (`GUEST`+; thích/báo cáo/phản hồi cần đăng nhập) | `US-09`, `US-11`, `US-17` | `P0` | chưa có |
-| `(public)` | Trang cửa hàng công khai | `/shops/[slug]` | Công khai (`GUEST`+) | `US-07`, `US-09` | `P0` | chưa có |
-| `(public)` | Không gian 3D mẫu công khai | `/sample-rooms` | Công khai (`GUEST`+) | `US-09` | `P1` | chưa có |
-| `(public)` | Đăng nhập | `/login` | Chỉ `GUEST` (đã đăng nhập điều hướng về trang chính) | `US-06` | `P0` | chưa có |
-| `(public)` | Đăng ký & xác minh OTP email | `/register` | Chỉ `GUEST` (đã đăng nhập điều hướng về trang chính) | `US-06` | `P0` | chưa có |
-| `(public)` | Quên & đặt lại mật khẩu bằng OTP | `/forgot-password` | Chỉ `GUEST` | `US-06` | `P0` | chưa có |
-| `(public)` | Không đủ quyền truy cập | `/403` | Công khai | `US-05`, `US-06`, `US-07`, `US-08`, `US-15`, `US-16`, `US-17`, `US-18`, `US-19`, `US-21` | `P0` | chưa có |
+| `(public)` | Trang chủ | `/` | Công khai (`GUEST`+) | `US-09` | `P0` | [draft](pages/home.md) |
+| `(public)` | Danh sách, tìm kiếm & lọc sản phẩm | `/products` | Công khai (`GUEST`+; tìm bằng ảnh mở ở P2) | `US-09` | `P0` | [draft](pages/products-list.md) |
+| `(public)` | So sánh sản phẩm | `/products/compare` | Công khai (`GUEST`+) | `US-09` | `P0` | [draft](pages/products-compare.md) |
+| `(public)` | Chi tiết sản phẩm, 3D & đánh giá | `/products/[slug]` | Công khai (`GUEST`+; thích/báo cáo/phản hồi cần đăng nhập) | `US-09`, `US-11`, `US-17` | `P0` | [draft](pages/product-detail.md) |
+| `(public)` | Trang cửa hàng công khai | `/shops/[slug]` | Công khai (`GUEST`+) | `US-07`, `US-09` | `P0` | [draft](pages/shop-public.md) |
+| `(public)` | Không gian 3D mẫu công khai | `/sample-rooms` | Công khai (`GUEST`+) | `US-09` | `P1` | [draft](pages/sample-rooms.md) |
+| `(public)` | Đăng nhập | `/login` | Chỉ `GUEST` (đã đăng nhập điều hướng về trang chính) | `US-06` | `P0` | [draft](pages/auth-login.md) |
+| `(public)` | Đăng ký & xác minh OTP email | `/register` | Chỉ `GUEST` (đã đăng nhập điều hướng về trang chính) | `US-06` | `P0` | [draft](pages/auth-register.md) |
+| `(public)` | Quên & đặt lại mật khẩu bằng OTP | `/forgot-password` | Chỉ `GUEST` | `US-06` | `P0` | [draft](pages/auth-forgot-password.md) |
+| `(public)` | Không đủ quyền truy cập | `/403` | Công khai | `US-05`, `US-06`, `US-07`, `US-08`, `US-15`, `US-16`, `US-17`, `US-18`, `US-19`, `US-21` | `P0` | [draft](pages/error-403.md) |
 
 ### Vùng tài khoản dùng chung `(authenticated)`
 
 | Vùng | Trang | Đường dẫn | Guard | Story | Ưu tiên | Spec |
 | --- | --- | --- | --- | --- | --- | --- |
-| `(authenticated)` | Hồ sơ tài khoản & bảo mật | `/account` | Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`) | `US-06` | `P0` | chưa có |
-| `(authenticated)` | Trung tâm thông báo trên chuông | `/account/notifications` | Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`, chủ sở hữu) | `US-21` | `P0` | chưa có |
+| `(authenticated)` | Hồ sơ tài khoản & bảo mật | `/account` | Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`) | `US-06` | `P0` | [draft](pages/account-profile.md) |
+| `(authenticated)` | Trung tâm thông báo trên chuông | `/account/notifications` | Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`, chủ sở hữu) | `US-21` | `P0` | [draft](pages/account-notifications.md) |
 
 ### Vùng khách hàng `(customer)`
 
 | Vùng | Trang | Đường dẫn | Guard | Story | Ưu tiên | Spec |
 | --- | --- | --- | --- | --- | --- | --- |
-| `(customer)` | Giỏ hàng đa nhà bán hàng | `/cart` | Đăng nhập (`CUSTOMER`) | `US-11` | `P0` | chưa có |
-| `(customer)` | Đặt hàng & thanh toán | `/checkout` | Đăng nhập (`CUSTOMER`) | `US-12`, `US-13` | `P0` | chưa có |
-| `(customer)` | Kết quả thanh toán & đối chiếu Stripe | `/checkout/result` | Đăng nhập (`CUSTOMER`, chủ sở hữu giao dịch) | `US-13` | `P0` | chưa có |
-| `(customer)` | Sổ địa chỉ nhận hàng | `/account/addresses` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-12` | `P0` | chưa có |
-| `(customer)` | Danh sách sản phẩm yêu thích | `/account/wishlist` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-09` | `P0` | chưa có |
-| `(customer)` | Danh sách đơn hàng của tôi | `/account/orders` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-14` | `P0` | chưa có |
-| `(customer)` | Chi tiết đơn hàng, đánh giá & trả hàng | `/account/orders/[id]` | Đăng nhập (`CUSTOMER`, BE kiểm tra ownership) | `US-13`, `US-14`, `US-17` | `P0` | chưa có |
-| `(customer)` | Yêu cầu trả hàng & hoàn tiền của tôi | `/account/returns` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-14`, `US-18` | `P0` | chưa có |
-| `(customer)` | Danh sách tranh chấp của tôi | `/account/disputes` | Đăng nhập (`CUSTOMER`, bên liên quan) | `US-18` | `P0` | chưa có |
-| `(customer)` | Chi tiết tranh chấp & bổ sung bằng chứng | `/account/disputes/[id]` | Đăng nhập (`CUSTOMER`, BE kiểm tra bên liên quan) | `US-18` | `P0` | chưa có |
-| `(customer)` | Đăng ký mở cửa hàng | `/account/become-seller` | Đăng nhập (`CUSTOMER`) | `US-07` | `P0` | chưa có |
-| `(customer)` | Danh sách không gian sống 3D riêng tư | `/rooms` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-01`, `US-02`, `US-05`, `US-20` | `P1` | chưa có |
-| `(customer)` | Tạo không gian sống 3D mới | `/rooms/new` | Đăng nhập (`CUSTOMER`; P1: `MANUAL_BUILDER`, P2: thêm `IMAGE_UPLOAD` & `GUIDED_SCAN` không video) | `US-01`, `US-02`, `US-20` | `P1` | chưa có |
-| `(customer)` | Theo dõi tái dựng & xác nhận kích thước | `/rooms/[id]/confirm` | Đăng nhập (`CUSTOMER`, BE kiểm tra ownership) | `US-01`, `US-03`, `US-05` | `P2` | chưa có |
-| `(customer)` | Studio không gian 3D & thiết kế nội thất | `/rooms/[id]` | Đăng nhập (`CUSTOMER`, BE kiểm tra ownership) | `US-04`, `US-05`, `US-10`, `US-11` | `P1` | chưa có |
+| `(customer)` | Giỏ hàng đa nhà bán hàng | `/cart` | Đăng nhập (`CUSTOMER`) | `US-11` | `P0` | [draft](pages/cart.md) |
+| `(customer)` | Đặt hàng & thanh toán | `/checkout` | Đăng nhập (`CUSTOMER`) | `US-12`, `US-13` | `P0` | [draft](pages/checkout.md) |
+| `(customer)` | Kết quả thanh toán & đối chiếu Stripe | `/checkout/result` | Đăng nhập (`CUSTOMER`, chủ sở hữu giao dịch) | `US-13` | `P0` | [draft](pages/checkout-result.md) |
+| `(customer)` | Sổ địa chỉ nhận hàng | `/account/addresses` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-12` | `P0` | [draft](pages/account-addresses.md) |
+| `(customer)` | Danh sách sản phẩm yêu thích | `/account/wishlist` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-09` | `P0` | [draft](pages/account-wishlist.md) |
+| `(customer)` | Danh sách đơn hàng của tôi | `/account/orders` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-14` | `P0` | [draft](pages/account-orders.md) |
+| `(customer)` | Chi tiết đơn hàng, đánh giá & trả hàng | `/account/orders/[id]` | Đăng nhập (`CUSTOMER`, BE kiểm tra ownership) | `US-13`, `US-14`, `US-17` | `P0` | [draft](pages/account-order-detail.md) |
+| `(customer)` | Yêu cầu trả hàng & hoàn tiền của tôi | `/account/returns` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-14`, `US-18` | `P0` | [draft](pages/account-returns.md) |
+| `(customer)` | Danh sách tranh chấp của tôi | `/account/disputes` | Đăng nhập (`CUSTOMER`, bên liên quan) | `US-18` | `P0` | [draft](pages/account-disputes.md) |
+| `(customer)` | Chi tiết tranh chấp & bổ sung bằng chứng | `/account/disputes/[id]` | Đăng nhập (`CUSTOMER`, BE kiểm tra bên liên quan) | `US-18` | `P0` | [draft](pages/account-dispute-detail.md) |
+| `(customer)` | Đăng ký mở cửa hàng | `/account/become-seller` | Đăng nhập (`CUSTOMER`) | `US-07` | `P0` | [draft](pages/account-become-seller.md) |
+| `(customer)` | Danh sách không gian sống 3D riêng tư | `/rooms` | Đăng nhập (`CUSTOMER`, chủ sở hữu) | `US-01`, `US-02`, `US-05`, `US-20` | `P1` | [draft](pages/rooms-list.md) |
+| `(customer)` | Tạo không gian sống 3D mới | `/rooms/new` | Đăng nhập (`CUSTOMER`; P1: `MANUAL_BUILDER`, P2: thêm `IMAGE_UPLOAD` & `GUIDED_SCAN` không video) | `US-01`, `US-02`, `US-20` | `P1` | [draft](pages/room-new.md) |
+| `(customer)` | Theo dõi tái dựng & xác nhận kích thước | `/rooms/[id]/confirm` | Đăng nhập (`CUSTOMER`, BE kiểm tra ownership) | `US-01`, `US-03`, `US-05` | `P2` | [draft](pages/room-confirm.md) |
+| `(customer)` | Studio không gian 3D & thiết kế nội thất | `/rooms/[id]` | Đăng nhập (`CUSTOMER`, BE kiểm tra ownership) | `US-04`, `US-05`, `US-10`, `US-11` | `P1` | [draft](pages/room-studio.md) |
 
 ### Vùng quản lý nhà bán hàng `(seller)`
 
 | Vùng | Trang | Đường dẫn | Guard | Story | Ưu tiên | Spec |
 | --- | --- | --- | --- | --- | --- | --- |
-| `(seller)` | Tổng quan & báo cáo cửa hàng | `/seller` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-19` | `P0` | chưa có |
-| `(seller)` | Hồ sơ cửa hàng | `/seller/shop` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-07` | `P0` | chưa có |
-| `(seller)` | Danh sách sản phẩm của cửa hàng | `/seller/products` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-08` | `P0` | chưa có |
-| `(seller)` | Tạo sản phẩm mới & mô hình 3D | `/seller/products/new` | Đăng nhập (`SELLER`, shop `APPROVED`) | `US-08` | `P0` | chưa có |
-| `(seller)` | Sửa sản phẩm, biến thể & phản hồi đánh giá | `/seller/products/[id]` | Đăng nhập (`SELLER`, BE kiểm tra ownership; chỉ xem khi shop `SUSPENDED`) | `US-08`, `US-17` | `P0` | chưa có |
-| `(seller)` | Danh sách đơn hàng cửa hàng | `/seller/orders` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-15` | `P0` | chưa có |
-| `(seller)` | Chi tiết đơn hàng & cập nhật vận chuyển | `/seller/orders/[id]` | Đăng nhập (`SELLER`, BE kiểm tra ownership) | `US-15` | `P0` | chưa có |
-| `(seller)` | Xử lý trả hàng & xác nhận hoàn tiền COD | `/seller/returns` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-13`, `US-15` | `P0` | chưa có |
-| `(seller)` | Danh sách tranh chấp của cửa hàng | `/seller/disputes` | Đăng nhập (`SELLER`, bên liên quan) | `US-18` | `P0` | chưa có |
-| `(seller)` | Chi tiết tranh chấp & giải trình cửa hàng | `/seller/disputes/[id]` | Đăng nhập (`SELLER`, BE kiểm tra bên liên quan) | `US-18` | `P0` | chưa có |
-| `(seller)` | Quản lý mã giảm giá cửa hàng (`SHOP`) | `/seller/promotions` | Đăng nhập (`SELLER`, shop `APPROVED` khi tạo/bật; chỉ xem khi shop `SUSPENDED`) | `US-16` | `P0` | chưa có |
+| `(seller)` | Tổng quan & báo cáo cửa hàng | `/seller` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-19` | `P0` | [draft](pages/seller-dashboard.md) |
+| `(seller)` | Hồ sơ cửa hàng | `/seller/shop` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-07` | `P0` | [draft](pages/seller-shop.md) |
+| `(seller)` | Danh sách sản phẩm của cửa hàng | `/seller/products` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-08` | `P0` | [draft](pages/seller-products.md) |
+| `(seller)` | Tạo sản phẩm mới & mô hình 3D | `/seller/products/new` | Đăng nhập (`SELLER`, shop `APPROVED`) | `US-08` | `P0` | [draft](pages/seller-product-new.md) |
+| `(seller)` | Sửa sản phẩm, biến thể & phản hồi đánh giá | `/seller/products/[id]` | Đăng nhập (`SELLER`, BE kiểm tra ownership; chỉ xem khi shop `SUSPENDED`) | `US-08`, `US-17` | `P0` | [draft](pages/seller-product-edit.md) |
+| `(seller)` | Danh sách đơn hàng cửa hàng | `/seller/orders` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-15` | `P0` | [draft](pages/seller-orders.md) |
+| `(seller)` | Chi tiết đơn hàng & cập nhật vận chuyển | `/seller/orders/[id]` | Đăng nhập (`SELLER`, BE kiểm tra ownership) | `US-15` | `P0` | [draft](pages/seller-order-detail.md) |
+| `(seller)` | Xử lý trả hàng & xác nhận hoàn tiền COD | `/seller/returns` | Đăng nhập (`SELLER`, chủ sở hữu shop) | `US-13`, `US-15` | `P0` | [draft](pages/seller-returns.md) |
+| `(seller)` | Danh sách tranh chấp của cửa hàng | `/seller/disputes` | Đăng nhập (`SELLER`, bên liên quan) | `US-18` | `P0` | [draft](pages/seller-disputes.md) |
+| `(seller)` | Chi tiết tranh chấp & giải trình cửa hàng | `/seller/disputes/[id]` | Đăng nhập (`SELLER`, BE kiểm tra bên liên quan) | `US-18` | `P0` | [draft](pages/seller-dispute-detail.md) |
+| `(seller)` | Quản lý mã giảm giá cửa hàng (`SHOP`) | `/seller/promotions` | Đăng nhập (`SELLER`, shop `APPROVED` khi tạo/bật; chỉ xem khi shop `SUSPENDED`) | `US-16` | `P0` | [draft](pages/seller-promotions.md) |
 
 ### Vùng quản trị nền tảng `(admin)`
 
 | Vùng | Trang | Đường dẫn | Guard | Story | Ưu tiên | Spec |
 | --- | --- | --- | --- | --- | --- | --- |
-| `(admin)` | Tổng quan nền tảng & badge kiểm duyệt | `/admin` | Đăng nhập (`ADMIN`) | `US-08`, `US-17`, `US-19` | `P0` | chưa có |
-| `(admin)` | Quản lý tài khoản người dùng | `/admin/users` | Đăng nhập (`ADMIN`) | `US-06` | `P0` | chưa có |
-| `(admin)` | Kiểm duyệt & tạm khóa cửa hàng | `/admin/shops` | Đăng nhập (`ADMIN`) | `US-07` | `P0` | chưa có |
-| `(admin)` | Quản lý danh mục & thương hiệu | `/admin/catalog` | Đăng nhập (`ADMIN`) | `US-08` | `P0` | chưa có |
-| `(admin)` | Kiểm duyệt sản phẩm & mô hình 3D | `/admin/products` | Đăng nhập (`ADMIN`) | `US-08` | `P0` | chưa có |
-| `(admin)` | Giám sát đơn hàng & phí vận chuyển khu vực | `/admin/orders` | Đăng nhập (`ADMIN`) | `US-12`, `US-15` | `P0` | chưa có |
-| `(admin)` | Giám sát thanh toán & thử lại hoàn tiền Stripe | `/admin/payments` | Đăng nhập (`ADMIN`) | `US-13` | `P0` | chưa có |
-| `(admin)` | Quản lý khuyến mãi toàn nền tảng (`PLATFORM`) | `/admin/promotions` | Đăng nhập (`ADMIN`) | `US-16` | `P0` | chưa có |
-| `(admin)` | Kiểm duyệt đánh giá bị báo cáo | `/admin/reviews` | Đăng nhập (`ADMIN`) | `US-17` | `P0` | chưa có |
-| `(admin)` | Danh sách tranh chấp toàn nền tảng | `/admin/disputes` | Đăng nhập (`ADMIN`) | `US-18` | `P0` | chưa có |
-| `(admin)` | Chi tiết & ra quyết định tranh chấp | `/admin/disputes/[id]` | Đăng nhập (`ADMIN`) | `US-18` | `P0` | chưa có |
-| `(admin)` | Quản lý không gian 3D mẫu công khai | `/admin/sample-rooms` | Đăng nhập (`ADMIN`) | `US-09` | `P1` | chưa có |
+| `(admin)` | Tổng quan nền tảng & badge kiểm duyệt | `/admin` | Đăng nhập (`ADMIN`) | `US-08`, `US-17`, `US-19` | `P0` | [draft](pages/admin-dashboard.md) |
+| `(admin)` | Quản lý tài khoản người dùng | `/admin/users` | Đăng nhập (`ADMIN`) | `US-06` | `P0` | [draft](pages/admin-users.md) |
+| `(admin)` | Kiểm duyệt & tạm khóa cửa hàng | `/admin/shops` | Đăng nhập (`ADMIN`) | `US-07` | `P0` | [draft](pages/admin-shops.md) |
+| `(admin)` | Quản lý danh mục & thương hiệu | `/admin/catalog` | Đăng nhập (`ADMIN`) | `US-08` | `P0` | [draft](pages/admin-catalog.md) |
+| `(admin)` | Kiểm duyệt sản phẩm & mô hình 3D | `/admin/products` | Đăng nhập (`ADMIN`) | `US-08` | `P0` | [draft](pages/admin-products.md) |
+| `(admin)` | Giám sát đơn hàng & phí vận chuyển khu vực | `/admin/orders` | Đăng nhập (`ADMIN`) | `US-12`, `US-15` | `P0` | [draft](pages/admin-orders.md) |
+| `(admin)` | Giám sát thanh toán & thử lại hoàn tiền Stripe | `/admin/payments` | Đăng nhập (`ADMIN`) | `US-13` | `P0` | [draft](pages/admin-payments.md) |
+| `(admin)` | Quản lý khuyến mãi toàn nền tảng (`PLATFORM`) | `/admin/promotions` | Đăng nhập (`ADMIN`) | `US-16` | `P0` | [draft](pages/admin-promotions.md) |
+| `(admin)` | Kiểm duyệt đánh giá bị báo cáo | `/admin/reviews` | Đăng nhập (`ADMIN`) | `US-17` | `P0` | [draft](pages/admin-reviews.md) |
+| `(admin)` | Danh sách tranh chấp toàn nền tảng | `/admin/disputes` | Đăng nhập (`ADMIN`) | `US-18` | `P0` | [draft](pages/admin-disputes.md) |
+| `(admin)` | Chi tiết & ra quyết định tranh chấp | `/admin/disputes/[id]` | Đăng nhập (`ADMIN`) | `US-18` | `P0` | [draft](pages/admin-dispute-detail.md) |
+| `(admin)` | Quản lý không gian 3D mẫu công khai | `/admin/sample-rooms` | Đăng nhập (`ADMIN`) | `US-09` | `P1` | [draft](pages/admin-sample-rooms.md) |
 
 ## Layout
 

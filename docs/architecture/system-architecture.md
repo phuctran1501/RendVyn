@@ -29,9 +29,9 @@ Mỗi module trong `BE_RendVyn/src/modules/<module>/` tuân thủ 4 lớp theo h
 | Lớp | Thư mục / File | Được làm | Không được làm |
 | --- | --- | --- | --- |
 | **Presentation** | `presentation/*.controller.ts`, `*.gateway.ts` | Khai báo route REST, Swagger decorator, gắn `JwtAuthGuard`/`RolesGuard`, nhận DTO đã qua `ValidationPipe`, gọi `CommandBus` hoặc `QueryBus`, trả response chuẩn | Chứa logic nghiệp vụ `BR-*`, gọi thẳng Prisma hoặc Repository, tự mở transaction |
-| **Application** | `application/commands/`, `queries/`, `events/`, `dto/` | Điều phối use case (`CommandHandler` xử lý ghi và mở `prisma.$transaction`; `QueryHandler` đọc dữ liệu tối ưu), kiểm tra quyền sở hữu tài nguyên, phát `DomainEvent` qua `EventBus` | Trả về đối tượng HTTP/Express (`Request`, `Response`) hoặc phụ thuộc trực tiếp vào chi tiết framework web |
+| **Application** | `application/commands/`, `queries/`, `events/`, `dto/` | Điều phối use case (`CommandHandler` xử lý ghi và điều phối giao dịch qua `IUnitOfWork` tại `src/shared/application/unit-of-work.interface.ts`; `QueryHandler` đọc dữ liệu tối ưu), kiểm tra quyền sở hữu tài nguyên, phát `DomainEvent` qua `EventBus` | Trả về đối tượng HTTP/Express (`Request`, `Response`), phụ thuộc trực tiếp vào chi tiết framework web, hoặc import trực tiếp `PrismaService` để mở transaction trong `CommandHandler` |
 | **Domain** | `domain/entities/`, `errors/`, `repositories/*.interface.ts` | Định nghĩa Entity/Aggregate, Value Object, quy tắc chuyển trạng thái thuần, Domain Error, và **Repository Interface** (Port) | Import `@prisma/client`, `@nestjs/*`, `axios`, `stripe` hoặc bất kỳ thư viện hạ tầng nào |
-| **Infrastructure** | `infrastructure/persistence/`, `adapters/` | Triển khai Repository Interface bằng `PrismaService` (hỗ trợ truyền `tx` của transaction), adapter gọi Stripe, Cloudinary, Mail, AI, Redis | Chứa quy tắc nghiệp vụ cốt lõi hay kiểm tra quyền RBAC |
+| **Infrastructure** | `infrastructure/persistence/`, `adapters/` | Triển khai Repository Interface bằng `PrismaService` (hỗ trợ truyền `TransactionContext` từ transaction), triển khai `PrismaUnitOfWork` bọc `prisma.$transaction`, adapter gọi Stripe, Cloudinary, Mail, AI, Redis | Chứa quy tắc nghiệp vụ cốt lõi hay kiểm tra quyền RBAC |
 
 **Quy tắc phụ thuộc:**
 - Chiều phụ thuộc: `Presentation` → `Application` → `Domain` ← `Infrastructure` (qua NestJS DI token gắn Interface với Implementation).
@@ -257,7 +257,7 @@ sequenceDiagram
   - Ánh xạ lỗi Prisma tự động: `P2002` (trùng khóa duy nhất) → `409 Conflict`, `P2025` (không tìm thấy bản ghi) → `404 Not Found`, `P2003` (vi phạm khóa ngoại) → `400 Bad Request`.
   - Lỗi hệ thống không mong muốn (500) trả thông điệp an toàn, **không** rò rỉ stack trace hoặc câu truy vấn SQL ra client.
 - **Logging:** Gắn `requestId` (`X-Request-Id`) cho mọi request HTTP và log JSON có cấu trúc; tuyệt đối không ghi mật khẩu, JWT, `CRON_SECRET` hay API key vào log.
-- **Các thao tác bắt buộc bọc `prisma.$transaction`:**
+- **Các thao tác bắt buộc chạy qua `IUnitOfWork` (`PrismaUnitOfWork` bọc `prisma.$transaction`):**
   1. Đặt hàng tách đơn (`orders`) + kiểm tra/giữ `reservedStock` nguyên tử (`WHERE total_stock - reserved_stock >= quantity`) + xóa các món đã đặt khỏi `CartItem` + tăng `PromotionUsage`.
   2. Webhook Stripe `PAID` (`payments`) + cập nhật trạng thái thanh toán của các đơn con liên kết + ghi nhận `eventId` chống xử lý trùng.
   3. Hủy đơn trước `SHIPPING` hoặc hết hạn thanh toán `EXPIRED` (`orders` / `payments`) + nhả `reservedStock`.

@@ -7,7 +7,7 @@ updated: 2026-12-17
 
 Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN. Quy ước chung ở [api-conventions.md](api-conventions.md), giá trị enum ở [enum.md](../business/enum.md), quyền ở [rbac-matrix.md](../architecture/rbac-matrix.md).
 
-**Endpoint chưa có trong file này thì chưa tính là xong.** Chi tiết body, response và bảng mã lỗi của từng endpoint sẽ được điền đầy đủ bằng `/new-module` trước khi viết code module đó.
+**Endpoint chưa có trong file này thì chưa tính là xong.** Chi tiết Request Body, Query, Response JSON và Bảng mã lỗi của toàn bộ 19 module đã được tách theo từng module tại thư mục [modules/](modules/) để coder FE và BE triển khai trực tiếp mà không xung đột merge.
 
 ## Mục lục
 
@@ -38,7 +38,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `auth`
 
-*(Khung endpoint cho `US-06`, `BR-AUTH-03`)*
+*(Khung endpoint cho `US-06`, `BR-AUTH-03` — chi tiết contract: [modules/auth.md](modules/auth.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `users`
 
-*(Khung endpoint cho `US-06`, `US-09`, `US-12`, `BR-AUTH-01`, `BR-AUTH-03`, `BR-ORDER-03`, `BR-CATALOG-03`)*
+*(Khung endpoint cho `US-06`, `US-09`, `US-12`, `BR-AUTH-01`, `BR-AUTH-03`, `BR-ORDER-03`, `BR-CATALOG-03` — chi tiết contract: [modules/users.md](modules/users.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `shops`
 
-*(Khung endpoint cho `US-07`, `BR-AUTH-01`, `BR-CATALOG-04`, `BR-CATALOG-05`)*
+*(Khung endpoint cho `US-07`, `BR-AUTH-01`, `BR-CATALOG-04`, `BR-CATALOG-05` — chi tiết contract: [modules/shops.md](modules/shops.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `catalog`
 
-*(Khung endpoint cho `US-08`, `US-09`, `BR-CATALOG-01`..`07`, `BR-INV-01`..`05`)*
+*(Khung endpoint cho `US-08`, `US-09`, `BR-CATALOG-01`..`07`, `BR-INV-01`..`05` — chi tiết contract: [modules/catalog.md](modules/catalog.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `cart`
 
-*(Khung endpoint cho `US-11`, `BR-CART-01`..`03`, `BR-INV-02`, `BR-ORDER-12`, `BR-SPATIAL-05`)*
+*(Khung endpoint cho `US-11`, `BR-CART-01`..`03`, `BR-INV-02`, `BR-ORDER-12`, `BR-SPATIAL-05` — chi tiết contract: [modules/cart.md](modules/cart.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `promotions`
 
-*(Khung endpoint cho `US-12`, `US-16`, `BR-PROMO-01`..`04`)*
+*(Khung endpoint cho `US-12`, `US-16`, `BR-PROMO-01`..`04` — chi tiết contract: [modules/promotions.md](modules/promotions.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -139,7 +139,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `orders`
 
-*(Khung endpoint cho `US-12`, `US-14`, `US-15`, `BR-ORDER-01`..`12`, `BR-INV-03`..`05`)*
+*(Khung endpoint cho `US-12`, `US-14`, `US-15`, `BR-ORDER-01`..`12`, `BR-INV-03`..`05` — chi tiết contract: [modules/orders.md](modules/orders.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -158,7 +158,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `payments`
 
-*(Khung endpoint cho `US-13`, `BR-PAY-01`..`06`, `BR-INV-04`)*
+*(Khung endpoint cho `US-13`, `BR-PAY-01`..`06`, `BR-INV-04` — chi tiết contract: [modules/payments.md](modules/payments.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -172,7 +172,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `returns`
 
-*(Khung endpoint cho `US-14`, `US-15`, `BR-ORDER-06`, `BR-ORDER-10`, `BR-INV-05`, `BR-PAY-05`, `BR-PAY-06`)*
+*(Khung endpoint cho `US-14`, `US-15`, `BR-ORDER-06`, `BR-ORDER-10`, `BR-INV-05`, `BR-PAY-05`, `BR-PAY-06` — chi tiết contract: [modules/returns.md](modules/returns.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -185,7 +185,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `disputes`
 
-*(Khung endpoint cho `US-18`, `BR-AUTH-02`, `BR-ORDER-10`)*
+*(Khung endpoint cho `US-18`, `BR-AUTH-02`, `BR-ORDER-10` — chi tiết contract: [modules/disputes.md](modules/disputes.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -199,7 +199,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `reviews`
 
-*(Khung endpoint cho `US-17`, `BR-REVIEW-01`..`04`, `BR-ORDER-12`)*
+*(Khung endpoint cho `US-17`, `BR-REVIEW-01`..`04`, `BR-ORDER-12` — chi tiết contract: [modules/reviews.md](modules/reviews.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -212,7 +212,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `reports`
 
-*(Khung endpoint cho `US-19`, `BR-REPORT-01`, `BR-REPORT-02`, `BR-NOTIF-02`)*
+*(Khung endpoint cho `US-19`, `BR-REPORT-01`, `BR-REPORT-02`, `BR-NOTIF-02` — chi tiết contract: [modules/reports.md](modules/reports.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -221,7 +221,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `rooms`
 
-*(Khung endpoint cho `US-01`..`US-05`, `US-10`, `US-20`, `BR-ROOM-01`..`05`, `BR-AI-01`..`06`, `BR-DATA-01`..`04`, `BR-SPATIAL-01`..`06`)*
+*(Khung endpoint cho `US-01`..`US-05`, `US-10`, `US-20`, `BR-ROOM-01`..`05`, `BR-AI-01`..`06`, `BR-DATA-01`..`04`, `BR-SPATIAL-01`..`06` — chi tiết contract: [modules/rooms.md](modules/rooms.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -242,7 +242,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `notifications`
 
-*(Khung endpoint cho `US-21`, `BR-NOTIF-01`, `BR-NOTIF-02`)*
+*(Khung endpoint cho `US-21`, `BR-NOTIF-01`, `BR-NOTIF-02` — chi tiết contract: [modules/infra.md](modules/infra.md#1-module-notifications))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -252,7 +252,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `realtime`
 
-*(Giao thức Socket.IO cho `ADR-0010` — không dùng REST CRUD)*
+*(Giao thức Socket.IO cho `ADR-0010` — không dùng REST CRUD — chi tiết contract: [modules/infra.md](modules/infra.md#2-module-realtime-socketio--adr-0010))*
 
 | Event / Room | Hướng | Mô tả | Xác thực |
 | --- | --- | --- | --- |
@@ -262,7 +262,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `storage`
 
-*(Adapter lưu trữ cho `STACK.md` — tách rõ ảnh công khai Phase 1 và tài liệu riêng tư)*
+*(Adapter lưu trữ cho `STACK.md` — tách rõ ảnh công khai Phase 1 và tài liệu riêng tư — chi tiết contract: [modules/infra.md](modules/infra.md#3-module-storage))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -272,15 +272,15 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `mail`
 
-*(Module hạ tầng nội bộ — không mở endpoint REST trực tiếp; được gọi qua `EventBus` hoặc `auth` khi gửi OTP và email vận hành.)*
+*(Module hạ tầng nội bộ — không mở endpoint REST trực tiếp; được gọi qua `EventBus` hoặc `auth` khi gửi OTP và email vận hành — chi tiết: [modules/infra.md](modules/infra.md#5-module-nội-bộ-mail--ai))*
 
 ### `ai`
 
-*(Module hạ tầng `AiModule` dạng adapter — không mở endpoint REST trực tiếp; được gọi nội bộ từ `rooms` và `catalog` kèm timeout và fallback.)*
+*(Module hạ tầng `AiModule` dạng adapter — không mở endpoint REST trực tiếp; được gọi nội bộ từ `rooms` và `catalog` kèm timeout và fallback — chi tiết: [modules/infra.md](modules/infra.md#5-module-nội-bộ-mail--ai))*
 
 ### `scheduler`
 
-*(Endpoint nội bộ cho GitHub Actions Cron gọi định kỳ khi Render free ngủ — `ADR-0009`)*
+*(Endpoint nội bộ cho GitHub Actions Cron gọi định kỳ khi Render free ngủ — `ADR-0009` — chi tiết contract: [modules/infra.md](modules/infra.md#4-module-scheduler-internal-cron-jobs--adr-0009))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
