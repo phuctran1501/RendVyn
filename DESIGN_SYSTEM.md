@@ -180,12 +180,16 @@ Hướng dẫn điền:
 | Vùng | Máy tính | Điện thoại |
 | --- | --- | --- |
 | Trang chủ, phòng 3D | Tràn màn hình. Phòng 3D có bảng nổi bên phải | Tràn màn hình. Bảng nổi thành bảng kéo từ dưới lên |
-| Mua sắm, tài khoản | Container tối đa 1280px, danh mục 4 sản phẩm mỗi hàng | Danh mục 2 sản phẩm mỗi hàng |
+| Mua sắm, tài khoản | Container tối đa 1280px | Một cột, riêng lưới sản phẩm theo quy tắc bên dưới |
 | Quản lý `SELLER`, `ADMIN` | Thanh bên trái 248px, thu gọn được; nội dung tràn phần còn lại | Thanh bên mở dạng ngăn kéo |
 
 - **Padding hai bên:** 16px trên điện thoại, 24px từ `md`, 32px từ `lg`.
-- **Điều hướng trên điện thoại, khu mua hàng:** thanh dưới 5 mục gồm Trang chủ, Danh mục, Phòng 3D, Giỏ hàng, Tài khoản. Ẩn thanh này khi đang thiết kế phòng 3D và khi thanh toán.
-- Màn hình 320px vẫn giữ 2 cột danh mục nếu giá và tên không bị vỡ, nếu không thì về 1 cột.
+- **Điều hướng trên điện thoại, khu mua hàng:** thanh dưới 5 mục gồm Trang chủ, Danh mục, Phòng 3D, Giỏ hàng, Tài khoản.
+- **Ẩn thanh dưới** ở hai nơi:
+  - Trong Phòng 3D, để chỗ cho bảng kéo từ dưới lên. Phải có nút quay lại luôn nhìn thấy được.
+  - Ở bước thanh toán.
+- **Trang sản phẩm trên điện thoại:** nút "Thêm vào giỏ" và "Thử trong phòng" nằm trong một thanh cố định ngay trên thanh dưới. Hai thanh không che nhau và không che nội dung cuối trang.
+- **Lưới sản phẩm:** 2 cột ở 375px, 3 cột từ `md` (768px), 4 cột từ `xl` (1280px). Ở 320px vẫn giữ 2 cột nếu giá và tên không bị vỡ, nếu không thì về 1 cột.
 
 - Khoảng cách theo thang `spacing` ở frontmatter.
 - Nút và ô nhập cao tối thiểu 44px.
