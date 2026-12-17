@@ -89,15 +89,13 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 - **Múi giờ & Tiền tệ:** DB/API lưu thời gian chuẩn `UTC` (`timestamptz`, ISO 8601), FE hiển thị `UTC+7` bằng `dayjs`; tiền tệ `VND` lưu số nguyên (`Int`/`BigInt`), FE format bằng `Intl.NumberFormat('vi-VN')`. Lưu ý Stripe xử lý `VND` là *zero-decimal currency* và đơn test thanh toán online tối thiểu `>= 15.000 VND`.
 - **Bố trí `.env` và bí mật:** Tách riêng `/.env` (Docker Compose gốc), `FE_RendVyn/.env.local`, `BE_RendVyn/.env` kèm `.env.example` tương ứng ở từng thư mục; toàn bộ `.env*` thật nằm trong `.gitignore` và kiểm soát bằng `gitleaks`.
 - **Giới hạn gói miễn phí & lưu ý demo:** Render gói free tự ngủ sau 15 phút không truy cập (dùng GitHub Actions scheduled workflow gọi endpoint cron nội bộ có `CRON_SECRET` để không lỡ job và gọi đánh thức trước khi demo); Supabase gói free tự tạm dừng sau 7 ngày không truy cập (cần ping định kỳ hoặc ưu tiên Neon); chú ý hạn mức gói miễn phí của Cloudinary, Resend/Brevo và AI API.
-- **Cập nhật Rules ở Giai đoạn 4:** Cần điều chỉnh `.agents/rules/backend.md`, `.agents/rules/frontend.md`, `.agents/rules/database.md` cho khớp NestJS + Next.js + TypeScript + pnpm thay vì preset Express + Vite + npm, sau đó chạy `node scripts/sync-agents.mjs`.
 
 ## Chưa chốt
 
-1. **Nghiệp vụ đầu vào chưa duyệt:** Bộ stack được chọn trong khi 5 tài liệu Giai đoạn 1 (`PRODUCT.md`, `business-rules.md`, `enum.md`, `rbac-matrix.md`, `user-stories.md`) vẫn đang ở `status: draft`. Cần rà soát lại nếu phạm vi nghiệp vụ thay đổi khi duyệt.
-2. **Phiên bản thư viện cụ thể:** Các phiên bản minor/patch của Next.js, NestJS, Prisma và gói phụ thuộc sẽ ghi phiên bản thật vào `STACK.md` ngay khi khởi tạo `FE_RendVyn/` và `BE_RendVyn/`.
-3. **Thư viện 3D cho Frontend (Phase 2):** Chưa chốt giữa Three.js + React Three Fiber, Three.js thuần, hoặc Babylon.js.
-4. **Thư viện UI component cho Frontend:** Chưa chốt giữa `shadcn/ui`, tự viết trong `components/ui`, hoặc thư viện UI khác.
-5. **Lưu trữ file 3D (`.glb`/`.gltf`) và ảnh quét phòng tạm có TTL (Phase 2/3):** Đã chọn Cloudinary cho ảnh công khai Phase 1; nơi lưu model 3D và ảnh quét phòng riêng tư có hạn tự xóa (S3-compatible / Cloudflare R2 / Supabase Storage / giải pháp khác) để chốt trước Phase 2/3.
-6. **Nhà cung cấp AI cụ thể & AI vision/3D (Phase 3):** Đã chốt kiến trúc `AiModule` dạng adapter, nhưng chưa chốt dùng Gemini API hay nhà cung cấp OpenAI-compatible cụ thể, và chưa chốt công nghệ tái dựng 3D từ ảnh ở Phase 3.
-7. **Dịch vụ deploy CSDL và Email production:** Chưa chốt chọn **Supabase** hay **Neon** cho PostgreSQL production, và **Resend** hay **Brevo** HTTP API cho gửi email production.
-8. **Cơ chế tìm kiếm sản phẩm bằng hình ảnh (Phase 2/3):** Đã chọn đi qua `AiModule`; chi tiết kỹ thuật lưu và truy vấn vector đặc trưng (`pgvector` trên PostgreSQL hay giải pháp embedding qua model) để chốt ở Phase 2/3.
+1. **Phiên bản thư viện cụ thể:** Các phiên bản minor/patch của Next.js, NestJS, Prisma và gói phụ thuộc sẽ ghi phiên bản thật vào `STACK.md` ngay khi khởi tạo `FE_RendVyn/` và `BE_RendVyn/`.
+2. **Thư viện 3D cho Frontend (Phase 2):** Chưa chốt giữa Three.js + React Three Fiber, Three.js thuần, hoặc Babylon.js.
+3. **Thư viện UI component cho Frontend:** Chưa chốt giữa `shadcn/ui`, tự viết trong `components/ui`, hoặc thư viện UI khác.
+4. **Lưu trữ file 3D (`.glb`/`.gltf`) và ảnh quét phòng tạm có TTL (Phase 2/3):** Đã chọn Cloudinary cho ảnh công khai Phase 1; nơi lưu model 3D và ảnh quét phòng riêng tư có hạn tự xóa (S3-compatible / Cloudflare R2 / Supabase Storage / giải pháp khác) để chốt trước Phase 2/3.
+5. **Nhà cung cấp AI cụ thể & AI vision/3D (Phase 3):** Đã chốt kiến trúc `AiModule` dạng adapter, nhưng chưa chốt dùng Gemini API hay nhà cung cấp OpenAI-compatible cụ thể, và chưa chốt công nghệ tái dựng 3D từ ảnh ở Phase 3.
+6. **Dịch vụ deploy CSDL và Email production:** Chưa chốt chọn **Supabase** hay **Neon** cho PostgreSQL production, và **Resend** hay **Brevo** HTTP API cho gửi email production.
+7. **Cơ chế tìm kiếm sản phẩm bằng hình ảnh (Phase 2/3):** Đã chọn đi qua `AiModule`; chi tiết kỹ thuật lưu và truy vấn vector đặc trưng (`pgvector` trên PostgreSQL hay giải pháp embedding qua model) để chốt ở Phase 2/3.

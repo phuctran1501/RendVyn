@@ -261,7 +261,7 @@ _Chưa có._
 
 - **Tên dài và bảng lớn:** tên sản phẩm trên thẻ/danh sách cắt tối đa 2 dòng (`line-clamp-2`), hiển thị đầy đủ qua thuộc tính `title` hoặc tại trang chi tiết; danh sách/bảng nhiều dòng phân trang theo [api-conventions.md](docs/api-spec/api-conventions.md).
 - **Ảnh hoặc mô hình 3D lỗi tải:** hiển thị khung giữ nguyên tỷ lệ nền `surface`, viền `line` kèm icon `lucide-react` trung tính, không làm vỡ lưới sản phẩm.
-- **Quay lại hoặc làm mới (`Back`/`F5`) ở form nhiều bước:** luồng `/checkout` chống gửi trùng đơn bằng `idempotencyKey` theo `BR-ORDER-07`; các bước chưa gửi của `/checkout` và `/rooms/new` giữ nháp tạm ở state/session phía client cho tới khi xác nhận gửi.
+- **Quay lại hoặc làm mới (`Back`/`F5`) ở form nhiều bước:** luồng `/checkout` chống gửi trùng đơn bằng `idempotencyKey` theo `BR-ORDER-03`; các bước chưa gửi của `/checkout` và `/rooms/new` giữ nháp tạm ở state/session phía client cho tới khi xác nhận gửi.
 
 ## 10. Chuyển động
 

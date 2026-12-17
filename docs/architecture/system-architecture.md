@@ -222,18 +222,19 @@ sequenceDiagram
   - **Refresh Token:** thời hạn **`7 ngày`**, lưu dạng **hash** trong bảng `RefreshToken` kèm cơ chế **xoay vòng (rotation)** khi làm mới và thu hồi toàn bộ khi đăng xuất hoặc bị khóa tài khoản.
   - **OTP Email:** thời hạn **`5 phút`** cho xác minh email và quên mật khẩu; lưu dạng **hash** trong `OtpCode`, giới hạn số lần gửi lại và số lần nhập sai bằng `@nestjs/throttler`.
 - **Kiểm tra 3 lớp trên Backend:**
-  1. `JwtAuthGuard`: xác thực Access Token và kiểm tra tài khoản đang `UserStatus = ACTIVE` (nếu `LOCKED` từ chối `401`/`403`).
+  1. `JwtAuthGuard`: xác thực Access Token và kiểm tra tài khoản đang `UserStatus = ACTIVE` (nếu `LOCKED` từ chối `403 ACCOUNT_LOCKED` theo `BR-AUTH-03`).
   2. `RolesGuard`: đối chiếu vai trò theo [rbac-matrix.md](rbac-matrix.md); một tài khoản có thể giữ đồng thời `CUSTOMER` và `SELLER`.
   3. **Kiểm tra quyền sở hữu (Resource Ownership):** thực hiện trong `CommandHandler` / `QueryHandler` (ví dụ `SELLER` chỉ sửa sản phẩm/đơn hàng của cửa hàng mình, `CUSTOMER` chỉ truy cập phòng 3D, đơn hàng, thông báo của chính mình — vi phạm trả `403`).
 - **Bảo mật Realtime (Socket.IO):** Gateway xác thực JWT tại `auth` handshake (kiểm tra `UserStatus === ACTIVE`) rồi join room `user:<userId>`. Khi `LOCKED` hoặc logout, BE ngắt toàn bộ socket trong room đó; khi FE refresh token qua `axiosClient`, client cập nhật ngay `socket.auth.token` để tránh lỗi khi tự kết nối lại.
 
 ## 6. Frontend
 
-- **4 vùng giao diện trong Next.js App Router (`FE_RendVyn/src/`):**
-  - `(public)` — Trang chủ, danh mục, tìm kiếm, chi tiết sản phẩm/cửa hàng, không gian 3D mẫu (`GUEST` & mọi vai trò).
-  - `(customer)` — Giỏ hàng, checkout, đơn hàng/trả hàng/tranh chấp của tôi, địa chỉ, yêu thích, không gian 3D cá nhân, chuông thông báo (yêu cầu đăng nhập).
-  - `(seller)` — Đăng ký mở cửa hàng, quản lý sản phẩm/biến thể/tồn kho, đơn hàng shop, mã giảm giá shop, doanh thu (yêu cầu role `SELLER` & kiểm tra `ShopApprovalStatus`).
-  - `(admin)` — Duyệt cửa hàng, duyệt sản phẩm/3D, danh mục/thương hiệu, mã giảm giá nền tảng, xử lý tranh chấp, kiểm duyệt đánh giá, thống kê & badge đếm chờ duyệt (yêu cầu role `ADMIN`).
+- **5 vùng giao diện trong Next.js App Router (`FE_RendVyn/src/`):**
+  - `(public)` — Trang chủ, danh mục, tìm kiếm, so sánh, chi tiết sản phẩm/cửa hàng, không gian 3D mẫu, đăng nhập/đăng ký/quên mật khẩu và `/403` (`GUEST` & mọi vai trò).
+  - `(authenticated)` — Hồ sơ cá nhân (`/account`) và trung tâm thông báo (`/account/notifications`) dùng chung cho mọi tài khoản đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`).
+  - `(customer)` — Giỏ hàng, checkout, đơn hàng/trả hàng/tranh chấp của tôi, địa chỉ, yêu thích, đăng ký mở cửa hàng (`/account/become-seller`), không gian 3D cá nhân (yêu cầu vai trò `CUSTOMER`).
+  - `(seller)` — Quản lý hồ sơ cửa hàng, sản phẩm/biến thể/tồn kho, đơn hàng/trả hàng/tranh chấp của shop, mã giảm giá shop, doanh thu (yêu cầu vai trò `SELLER` & kiểm tra `ShopApprovalStatus`).
+  - `(admin)` — Quản lý tài khoản, duyệt/khóa cửa hàng, duyệt sản phẩm/3D, danh mục/thương hiệu, khuyến mãi nền tảng, xử lý tranh chấp, kiểm duyệt đánh giá, thống kê & badge đếm chờ duyệt (yêu cầu vai trò `ADMIN`).
 - **Quy ước kết nối BE & trạng thái:**
   - Next.js chỉ gọi REST API sang `BE_RendVyn/` qua `src/api/<module>Api.ts` dùng chung `axiosClient` (tự gắn Bearer token và hàng đợi refresh 401); **không** viết nghiệp vụ BE hay truy cập CSDL trong Next.js API Routes / Server Actions.
   - Quản lý Server State bằng `TanStack Query`; Form dùng `react-hook-form` + `zod`; Realtime dùng một `SocketProvider` duy nhất (`socket.io-client` với `transports: ['polling', 'websocket']`); hằng số vai trò, trạng thái, đường dẫn đặt tại `src/constants/` khớp `enum.md`.
@@ -243,7 +244,7 @@ sequenceDiagram
 | Dịch vụ | Dùng cho | Biến môi trường (`BE_RendVyn/.env`) | Khi lỗi / hết giờ |
 | --- | --- | --- | --- |
 | **Stripe Test Mode** | Thanh toán trực tuyến Sandbox, webhook, hoàn tiền toàn phần/một phần | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Giao dịch giữ `PENDING`/`FAILED`, không trừ `totalStock`, cho phép thanh toán lại hoặc chuyển sang `COD`; dùng lớp mock trong Jest |
-| **Cloudinary** | Lưu ảnh công khai Phase 1 (sản phẩm, biến thể, đánh giá, hồ sơ shop; `<= 5 MB/ảnh`, JPEG/PNG/WebP) | `STORAGE_DRIVER`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Trả `502`/`503` kèm thông báo thử lại, không làm hỏng bản ghi chính; dùng `STORAGE_DRIVER=local` khi dev offline hoặc mock trong test |
+| **Cloudinary** | Lưu ảnh công khai Phase 1 (sản phẩm, biến thể, đánh giá, logo/ảnh bìa công khai của shop; `<= 5 MB/ảnh`, JPEG/PNG/WebP; tài liệu xác minh shop và bằng chứng trả hàng/tranh chấp đi qua kho riêng tư `PrivateFile`) | `STORAGE_DRIVER`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Trả `502`/`503` kèm thông báo thử lại, không làm hỏng bản ghi chính; dùng `STORAGE_DRIVER=local` khi dev offline hoặc mock trong test |
 | **Email (`Mailpit` / `Resend` hoặc `Brevo`)** | Gửi OTP xác minh/quên mật khẩu và email thông báo vận hành | `MAIL_DRIVER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_API_KEY`, `MAIL_FROM` | Gửi OTP lỗi trả `503` báo gửi lại; email thông báo chạy qua `EventBus` ngoài transaction nên không làm lỗi đơn hàng |
 | **AI Provider (`AiModule`)** | Gợi ý bố trí & sản phẩm thay thế theo ngân sách; tìm kiếm/tái dựng Phase 2–3 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS` | Áp timeout chặt và fallback; **không** làm gián đoạn duyệt hàng, giỏ hàng, thanh toán và thiết kế thủ công (`BR-AI-05`) |
 | **Redis (tùy chọn)** | Rate limit, cache tìm kiếm/sản phẩm, dự phòng queue BullMQ Phase 3 | `REDIS_URL` | Khi `REDIS_URL` trống hoặc mất kết nối, tự fallback sang bộ nhớ cục bộ (in-memory) và bỏ qua cache |

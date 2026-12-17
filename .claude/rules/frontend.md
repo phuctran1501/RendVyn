@@ -24,18 +24,18 @@ Công nghệ và thư viện được phép: `STACK.md`. Giao diện: rule `desi
 
 ## Cấu trúc `src/`
 
-| Thư mục | Nội dung |
-| --- | --- |
-| `app/` | App Router chia 5 vùng `(public)`, `(authenticated)`, `(customer)`, `(seller)`, `(admin)` |
-| `api/` | `axiosClient.ts` và các file `<module>Api.ts` khớp module BE |
-| `assets/styles/` | `theme.css` chứa design token, khớp frontmatter `DESIGN_SYSTEM.md` |
-| `components/ui/` | Thành phần nhỏ: nút, ô nhập, huy hiệu, công tắc, toast, skeleton |
+| Thư mục              | Nội dung                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `app/`               | App Router chia 5 vùng `(public)`, `(authenticated)`, `(customer)`, `(seller)`, `(admin)`   |
+| `api/`               | `axiosClient.ts` và các file `<module>Api.ts` khớp module BE                                |
+| `assets/styles/`     | `theme.css` chứa design token, khớp frontmatter `DESIGN_SYSTEM.md`                          |
+| `components/ui/`     | Thành phần nhỏ: nút, ô nhập, huy hiệu, công tắc, toast, skeleton                            |
 | `components/common/` | Thành phần ghép dùng chung nhiều trang: hộp thoại xác nhận, phân trang, trạng thái rỗng/lỗi |
-| `components/layout/` | Layout và guard bảo vệ route theo vai trò |
-| `constants/` | `routes.ts`, `roles.ts`, `permissions.ts`, `statuses.ts`, preset chuyển động |
-| `context/` | `AuthContext.tsx`, `SocketProvider.tsx`, `ToastContext.tsx` |
-| `hooks/`, `lib/` | Hook `useXxx.ts`, cấu hình `QueryClient` |
-| `utils/` | Định dạng tiền (`VND`), múi giờ (`UTC+7`), dựng URL ảnh |
+| `components/layout/` | Layout và guard bảo vệ route theo vai trò                                                   |
+| `constants/`         | `routes.ts`, `roles.ts`, `permissions.ts`, `statuses.ts`, preset chuyển động                |
+| `context/`           | `AuthContext.tsx`, `SocketProvider.tsx`, `ToastContext.tsx`                                 |
+| `hooks/`, `lib/`     | Hook `useXxx.ts`, cấu hình `QueryClient`                                                    |
+| `utils/`             | Định dạng tiền (`VND`), múi giờ (`UTC+7`), dựng URL ảnh                                     |
 
 - Thành phần tương tác (`useState`, `useEffect`, TanStack Query, Socket.IO, render 3D, camera) khai báo `'use client'`; tận dụng Server Component cho vỏ trang công khai khi phù hợp.
 - Component dùng ở từ 2 trang trở lên đặt trong `components/`. Kiểm tra `components/ui` và `components/common` trước khi tạo mới. File quá khoảng 150 dòng thì tách.
@@ -59,7 +59,7 @@ Công nghệ và thư viện được phép: `STACK.md`. Giao diện: rule `desi
 ## Phản hồi và hiển thị dữ liệu
 
 - Phân biệt rõ 3 kênh thông báo theo `BR-NOTIF-02`:
-  - **Toast (`ToastContext`):** thao tác tức thời người dùng vừa bấm (*thêm vào giỏ*, *lưu địa chỉ*, lỗi validate).
+  - **Toast (`ToastContext`):** thao tác tức thời người dùng vừa bấm (_thêm vào giỏ_, _lưu địa chỉ_, lỗi validate).
   - **Badge đếm Dashboard:** số sản phẩm chờ duyệt và đánh giá bị báo cáo trên trang quản trị `ADMIN`.
   - **Chuông thông báo (`NotificationType`):** chỉ hiển thị 12 loại thông báo lưu CSDL và nhận realtime qua sự kiện `notification:new`.
 - Ngày giờ BE trả ISO 8601 `UTC`; hiển thị `UTC+7` bằng hàm chung trong `utils/` (`dayjs`).
