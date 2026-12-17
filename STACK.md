@@ -64,7 +64,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 
 <!-- Công nghệ đã cân nhắc và loại, kèm lý do ngắn, để agent không tự đề xuất lại. -->
 
-- **Event Sourcing và tách Read DB vật lý ở MVP:** Dùng Pragmatic CQRS trên cùng một PostgreSQL để tránh quá tải hạ tầng cho dự án 1 người.
+- **Event Sourcing và tách Read DB vật lý ở MVP:** Dùng Pragmatic CQRS trên cùng một PostgreSQL để tránh quá tải hạ tầng cho nhóm 3 người trong 1–2 tháng.
 - **Next.js API Routes / Server Actions để xử lý nghiệp vụ BE hoặc truy cập DB trực tiếp:** Tách rõ FE và BE để phục vụ portfolio Backend Developer.
 - **Express 5 thuần (preset):** Chọn NestJS để có kiến trúc module/DI chuẩn doanh nghiệp và test Jest/Supertest có sẵn.
 - **JavaScript thuần / CommonJS:** Chọn TypeScript cả FE và BE để giảm lỗi kiểu dữ liệu khi nghiệp vụ phức tạp.
@@ -78,7 +78,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 
 <!-- Những gì giai đoạn 3 kiến trúc và giai đoạn 4 rules phải bám theo, ví dụ phân tầng, kiểu response, cách chạy test. -->
 
-- **Phân tầng Backend (NestJS — Pragmatic Clean Architecture + CQRS):** Tổ chức mỗi module nghiệp vụ thành 4 lớp: `domain/` (entity, value object, domain error, repository interface — không phụ thuộc Prisma/NestJS), `application/` (`commands/`, `queries/`, `events/`, `dto/`), `infrastructure/` (Prisma repository, adapter dịch vụ ngoài) và `presentation/` (`controller`, `gateway`). Controller chỉ validate DTO và điều phối qua `CommandBus` / `QueryBus`; `CommandHandler` xử lý ghi và mở `prisma.$transaction` khi cần; `QueryHandler` đọc tối ưu; việc phụ (tạo thông báo trên chuông, đẩy Socket.IO, gửi email) kích hoạt qua `EventBus` nằm ngoài transaction.
+- **Phân tầng Backend (NestJS — Pragmatic Clean Architecture + CQRS):** Tổ chức mỗi module nghiệp vụ thành 4 lớp: `domain/` (entity, value object, domain error, repository interface — không phụ thuộc Prisma/NestJS), `application/` (`commands/`, `queries/`, `events/`, `dto/`), `infrastructure/` (Prisma repository, adapter dịch vụ ngoài) và `presentation/` (`controller`, `gateway`). Controller chỉ validate DTO và điều phối qua `CommandBus` / `QueryBus`; `CommandHandler` xử lý ghi và điều phối giao dịch qua `IUnitOfWork` (`PrismaUnitOfWork` ở Infrastructure); `QueryHandler` đọc tối ưu; việc phụ (tạo thông báo trên chuông, đẩy Socket.IO, gửi email) kích hoạt qua `EventBus` nằm ngoài transaction.
 - **Chuẩn Response & Lỗi BE:** Giữ envelope thống nhất `{ success, message, data }` (danh sách trả `data.items` và `data.pagination`), validation toàn cục bằng `ValidationPipe` (`whitelist: true`), bắt lỗi Prisma/nghiệp vụ thống nhất qua Exception Filter và `AppError` / Nest `HttpException`.
 - **Xác thực & Phân quyền BE:** Kết hợp `JwtAuthGuard` và `RolesGuard` kiểm tra cả vai trò (`GUEST`, `CUSTOMER`, `SELLER`, `ADMIN`), trạng thái tài khoản (`ACTIVE`/`LOCKED`) và quyền sở hữu tài nguyên trên server.
 - **Realtime (Socket.IO):** Gateway xác thực JWT ngay tại `auth` handshake và tự động join room riêng `user:<userId>` (không broadcast chéo người dùng); dùng cấu hình mặc định `transports: ['polling', 'websocket']` để kết nối an toàn qua HTTP long-polling rồi tự upgrade lên WebSocket (hoặc giữ polling nếu mạng/proxy chặn WebSocket). Khi tài khoản bị `LOCKED` hoặc đăng xuất, BE chủ động ngắt kết nối toàn bộ socket trong room `user:<userId>`; ở FE, sau mỗi lần refresh access token, client cập nhật `socket.auth.token` để tránh bị từ chối khi reconnect.

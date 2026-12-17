@@ -124,7 +124,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 
 ### `promotions`
 
-*(Khung endpoint cho `US-12`, `US-16`, `BR-PROMO-01`..`04` — chi tiết contract: [modules/promotions.md](modules/promotions.md))*
+*(Khung endpoint cho `US-12`, `US-16`, `BR-PROMO-01`..`05` — chi tiết contract: [modules/promotions.md](modules/promotions.md))*
 
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
@@ -226,7 +226,10 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | Method | URL | Mô tả | Quyền |
 | --- | --- | --- | --- |
 | `GET` | `/api/sample-rooms` | Danh sách không gian 3D mẫu công khai | Công khai (`GUEST`+) |
-| `POST` | `/api/admin/sample-rooms` | Tạo/cập nhật/xóa không gian 3D mẫu (`GET/PATCH/DELETE` tương ứng) | `ADMIN` |
+| `GET` | `/api/admin/sample-rooms` | Danh sách không gian 3D mẫu cho quản trị (kèm trạng thái `isActive`) | `ADMIN` |
+| `POST` | `/api/admin/sample-rooms` | Tạo không gian 3D mẫu công khai | `ADMIN` |
+| `PATCH` | `/api/admin/sample-rooms/:id` | Cập nhật thông tin hoặc bố cục không gian 3D mẫu | `ADMIN` |
+| `DELETE` | `/api/admin/sample-rooms/:id` | Xóa hoặc ẩn không gian 3D mẫu | `ADMIN` |
 | `GET` | `/api/rooms` | Danh sách không gian sống 3D riêng tư của bản thân | `CUSTOMER` (chủ sở hữu) |
 | `POST` | `/api/rooms` | Tạo không gian sống mới (`MANUAL_BUILDER`, `IMAGE_UPLOAD`, `GUIDED_SCAN`) | `CUSTOMER` |
 | `GET` | `/api/rooms/:id` | Chi tiết không gian sống 3D và phương án thiết kế | `CUSTOMER` (chủ sở hữu) |

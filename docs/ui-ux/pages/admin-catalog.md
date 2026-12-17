@@ -27,8 +27,8 @@ Cho phép quản trị viên tạo, chỉnh sửa và xóa/ẩn danh mục sản
 | Nút | Icon | Hành động | Loading, disabled | Quyền |
 | --- | --- | --- | --- | --- |
 | Thêm danh mục / thương hiệu | `Plus` | Mở modal tạo mới (`POST /api/admin/categories` hoặc `brands`) | `disabled` + loading khi lưu | `ADMIN` |
-| Sửa | `Pencil` | Mở modal cập nhật (`PATCH /api/admin/.../:id`) | `disabled` + loading khi lưu | `ADMIN` |
-| Xóa | `Trash2` | Hộp thoại xác nhận rồi gọi `DELETE /api/admin/.../:id` | `disabled` + loading khi xóa | `ADMIN` |
+| Sửa | `Pencil` | Mở modal cập nhật (`PATCH /api/admin/categories/:id` hoặc `PATCH /api/admin/brands/:id`) | `disabled` + loading khi lưu | `ADMIN` |
+| Xóa | `Trash2` | Hộp thoại xác nhận rồi gọi `DELETE /api/admin/categories/:id` hoặc `DELETE /api/admin/brands/:id` | `disabled` + loading khi xóa | `ADMIN` |
 
 ## Hiệu ứng
 

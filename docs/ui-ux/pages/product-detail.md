@@ -31,7 +31,7 @@ Hiển thị đầy đủ hình ảnh, mô hình 3D sản phẩm, kích thước
 | --- | --- | --- | --- | --- |
 | Thêm vào giỏ hàng | `ShoppingCart` | Gọi `POST /api/cart/items` với biến thể & số lượng đang chọn | `disabled` + loading khi gửi hoặc hết hàng | `CUSTOMER` (khách chuyển `/login`) |
 | Thử trong phòng 3D | `Box` | Dẫn sang `/rooms` chọn phòng đặt thử (P1) hoặc thông báo tính năng thuộc GĐ 2 | `disabled` nếu chưa có mô hình 3D | `CUSTOMER` (khách chuyển `/login`) |
-| Yêu thích | `Heart` | Thêm/xóa khỏi wishlist (`POST`/`DELETE /api/users/me/wishlist`) | `disabled` khi mutation chạy | `CUSTOMER` |
+| Yêu thích | `Heart` | Thêm/xóa khỏi wishlist (`POST /api/users/me/wishlist` hoặc `DELETE /api/users/me/wishlist/:productId`) | `disabled` khi mutation chạy | `CUSTOMER` |
 | So sánh | `Scale` | Mở `/products/compare?ids=<id>` hoặc thêm vào danh sách so sánh | Không | `GUEST`+ |
 | Phản hồi đánh giá (`SELLER`) | `MessageSquareReply` | Gửi hoặc sửa phản hồi của chủ shop (`POST /api/reviews/:id/reply`) | `disabled` + loading khi gửi | `SELLER` (chủ shop sản phẩm) |
 | Báo cáo đánh giá vi phạm | `Flag` | Mở hộp thoại nhập lý do báo cáo (`POST /api/reviews/:id/report`) | `disabled` + loading khi gửi | Đã đăng nhập (`CUSTOMER`, `SELLER`) |

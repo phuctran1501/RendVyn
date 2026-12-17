@@ -367,7 +367,7 @@ Scenario: Tự động hoàn tiền khi webhook Stripe báo PAID sau lúc giao d
 - **Tôi muốn:** Theo dõi trạng thái từng đơn hàng, hủy đơn trước khi giao, xác nhận đã nhận hàng và gửi yêu cầu trả hàng từng món
 - **Để:** Chủ động kiểm soát đơn hàng và quyền lợi sau khi nhận hàng
 - **Ưu tiên:** P0
-- **Quy tắc liên quan:** BR-ORDER-04, BR-ORDER-06, BR-ORDER-10, BR-INV-04
+- **Quy tắc liên quan:** BR-ORDER-04, BR-ORDER-06, BR-ORDER-10, BR-INV-04, BR-PROMO-05
 
 ```gherkin
 Scenario: Hủy đơn trước khi bàn giao vận chuyển và giải phóng tồn kho giữ chỗ
@@ -389,6 +389,11 @@ Scenario: Chặn hủy đơn khi đã bàn giao vận chuyển
   Given đơn hàng đang ở trạng thái SHIPPING trở đi
   When CUSTOMER gửi yêu cầu hủy đơn trực tiếp
   Then hệ thống từ chối với mã lỗi 409
+
+Scenario: Hoàn lại lượt dùng mã giảm giá khi hủy toàn bộ đơn trước SHIPPING và không hoàn khi trả một phần
+  Given khách hàng có một đơn hàng áp dụng mã giảm giá trước trạng thái SHIPPING và một đơn DELIVERED gửi yêu cầu trả một món
+  When khách hàng hủy đơn trước SHIPPING và hoàn tất trả một phần cho đơn còn lại
+  Then lượt dùng mã giảm giá của đơn hủy được hoàn lại vào Promotion.usedCount còn đơn trả một phần không hoàn lượt dùng
 ```
 
 ### US-15: Xử lý đơn hàng, cập nhật vận chuyển thủ công và trả hàng hoàn kho (`SELLER`)

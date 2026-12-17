@@ -19,14 +19,44 @@ Tham chiếu [api-conventions.md](../api-conventions.md), quy tắc `BR-ROOM-01`
 
 ---
 
+## GET /api/admin/sample-rooms
+
+- **Quyền:** `ADMIN` *(Phase 2 `P1`)*
+- **Mục tiêu:** Lấy danh sách không gian 3D mẫu trong khu quản trị (kèm `isActive = false`).
+
+**Query:** `page`, `limit`.  
+**Response thành công (`200`):** `{ items: [SampleRoomSpace], pagination }`.  
+**Bảng mã lỗi:** `401`, `403`.
+
+---
+
 ## POST /api/admin/sample-rooms
 
-- **Quyền:** `ADMIN` *(Phase 2 `P1` — kèm các route `GET /api/admin/sample-rooms`, `PATCH /api/admin/sample-rooms/:id`, `DELETE /api/admin/sample-rooms/:id` tương ứng)*
-- **Mục tiêu:** Quản lý CRUD không gian 3D mẫu công khai gắn biến thể sản phẩm `ACTIVE` thật.
+- **Quyền:** `ADMIN` *(Phase 2 `P1`)*
+- **Mục tiêu:** Tạo không gian 3D mẫu công khai gắn biến thể sản phẩm `ACTIVE` thật.
 
-**Request Body (`POST`):** `{ "name": "Phòng ngủ tối giản 15m2", "lengthCm": 400, "widthCm": 375, "heightCm": 280, "presetLayoutJson": { ... }, "isActive": true }`  
-**Response thành công:** `201` (`POST`), `200` (`GET`/`PATCH`/`DELETE`).  
+**Request Body:** `{ "name": "Phòng ngủ tối giản 15m2", "lengthCm": 400, "widthCm": 375, "heightCm": 280, "presetLayoutJson": { ... }, "isActive": true }`  
+**Response thành công (`201`):** bản ghi `SampleRoomSpace` vừa tạo.  
+**Bảng mã lỗi:** `400`, `401`, `403`.
+
+---
+
+## PATCH /api/admin/sample-rooms/:id
+
+- **Quyền:** `ADMIN` *(Phase 2 `P1`)*
+- **Params:** `id` (`UUID`)
+- **Request Body:** các trường tùy chọn của `SampleRoomSpace` (`name`, `lengthCm`, `widthCm`, `heightCm`, `presetLayoutJson`, `isActive`).  
+**Response thành công (`200`):** bản ghi `SampleRoomSpace` sau cập nhật.  
 **Bảng mã lỗi:** `400`, `401`, `403`, `404`.
+
+---
+
+## DELETE /api/admin/sample-rooms/:id
+
+- **Quyền:** `ADMIN` *(Phase 2 `P1`)*
+- **Params:** `id` (`UUID`)
+- **Response thành công (`200`):** `{ "success": true, "message": "Đã xóa không gian 3D mẫu", "data": null }`.  
+**Bảng mã lỗi:** `401`, `403`, `404`.
 
 ---
 

@@ -47,7 +47,7 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 | `PORT` / `NODE_ENV` | Cổng lắng nghe và chế độ chạy NestJS | `4000` / `development` | Render Environment |
 | `CORS_ORIGIN` | Danh sách origin được phép (FE production + preview Vercel) | `http://localhost:3000` | Render Environment |
 | `DATABASE_URL` | Chuỗi kết nối PostgreSQL chính (Prisma pooler/app) | Docker local dev DB | Render Environment (Supabase/Neon) |
-| `DIRECT_URL` | Chuỗi kết nối PostgreSQL trực tiếp cho `prisma migrate deploy` | Docker local dev DB | Render Environment / Owner chạy migration |
+| `DIRECT_URL` | Chuỗi kết nối PostgreSQL trực tiếp cho `prisma migrate deploy` | Docker local dev DB | Render Environment / DB Lead chạy migration |
 | `TEST_DATABASE_URL` | Chuỗi kết nối PostgreSQL tách riêng cho Jest + Supertest (`5433`) | Docker local test DB | Không đặt trên production |
 | `REDIS_URL` | Kết nối Redis cho rate limit / cache (để trống để tắt) | Docker Redis hoặc trống | Render Environment (tùy chọn) |
 | `JWT_ACCESS_SECRET` / `JWT_ACCESS_EXPIRES_IN` | Ký Access Token (`15m`) | Đặt trong `BE_RendVyn/.env` | Render Environment |
