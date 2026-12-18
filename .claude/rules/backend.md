@@ -57,4 +57,13 @@ Mỗi module trong `BE_RendVyn/src/modules/<module>/` tổ chức thành 4 lớp
 
 <!-- Điền khi đã có code `BE_RendVyn/`: tên file và cách dùng của ResponseInterceptor, GlobalExceptionFilter, PrismaService, JwtAuthGuard, AiModule... -->
 
-_Chưa có._
+- `BE_RendVyn/src/shared/domain/domain.error.ts`: Lớp thuần TS `DomainError(message, statusCode?, errorCode?, errors?)` dùng ở tầng Domain/Application.
+- `BE_RendVyn/src/shared/application/unit-of-work.interface.ts`: Token `UNIT_OF_WORK`, kiểu `TransactionContext` và interface `IUnitOfWork`.
+- `BE_RendVyn/src/shared/infrastructure/prisma/`: `PrismaService` (kết nối PostgreSQL), `PrismaUnitOfWork` (triển khai `IUnitOfWork` qua `prisma.$transaction`) và `PrismaModule` (export toàn cục `PrismaService` và `UNIT_OF_WORK`).
+- `BE_RendVyn/src/shared/presentation/decorators/response-message.decorator.ts`: Decorator `@ResponseMessage('...')` gắn `message` cho `ResponseInterceptor`.
+- `BE_RendVyn/src/shared/presentation/interceptors/response.interceptor.ts`: Chuẩn hóa response thành công về `{ success: true, message, data }`.
+- `BE_RendVyn/src/shared/presentation/filters/global-exception.filter.ts`: Chuẩn hóa lỗi `{ success: false, message, errorCode?, errors? }`, map Prisma `P2002`/`P2025`/`P2003`, log lỗi `500` kèm `requestId` và ẩn stack trace.
+- `BE_RendVyn/src/shared/presentation/pipes/validation-exception.factory.ts`: Chuyển lỗi `class-validator` thành mảng `[{ field, message }]`.
+- `BE_RendVyn/src/shared/presentation/middleware/request-id.middleware.ts`: Đọc/tạo `X-Request-Id` trên mọi HTTP request.
+- `BE_RendVyn/src/app.setup.ts`: Hàm `configureApp(app)` gắn `helmet`, `enableCors`, prefix `/api` và global `ValidationPipe` (dùng chung cho `main.ts` và E2E test).
+- `BE_RendVyn/src/modules/health/presentation/health.controller.ts`: Endpoint `GET /api/health` kiểm tra dịch vụ.

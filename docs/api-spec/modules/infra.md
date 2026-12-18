@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Đặc tả API chi tiết: Module phụ trợ & hạ tầng (`notifications`, `realtime`, `storage`, `scheduler`, `mail`, `ai`)
@@ -132,3 +132,27 @@ Tất cả endpoint bên dưới chạy idempotent, bảo vệ bằng header b�
 
 - **`mail`:** Không mở REST endpoint; nhận event từ `auth` (OTP xác minh/đặt lại mật khẩu) và `EventBus` (email vận hành đơn/duyệt shop). Dev gửi qua Mailpit SMTP; deploy dùng Resend/Brevo HTTP API.
 - **`ai` (`AiModule`):** Không mở REST endpoint trực tiếp; cung cấp adapter có timeout chặt (`AI_TIMEOUT_MS`), structured output JSON và câu dự phòng cho `rooms` (`POST /api/rooms/:id/designs/ai-suggest`) và `catalog` (`POST /api/products/image-search`). Chi tiết prompt/schema xem tại [ai-integration.md](../../ai-integration/ai-integration.md).
+
+---
+
+## 6. Module `health` (Kiểm tra tình trạng dịch vụ)
+
+### GET /api/health
+
+- **Quyền:** Công khai (`GUEST`+)
+- **Mục tiêu:** Kiểm tra trạng thái sống của `BE_RendVyn` khi dev local hoặc kiểm tra đánh thức dịch vụ trên Render.
+- **Response thành công (`200`):**
+
+```json
+{
+  "success": true,
+  "message": "Hệ thống hoạt động bình thường",
+  "data": {
+    "status": "ok",
+    "service": "BE_RendVyn",
+    "timestamp": "2026-12-18T11:52:21.123Z"
+  }
+}
+```
+
+- **Bảng mã lỗi:** `429` (vượt giới hạn tần suất `@nestjs/throttler`), `500`.

@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Đặc tả API
@@ -33,6 +33,7 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 17. [mail](#mail)
 18. [ai](#ai)
 19. [scheduler](#scheduler)
+20. [health](#health)
 
 ---
 
@@ -291,3 +292,11 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `POST` | `/api/internal/jobs/orders-sla-timeout` | Tự hủy đơn `PENDING_CONFIRMATION` quá `48h` & mở quyền tranh chấp `ReturnRequest` quá `3 ngày` (`BR-ORDER-12`) | Hệ thống (`x-cron-secret`) |
 | `POST` | `/api/internal/jobs/payments-expire` | Hủy đơn online quá hạn thanh toán `30 phút` (`EXPIRED`) và nhả `reservedStock` (`BR-INV-04`) | Hệ thống (`x-cron-secret`) |
 | `POST` | `/api/internal/jobs/scan-images-purge` | Xóa tự động ảnh quét phòng tạm hết hạn `24h` sang `PURGED` (`BR-DATA-02`) | Hệ thống (`x-cron-secret`) |
+
+### `health`
+
+*(Endpoint kiểm tra tình trạng sống của dịch vụ Backend cho dev và Render — chi tiết contract: [modules/infra.md](modules/infra.md#6-module-health-kiểm-tra-tình-trạng-dịch-vụ))*
+
+| Method | URL | Mô tả | Quyền |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Kiểm tra tình trạng hoạt động của dịch vụ Backend (healthcheck cho dev/Render) | Công khai (`GUEST`+) |
