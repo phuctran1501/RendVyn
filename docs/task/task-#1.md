@@ -94,18 +94,19 @@ node scripts/setup.mjs
 
 ### Bước 3: Kiểm tra cấu hình `/.env` & nguyên tắc tách biến sau này
 
-File `/.env` ở thư mục gốc dùng trực tiếp cho `docker compose`. Kiểm tra 8 biến Docker Compose gốc đã có từ [.env.example](../../.env.example):
+File `/.env` ở thư mục gốc dùng trực tiếp cho `docker compose`. Kiểm tra 9 biến Docker Compose gốc đã có từ [.env.example](../../.env.example):
 
-| Biến                 | Giá trị mẫu trong `.env.example` | Công dụng                                                           |
-| -------------------- | -------------------------------- | ------------------------------------------------------------------- |
-| `POSTGRES_USER`      | `postgres`                       | Tên đăng nhập PostgreSQL dev & test                                 |
-| `POSTGRES_PASSWORD`  | `changeme`                       | Mật khẩu PostgreSQL local (chỉ dùng cho môi trường dev/test cục bộ) |
-| `POSTGRES_DB`        | `rendvyn_dev`                    | Tên CSDL dev (`postgres`, cổng `5432`)                              |
-| `POSTGRES_TEST_DB`   | `rendvyn_test`                   | Tên CSDL test (`postgres_test`, cổng `5433`)                        |
-| `POSTGRES_TEST_PORT` | `5433`                           | Cổng host ánh xạ sang DB test                                       |
-| `REDIS_PORT`         | `6379`                           | Cổng host ánh xạ sang Redis (tùy chọn)                              |
-| `MAILPIT_SMTP_PORT`  | `1025`                           | Cổng SMTP nhận email thử nghiệm                                     |
-| `MAILPIT_UI_PORT`    | `8025`                           | Cổng giao diện web xem email Mailpit                                |
+| Biến                 | Giá trị mẫu trong `.env.example` | Công dụng                                                                                               |
+| -------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_USER`      | `postgres`                       | Tên đăng nhập PostgreSQL dev & test                                                                     |
+| `POSTGRES_PASSWORD`  | `changeme`                       | Mật khẩu PostgreSQL local (chỉ dùng cho môi trường dev/test cục bộ)                                     |
+| `POSTGRES_DB`        | `rendvyn_dev`                    | Tên CSDL dev (`postgres`)                                                                               |
+| `POSTGRES_PORT`      | `5434`                           | Cổng host ánh xạ sang DB dev (dùng `5434` để tránh trùng cổng `5432` nếu máy cài sẵn PostgreSQL trên Windows) |
+| `POSTGRES_TEST_DB`   | `rendvyn_test`                   | Tên CSDL test (`postgres_test`, cổng `5433`)                                                            |
+| `POSTGRES_TEST_PORT` | `5433`                           | Cổng host ánh xạ sang DB test                                                                           |
+| `REDIS_PORT`         | `6379`                           | Cổng host ánh xạ sang Redis (tùy chọn)                                                                  |
+| `MAILPIT_SMTP_PORT`  | `1025`                           | Cổng SMTP nhận email thử nghiệm                                                                         |
+| `MAILPIT_UI_PORT`    | `8025`                           | Cổng giao diện web xem email Mailpit                                                                    |
 
 **Lưu ý bảo mật và cách dùng cho `T-02` / `T-04`:**
 
@@ -116,7 +117,7 @@ File `/.env` ở thư mục gốc dùng trực tiếp cho `docker compose`. Ki�
 node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
 ```
 
-- Khi khởi tạo `BE_RendVyn/` (`T-02`) và `FE_RendVyn/` (`T-04`), tách các nhóm biến tương ứng từ [.env.example](../../.env.example) vào `BE_RendVyn/.env` và `FE_RendVyn/.env.local` (chỉ để biến `NEXT_PUBLIC_*` ở Frontend, không đặt bí mật).
+- Các biến riêng của Backend và Frontend sẽ được cấu hình từng bước ở `BE_RendVyn/.env.example` (`T-02`) và `FE_RendVyn/.env.example` (`T-04`) (chỉ để biến `NEXT_PUBLIC_*` ở Frontend, không đặt bí mật).
 
 ### Bước 4: Khởi chạy cụm dịch vụ Docker local
 
@@ -130,7 +131,7 @@ _(Nếu cần test Redis thay vì fallback in-memory, bật thêm `redis`: `dock
 
 | Service              | Image                    | Cổng Host → Container                          | Lưu trữ dữ liệu                 | Mục đích                                                    |
 | -------------------- | ------------------------ | ---------------------------------------------- | ------------------------------- | ----------------------------------------------------------- |
-| `postgres`           | `postgres:16-alpine`     | `127.0.0.1:5432` → `5432`                      | Volume `postgres_data`          | CSDL dev (`rendvyn_dev`)                                    |
+| `postgres`           | `postgres:16-alpine`     | `127.0.0.1:${POSTGRES_PORT}` (`5434`) → `5432` | Volume `postgres_data`          | CSDL dev (`rendvyn_dev`)                                    |
 | `postgres_test`      | `postgres:16-alpine`     | `127.0.0.1:5433` → `5432`                      | `tmpfs` (xóa khi tắt container) | CSDL chạy Jest + Supertest (`rendvyn_test`)                 |
 | `mailpit`            | `axllent/mailpit:latest` | `127.0.0.1:1025` (SMTP), `127.0.0.1:8025` (UI) | RAM / container                 | Bắt email OTP & thông báo khi dev (`http://localhost:8025`) |
 | `redis` _(tùy chọn)_ | `redis:7-alpine`         | `127.0.0.1:6379` → `6379`                      | Không lưu đĩa (`--save ""`)     | Cache & rate limit khi không dùng in-memory                 |
@@ -181,6 +182,6 @@ gitleaks detect --config .gitleaks.toml --no-git
 
 - [ ] Cả 3 thành viên chạy thành công `node scripts/setup.mjs` (đủ Node 22, `pnpm`, Git, Docker, `gitleaks`, `.githooks`).
 - [ ] File `/.env` được tạo cục bộ từ `.env.example`, không theo dõi trong Git (`git status` sạch với `.env`) và `gitleaks` không báo lộ bí mật.
-- [ ] `docker compose up -d postgres postgres_test mailpit` khởi chạy ổn định; `postgres` (`5432`) và `postgres_test` (`5433`) đạt `healthy`, Mailpit truy cập được tại `http://localhost:8025`.
+- [ ] `docker compose up -d postgres postgres_test mailpit` khởi chạy ổn định; `postgres` (`5434` theo `POSTGRES_PORT` trong `.env.example`) và `postgres_test` (`5433`) đạt `healthy`, Mailpit truy cập được tại `http://localhost:8025`.
 - [ ] Các kiểm tra nền tảng xanh (`node scripts/sync-agents.mjs --check`, `node scripts/design/contrast.mjs --if-approved`).
 - [ ] Nếu có thay đổi file trong repo cho issue `#1`: chạy `/done-check` đạt tiêu chí trong [definition-of-done.md](../standards/definition-of-done.md) và có ít nhất 1 thành viên khác review, duyệt PR trước khi merge vào `main`.

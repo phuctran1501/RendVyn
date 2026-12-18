@@ -23,7 +23,7 @@ docker compose ps
 git config core.hooksPath
 ```
 
-5. Khi repo đã có `BE_RendVyn/` và `FE_RendVyn/` (từ `T-02`–`T-04`): tách biến tương ứng từ [.env.example](.env.example) vào `BE_RendVyn/.env` và `FE_RendVyn/.env.local`, sau đó cài gói bằng `pnpm install`, chạy `prisma migrate dev` và khởi động dev theo Mục 5–6.
+5. Khi repo đã có `BE_RendVyn/` và `FE_RendVyn/` (từ `T-02`–`T-04`): bổ sung biến vào `BE_RendVyn/.env` và `FE_RendVyn/.env.local` từ file `.env.example` riêng của từng thư mục, sau đó cài gói bằng `pnpm install`, chạy `prisma migrate dev` và khởi động dev theo Mục 5–6.
 
 ## 1. Yêu cầu
 
@@ -75,12 +75,12 @@ Thêm `--dry-run` để xem trước mà không ghi gì.
 
 <!-- Mỗi thư mục FE_* và BE_* có .env.example riêng. Liệt kê từng nhóm biến: tên, bắt buộc hay không, lấy giá trị ở đâu. Không ghi giá trị thật vào file này. -->
 
-Tham chiếu mẫu đầy đủ tại [.env.example](.env.example). Nhóm 3 người tách riêng 3 file trên máy (`/.env`, `BE_RendVyn/.env`, `FE_RendVyn/.env.local`, không commit lên Git):
+`/.env.example` chỉ chứa nhóm biến Docker Compose gốc; các biến riêng của Backend và Frontend được cấu hình theo từng bước tại `BE_RendVyn/.env.example` (`T-02`) và `FE_RendVyn/.env.example` (`T-04`). Nhóm 3 người giữ riêng 3 file trên máy (`/.env`, `BE_RendVyn/.env`, `FE_RendVyn/.env.local`, không commit lên Git):
 
 | Nhóm | File | Biến chính | Bắt buộc? | Ghi chú / Nguồn lấy |
 | --- | --- | --- | :---: | --- |
-| Docker local | `/.env` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_TEST_DB`, `POSTGRES_TEST_PORT`, `REDIS_PORT`, `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT` | Có (local) | Dùng giá trị mẫu từ `.env.example` cho dev/test |
-| Backend Core & DB | `BE_RendVyn/.env` | `NODE_ENV`, `PORT`, `CORS_ORIGIN`, `DATABASE_URL`, `DIRECT_URL`, `TEST_DATABASE_URL` | Có | Dev cổng `5432`, Test cổng `5433` (tách biệt theo Docker Compose) |
+| Docker local | `/.env` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `POSTGRES_TEST_DB`, `POSTGRES_TEST_PORT`, `REDIS_PORT`, `MAILPIT_SMTP_PORT`, `MAILPIT_UI_PORT` | Có (local) | Dùng giá trị mẫu từ [.env.example](.env.example) cho dev/test (`POSTGRES_PORT=5434` tránh trùng cổng `5432`) |
+| Backend Core & DB | `BE_RendVyn/.env` | `NODE_ENV`, `PORT`, `CORS_ORIGIN`, `DATABASE_URL`, `DIRECT_URL`, `TEST_DATABASE_URL` | Có | Dev cổng `5434` (theo `POSTGRES_PORT`), Test cổng `5433` |
 | Auth JWT & OTP | `BE_RendVyn/.env` | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `OTP_EXPIRES_IN` | Có | Tự sinh chuỗi ngẫu nhiên bằng `crypto.randomBytes(48)` |
 | Seed Admin | `BE_RendVyn/.env` | `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` | Có (khi seed) | Dùng tạo tài khoản `ADMIN` ban đầu qua `prisma/seed.ts` |
 | Redis | `BE_RendVyn/.env` | `REDIS_URL` | Tùy chọn | Để trống để fallback in-memory khi dev |
