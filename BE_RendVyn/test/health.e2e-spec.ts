@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { PrismaService } from '../src/shared/infrastructure/prisma/prisma.service';
 
 describe('Health & Global HTTP Pipeline (e2e)', () => {
   let app: INestApplication;
@@ -11,7 +12,13 @@ describe('Health & Global HTTP Pipeline (e2e)', () => {
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(PrismaService)
+      .useValue({
+        $connect: jest.fn(),
+        $disconnect: jest.fn(),
+      })
+      .compile();
 
     app = moduleFixture.createNestApplication({ rawBody: true });
     configureApp(app);

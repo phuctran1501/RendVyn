@@ -7,6 +7,7 @@ import { HealthModule } from './modules/health/health.module';
 import { GlobalExceptionFilter } from './shared/presentation/filters/global-exception.filter';
 import { ResponseInterceptor } from './shared/presentation/interceptors/response.interceptor';
 import { RequestIdMiddleware } from './shared/presentation/middleware/request-id.middleware';
+import { PrismaModule } from './shared/infrastructure/prisma/prisma.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { RequestIdMiddleware } from './shared/presentation/middleware/request-id
         },
       ],
     }),
+    PrismaModule,
     HealthModule,
   ],
   providers: [
