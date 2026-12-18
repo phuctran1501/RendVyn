@@ -79,8 +79,8 @@ jobs:
             echo "::group::$dir"
             cd "$dir"
             if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else pnpm install; fi
-            pnpm run lint --if-present
-            pnpm run build --if-present
+            pnpm --if-present run lint
+            pnpm --if-present run build
             if [ -f prisma/schema.prisma ]; then pnpm exec prisma validate; fi
             cd - > /dev/null
             echo "::endgroup::"
