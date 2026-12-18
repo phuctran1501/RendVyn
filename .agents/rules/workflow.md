@@ -9,7 +9,7 @@ Bổ sung cho `AGENTS.md`. Áp dụng cho toàn bộ repository.
 
 ## Git
 
-- Nhánh: `feature/<mô-tả-ngắn>`, `fix/<mô-tả-ngắn>`, `docs/<mô-tả-ngắn>`, `chore/<mô-tả-ngắn>`. Không làm trực tiếp trên `main`.
+- Nhánh: `feature/<mô-tả-ngắn>`, `fix/<mô-tả-ngắn>`, `docs/<mô-tả-ngắn>`, `chore/<mô-tả-ngắn>`, `ui/<mô-tả-ngắn>`, `setup/<mô-tả-ngắn>`. Không làm trực tiếp trên `main`.
 - Commit message tiếng Anh theo Conventional Commits: `<type>(<scope>): <mô tả>`, type gồm `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`. Dòng đầu dưới 72 ký tự, thể mệnh lệnh.
 - Agent chỉ commit, push, tạo PR khi người dùng yêu cầu. Mặc định chỉ gợi ý commit message.
 - Không force push, không `reset --hard`, không xóa nhánh, không sửa lịch sử đã push.
