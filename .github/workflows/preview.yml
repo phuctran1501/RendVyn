@@ -57,7 +57,7 @@ jobs:
       # Đổi cho khớp phiên bản Node trong STACK.md
       - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 22
       - name: Cài Vercel CLI
         run: npm install --global vercel@latest
 
