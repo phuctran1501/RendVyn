@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-19
-deciders:
+deciders: Nhóm RENDVYN (Owner duyệt)
 supersedes:
 ---
 
