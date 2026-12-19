@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 
 # Kiến trúc hệ thống
@@ -218,8 +218,8 @@ sequenceDiagram
 ## 5. Xác thực và phân quyền
 
 - **Cơ chế Token & OTP (cấu hình qua biến môi trường):**
-  - **Access Token (JWT):** thời hạn **`15 phút`**, gửi qua header `Authorization: Bearer <token>`, chứa `sub` (`userId`), danh sách `roles` và `tokenVersion`.
-  - **Refresh Token:** thời hạn **`7 ngày`**, lưu dạng **hash** trong bảng `RefreshToken` kèm cơ chế **xoay vòng (rotation)** khi làm mới và thu hồi toàn bộ khi đăng xuất hoặc bị khóa tài khoản.
+  - **Access Token (JWT):** thời hạn **`15 phút`**, gửi qua header `Authorization: Bearer <token>`, FE chỉ giữ trong bộ nhớ, chứa `sub` (`userId`), danh sách `roles` và `tokenVersion`.
+  - **Refresh Token:** thời hạn **`7 ngày`**, lưu dạng **hash** trong bảng `RefreshToken` kèm cơ chế **xoay vòng (rotation)** khi làm mới và thu hồi toàn bộ khi đăng xuất hoặc bị khóa tài khoản. Phía trình duyệt chỉ nằm trong cookie `httpOnly`, FE không đọc được; REST API đi qua `/api/*` trên domain FE, Next.js `rewrites` chuyển tiếp sang BE ([ADR-0014](../dev-logs/adr/0014-refresh-token-httponly-cookie.md)).
   - **OTP Email:** thời hạn **`5 phút`** cho xác minh email và quên mật khẩu; lưu dạng **hash** trong `OtpCode`, giới hạn số lần gửi lại và số lần nhập sai bằng `@nestjs/throttler`.
 - **Kiểm tra 3 lớp trên Backend:**
   1. `JwtAuthGuard`: xác thực Access Token và kiểm tra tài khoản đang `UserStatus = ACTIVE` (nếu `LOCKED` từ chối `403 ACCOUNT_LOCKED` theo `BR-AUTH-03`).
