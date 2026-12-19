@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
+import { AppProviders } from '@/components/providers/AppProviders';
 import './globals.css';
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -9,7 +10,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: 'RENDVYN',
+  title: { default: 'RENDVYN', template: '%s | RENDVYN' },
   description:
     'Sàn nội thất đa nhà bán hàng, xem trước sản phẩm trong không gian sống của bạn.',
 };
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="vi" className={`${beVietnamPro.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   );
 }

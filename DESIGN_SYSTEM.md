@@ -257,6 +257,18 @@ Component nền trong `FE_RendVyn/src/components/ui/`:
 | `Sheet` | `side`: `right`, `left`, `bottom` | Bảng trượt, ngăn kéo |
 | `Skeleton` | Kích thước qua `className` | Trạng thái đang tải |
 
+Component ghép trong `FE_RendVyn/src/components/common/`:
+
+| Component | API chính | Dùng khi |
+| --- | --- | --- |
+| `LoadingSkeleton` | `variant`: `list`, `card`, `table`; `count` | Khung chờ của danh sách, lưới thẻ, bảng |
+| `EmptyState` | `icon`, `title`, `description`, `action` | Danh sách rỗng |
+| `ErrorState` | `error`, `onRetry`, `isRetrying` | Gọi API lỗi, tự hiện `message` từ BE |
+| `ConfirmDialog` | `open`, `onOpenChange`, `variant`: `primary`, `danger`; `isLoading`, `onConfirm` | Xác nhận hành động quan trọng |
+| `StatusBadge` | `type` (ví dụ `order`), `status` | Huy hiệu cho 9 enum ở mục 3 |
+
+Khung trang nằm trong `FE_RendVyn/src/components/layout/`: `ShopLayout`, `AccountLayout`, `DashboardLayout` và guard ở `RouteGuards.tsx`. Toast gọi qua `useToast()`.
+
 **Trạng thái bắt buộc cho mọi danh sách, form, khối gọi API:**
 
 | Trạng thái | Yêu cầu |
