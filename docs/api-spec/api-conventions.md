@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 
 # Quy ước API
@@ -27,7 +27,7 @@ Quy ước chung cho mọi endpoint REST của Backend **NestJS (`BE_RendVyn/`)*
 - JSON dùng `camelCase`. Ngày giờ gửi chuỗi ISO 8601 chuẩn `UTC`.
 - Tiền tệ `VND` truyền số nguyên (`Int`).
 - Upload file dùng `multipart/form-data`, ghi rõ tên field, định dạng (`JPEG`, `PNG`, `WebP`) và dung lượng tối đa (`5 MB/ảnh`) trong spec.
-- Xác thực bằng header `Authorization: Bearer <accessToken>`.
+- Xác thực bằng header `Authorization: Bearer <accessToken>`. Refresh Token chỉ truyền qua cookie `httpOnly` ở `/api/auth/*`, xem [auth.md](modules/auth.md).
 - Route webhook Stripe (`/api/payments/webhook/stripe`) phải giữ nguyên `rawBody` để xác minh chữ ký `Stripe-Signature`.
 - Body, query, params đều validate ở BE qua `ValidationPipe` (`whitelist: true`). Trường không khai báo trong DTO bị tự động loại bỏ.
 

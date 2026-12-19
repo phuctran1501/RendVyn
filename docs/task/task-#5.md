@@ -17,7 +17,7 @@
 
 Task `T-05` hoàn thiện phần hạ tầng ứng dụng phía Frontend trong `FE_RendVyn/` để các tính năng `P0`–`P1` (`T-08`+) lắp trang vào chạy ngay:
 
-- Dựng `src/api/axiosClient.ts` đọc `NEXT_PUBLIC_API_URL`, tự gắn `Authorization: Bearer <accessToken>`, giải nén response về `{ success, message, data }`, có hàng đợi chống gọi trùng khi gặp `401` (tự gọi `POST /api/auth/refresh` và đồng bộ token mới cho Socket.IO), và xử lý `403` (`ACCOUNT_LOCKED` → đăng xuất & thông báo theo `BR-AUTH-03`).
+- Dựng `src/api/axiosClient.ts` đọc `NEXT_PUBLIC_API_URL`, tự gắn `Authorization: Bearer <accessToken>`, giải nén response về `{ success, message, data }`, có hàng đợi chống gọi trùng khi gặp `401` (tự gọi `POST /api/auth/refresh`, trình duyệt tự gửi cookie `httpOnly`, và đồng bộ token mới cho Socket.IO), và xử lý `403` (`ACCOUNT_LOCKED` → đăng xuất & thông báo theo `BR-AUTH-03`).
 - Dựng `src/api/authApi.ts` và `src/api/notificationsApi.ts` khớp contract tại [modules/auth.md](../api-spec/modules/auth.md) và [modules/infra.md](../api-spec/modules/infra.md).
 - Dựng bộ Context & Provider dùng chung trong `src/context/` và `src/components/providers/`:
   - `ToastContext`: hiển thị thông báo tức thời (tách biệt với chuông `NotificationType` theo `BR-NOTIF-02`).
@@ -40,6 +40,7 @@ Task `T-05` hoàn thiện phần hạ tầng ứng dụng phía Frontend trong `
 | [page-map.md](../ui-ux/page-map.md) | Phân chia chính xác 50 trang theo 5 route group `(public)`, `(authenticated)`, `(customer)`, `(seller)`, `(admin)` |
 | [api-conventions.md](../api-spec/api-conventions.md) | Format `{ success, message, data }`, lỗi `errorCode` (`ACCOUNT_LOCKED`), `401`/`403` |
 | [auth.md](../api-spec/modules/auth.md) | Contract `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/logout` |
+| [ADR-0014](../dev-logs/adr/0014-refresh-token-httponly-cookie.md) | Refresh token trong cookie `httpOnly`, chuyển tiếp `/api/*` qua `rewrites` |
 | [users.md](../api-spec/modules/users.md) | Contract `GET /api/users/me` (hồ sơ và danh sách vai trò của bản thân) |
 | [infra.md](../api-spec/modules/infra.md) | Contract `GET /api/notifications`, `PATCH /api/notifications/:id/read`, sự kiện Socket.IO `notification:new` & `room:reconstruction-progress` |
 | [enum.md](../business/enum.md) | 12 mã `NotificationType` và các enum trạng thái |
@@ -63,11 +64,12 @@ git checkout -b setup/5-layout-auth-socket-client
 ### Bước 2: Dựng `src/api/axiosClient.ts`, `authApi.ts` & `notificationsApi.ts`
 
 1. **`src/api/axiosClient.ts`:**
+   - Thêm `rewrites` trong `next.config.ts`: `/api/:path*` sang `${API_PROXY_TARGET}/api/:path*`. Cập nhật `.env.example` và `SETUP.md`: `NEXT_PUBLIC_API_URL=/api`, `API_PROXY_TARGET=http://localhost:4000` (`ADR-0014`).
    - Khởi tạo instance `axios.create({ baseURL: process.env.NEXT_PUBLIC_API_URL })`.
-   - **Request interceptor:** gắn `Authorization: Bearer <accessToken>` từ bộ quản lý token (không để component đọc trực tiếp `localStorage`).
+   - **Request interceptor:** gắn `Authorization: Bearer <accessToken>` từ bộ quản lý token, chỉ giữ trong bộ nhớ, không ghi vào `localStorage`.
    - **Response interceptor:**
      - Khi thành công: trả thẳng body `{ success, message, data }` từ BE.
-     - Khi gặp `401` (trừ chính request `/auth/login`, `/auth/refresh`): xếp hàng các request song song vào `failedQueue` để chỉ gọi **1 lần** `POST /api/auth/refresh` (tránh xoay vòng refresh token bị đụng nhau), lưu token mới, gọi callback cập nhật token cho Socket.IO rồi replay các request đang chờ; nếu refresh thất bại thì gọi handler đăng xuất.
+     - Khi gặp `401` (trừ chính request `/auth/login`, `/auth/refresh`): xếp hàng các request song song vào `failedQueue` để chỉ gọi **1 lần** `POST /api/auth/refresh` (tránh xoay vòng refresh token bị đụng nhau), lưu access token mới vào bộ nhớ, gọi callback cập nhật token cho Socket.IO rồi replay các request đang chờ; nếu refresh thất bại thì gọi handler đăng xuất.
      - Khi gặp `403` với `errorCode === 'ACCOUNT_LOCKED'` (`BR-AUTH-03`): xóa phiên ngay, hiện Toast thông báo từ `message` của BE và chuyển hướng về `/login`.
      - Khi `403` thông thường (không đủ vai trò/quyền sở hữu): ném nguyên lỗi để guard/trang chuyển `/403`, **không** đăng xuất.
 2. **`src/api/authApi.ts` & `src/api/notificationsApi.ts`:**
@@ -79,7 +81,7 @@ git checkout -b setup/5-layout-auth-socket-client
    - Cung cấp `showSuccess`, `showError`, `showInfo` cho thao tác tức thời của người dùng (`BR-NOTIF-02`), tuân thủ vị trí không che nội dung trên mobile và nút đóng rõ ràng.
 2. **`src/context/AuthContext.tsx`:**
    - Quản lý `user`, `isLoading`, `isAuthenticated`, `hasRole(role)`, `login`, `logout`, `refreshUser`.
-   - Khi khởi động ở client, khôi phục phiên an toàn qua `refreshToken` / endpoint lấy hồ sơ hiện tại và cung cấp hook `useAuth()`.
+   - Khi khởi động ở client, khôi phục phiên bằng `POST /api/auth/refresh` (cookie) rồi `GET /api/users/me`, và cung cấp hook `useAuth()`. Chỉ lưu ở client một cờ "từng đăng nhập" không chứa token, để khách vãng lai không bị gọi refresh thừa và sinh lỗi `401` trên console.
 3. **`src/context/SocketProvider.tsx`:**
    - Chỉ kết nối khi `isAuthenticated && accessToken` có giá trị; ngắt ngay (`socket.disconnect()`) khi đăng xuất hoặc bị `LOCKED`.
    - Khởi tạo `io(process.env.NEXT_PUBLIC_SOCKET_URL, { transports: ['polling', 'websocket'], auth: { token: accessToken } })` theo `ADR-0010`.

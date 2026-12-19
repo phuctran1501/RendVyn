@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-19
 name: "RENDVYN"
 description: "Căn hộ hiện đại, tối giản, hơi lạnh; căn phòng và sản phẩm là nhân vật chính"
 source: "FE_RendVyn/src/assets/styles/theme.css"
@@ -245,7 +245,17 @@ Càng lớn và càng nổi thì bo càng nhiều, không vượt `rounded.dialo
 
 <!-- Danh sách component dùng chung khi đã có code: tên, đường dẫn, API chính, khi nào dùng. Agent phải dùng component có sẵn trước khi viết mới. -->
 
-_Chưa có._
+Component nền trong `FE_RendVyn/src/components/ui/`:
+
+| Component | API chính | Dùng khi |
+| --- | --- | --- |
+| `Button` | `variant`: `primary`, `secondary`, `danger`; `size`: `default`, `icon`; `isLoading`, `asChild` | Mọi nút bấm |
+| `Input`, `Label` | Thuộc tính HTML chuẩn, `aria-invalid` khi lỗi | Ô nhập trong form |
+| `Badge` | `tone`: `success`, `warning`, `danger`, `info`, `neutral` | Huy hiệu trạng thái, tông lấy từ `src/constants/statuses.ts` |
+| `Card` | `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | Khối nội dung tĩnh |
+| `Dialog` | `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter` | Hộp thoại |
+| `Sheet` | `side`: `right`, `left`, `bottom` | Bảng trượt, ngăn kéo |
+| `Skeleton` | Kích thước qua `className` | Trạng thái đang tải |
 
 **Trạng thái bắt buộc cho mọi danh sách, form, khối gọi API:**
 

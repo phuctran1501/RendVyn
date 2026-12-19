@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # Đặc tả API
@@ -46,8 +46,8 @@ Nguồn chuẩn cho mọi endpoint REST (và sự kiện Realtime) của RENDVYN
 | `POST` | `/api/auth/register` | Đăng ký tài khoản `CUSTOMER` và gửi OTP xác minh email | Công khai (`GUEST`) |
 | `POST` | `/api/auth/verify-email` | Xác minh email bằng mã OTP | Công khai (`GUEST`) |
 | `POST` | `/api/auth/resend-otp` | Gửi lại mã OTP xác minh hoặc khôi phục mật khẩu | Công khai (`GUEST`) |
-| `POST` | `/api/auth/login` | Đăng nhập bằng email/mật khẩu, trả Access & Refresh Token | Công khai (`GUEST`) |
-| `POST` | `/api/auth/refresh` | Làm mới Access Token và xoay vòng Refresh Token | Công khai (có Refresh Token hợp lệ) |
+| `POST` | `/api/auth/login` | Đăng nhập bằng email/mật khẩu, trả Access Token trong body, Refresh Token qua cookie `httpOnly` | Công khai (`GUEST`) |
+| `POST` | `/api/auth/refresh` | Làm mới Access Token và xoay vòng Refresh Token | Công khai (có cookie Refresh Token hợp lệ) |
 | `POST` | `/api/auth/logout` | Đăng xuất, thu hồi Refresh Token và ngắt Socket.IO | Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`) |
 | `POST` | `/api/auth/forgot-password` | Yêu cầu gửi OTP đặt lại mật khẩu | Công khai (`GUEST`) |
 | `POST` | `/api/auth/reset-password` | Đặt lại mật khẩu bằng OTP hợp lệ | Công khai (`GUEST`) |

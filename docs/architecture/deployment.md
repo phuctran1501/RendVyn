@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 
 # Triển khai
@@ -36,7 +36,8 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 
 | Biến | Dùng cho | Local | Production đặt ở |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Base URL của Backend REST API | `http://localhost:4000/api` | Vercel Project Settings (Production & Preview) |
+| `NEXT_PUBLIC_API_URL` | Base URL REST API mà trình duyệt gọi, cùng domain FE | `/api` | Vercel Project Settings (Production & Preview) |
+| `API_PROXY_TARGET` | URL gốc BE để Next.js `rewrites` chuyển tiếp `/api/*` ([ADR-0014](../dev-logs/adr/0014-refresh-token-httponly-cookie.md)); chỉ dùng phía server, đổi giá trị phải build lại | `http://localhost:4000` | Vercel Project Settings (Production & Preview) |
 | `NEXT_PUBLIC_SOCKET_URL` | URL kết nối Socket.IO (`RealtimeGateway`) | `http://localhost:4000` | Vercel Project Settings (Production & Preview) |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Khóa công khai Stripe Test Mode (chỉ khi cần mount element ở FE) | Khóa test `pk_test_...` | Vercel Project Settings |
 
@@ -67,7 +68,7 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 
 - **Frontend trên Vercel (`FE_RendVyn`):**
   1. Kết nối repo GitHub vào Vercel, đặt **Root Directory** là `FE_RendVyn`, cài bằng `pnpm install`, build bằng `pnpm build`.
-  2. Khai báo đủ các biến `NEXT_PUBLIC_*` trong **Vercel Project Settings**.
+  2. Khai báo đủ các biến ở mục 2.2 trong **Vercel Project Settings**.
 - **Backend trên Render (`BE_RendVyn`):**
   1. Tạo Web Service trên Render, đặt **Root Directory** là `BE_RendVyn`.
   2. **Build Command:** `pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm build`.
@@ -101,7 +102,7 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 
 Chưa đặt đủ 3 secret thì workflow bỏ qua, không báo lỗi. PR từ repo fork không nhận được secret nên cũng không có preview.
 
-**API mà bản preview gọi:** lấy từ biến môi trường mục **Preview** trên Vercel (`NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`).
+**API mà bản preview gọi:** lấy từ biến môi trường mục **Preview** trên Vercel (`API_PROXY_TARGET`, `NEXT_PUBLIC_SOCKET_URL`).
 
 - Trỏ vào BE production thì mọi thao tác trên bản preview ghi vào dữ liệu thật. Chỉ chấp nhận khi đã hiểu rủi ro; tốt hơn là có BE staging riêng.
 - BE phải cho phép `CORS_ORIGIN` từ tên miền preview của Vercel, dạng `https://<du-an>-<chuoi>-<team>.vercel.app`.
