@@ -117,6 +117,7 @@ obj/
 .agents/logs/
 *.chat
 *.agent-cache
+graphify-out/
 
 # --- Playwright CLI snapshot, video, trace ---
 .playwright-cli/

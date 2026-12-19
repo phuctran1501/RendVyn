@@ -55,8 +55,9 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
 | `JWT_REFRESH_SECRET` / `JWT_REFRESH_EXPIRES_IN` | Ký Refresh Token (`7d`) | Đặt trong `BE_RendVyn/.env` | Render Environment |
 | `OTP_EXPIRES_IN` | Thời hạn mã OTP email (`5m`) | `5m` | Render Environment |
 | `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` | Thông tin khởi tạo tài khoản `ADMIN` qua `prisma/seed.ts` | Đặt trong `BE_RendVyn/.env` | Render Environment (chỉ dùng khi seed lần đầu, bắt buộc đổi mật khẩu mạnh) |
-| `STORAGE_DRIVER` | `local` (fallback offline) hoặc `cloudinary` | `local` hoặc `cloudinary` | Render Environment (`cloudinary`) |
+| `STORAGE_DRIVER` | `local` (fallback offline) hoặc chế độ cloud (`cloudinary` / `r2`) | `local` hoặc cloud | Render Environment (`cloudinary`/`r2`) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Upload ảnh công khai Phase 1 (`<= 5 MB`) | Đặt khi test Cloudinary | Render Environment |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BUCKET`, `R2_PRIVATE_BUCKET`, `R2_PUBLIC_URL`, `R2_PRESIGNED_URL_TTL_SECONDS` | Cloudflare R2 tách 2 bucket theo [ADR-0013](../dev-logs/adr/0013-3d-model-and-private-storage.md) (`public` cho `.glb`/`.gltf`; `private` cho `PrivateFile` & `scan-images/` TTL `24h`) | Đặt khi test R2 | Render Environment |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Thanh toán Stripe Test Mode & xác minh chữ ký webhook | Khóa test `sk_test_...` / `whsec_...` | Render Environment |
 | `MAIL_DRIVER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_API_KEY`, `MAIL_FROM` | Gửi email qua Mailpit (`smtp` local) hoặc Resend/Brevo (`api` deploy) | `smtp` → Mailpit | Render Environment (`api` + API key) |
 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS` | Cấu hình adapter `AiModule` | Đặt trong `BE_RendVyn/.env` | Render Environment |
