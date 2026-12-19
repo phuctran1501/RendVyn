@@ -39,7 +39,7 @@ import {
 // Trang tạm để kiểm tra token, font và component nền. T-16 thay bằng trang chủ thật.
 export default function FoundationPreviewPage() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 md:px-6 lg:px-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 md:px-6 lg:px-8">
       <header className="flex flex-col gap-3">
         <p className="text-label text-accent-strong">RENDVYN</p>
         <h1 className="text-display text-ink-strong">
@@ -136,6 +136,6 @@ export default function FoundationPreviewPage() {
           </CardContent>
         </Card>
       </div>
-    </main>
+    </div>
   );
 }
