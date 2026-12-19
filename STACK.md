@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-19
 preset: react-express-prisma (tùy biến sang Next.js + NestJS + TypeScript)
 ---
 
@@ -13,8 +13,8 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 | Hạng mục | Lựa chọn | Phiên bản | ADR |
 | --- | --- | --- | --- |
 | Cấu trúc repo | 2 project riêng (`FE_RendVyn/`, `BE_RendVyn/`), không workspace gốc | — | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
-| Ngôn ngữ | TypeScript (cả FE và BE) | BE: TypeScript `5.9.3` (FE: Chốt khi khởi tạo) | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
-| Frontend | Next.js (App Router), Tailwind CSS, `shadcn/ui`, TanStack Query, axios, react-hook-form + zod, lucide-react, framer-motion, dayjs *(Thư viện 3D: Chưa chốt)* | Chốt khi khởi tạo | [ADR-0003](docs/dev-logs/adr/0003-frontend-nextjs-app-router.md) |
+| Ngôn ngữ | TypeScript (cả FE và BE) | TypeScript `5.9.3` | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
+| Frontend | Next.js (App Router), Tailwind CSS, `shadcn/ui`, TanStack Query, axios, react-hook-form + zod, lucide-react, framer-motion, dayjs *(Thư viện 3D: Chưa chốt)* | `next` `16.5.3`, `react` `19.3.1`, `tailwindcss` `4.3.3`, `framer-motion` `15.0.3`, `@tanstack/react-query` `5.108.8`, `zod` `4.6.7` | [ADR-0003](docs/dev-logs/adr/0003-frontend-nextjs-app-router.md) |
 | Backend | Node.js LTS, NestJS, `@nestjs/cqrs`, `class-validator` + `class-transformer`, `@nestjs/swagger`, `helmet`, `@nestjs/throttler`, CORS tích hợp (`app.enableCors()`) | Node.js 22 LTS (`22.18.0`), `@nestjs/core` `11.2.14` (`@nestjs/cqrs` `11.0.3`, `@nestjs/swagger` `11.4.8`) | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md), [ADR-0011](docs/dev-logs/adr/0011-clean-architecture-and-cqrs.md) |
 | ORM | Prisma | `6.19.3` | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
 | Tài liệu API | Markdown `docs/api-spec/api-spec.md` (nguồn chuẩn) + Swagger UI (`@nestjs/swagger` khi dev) | — | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
