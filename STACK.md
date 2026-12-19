@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-19
 preset: react-express-prisma (tùy biến sang Next.js + NestJS + TypeScript)
 ---
 
@@ -13,8 +13,8 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 | Hạng mục | Lựa chọn | Phiên bản | ADR |
 | --- | --- | --- | --- |
 | Cấu trúc repo | 2 project riêng (`FE_RendVyn/`, `BE_RendVyn/`), không workspace gốc | — | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
-| Ngôn ngữ | TypeScript (cả FE và BE) | BE: TypeScript `5.9.3` (FE: Chốt khi khởi tạo) | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
-| Frontend | Next.js (App Router), Tailwind CSS, `shadcn/ui`, TanStack Query, axios, react-hook-form + zod, lucide-react, framer-motion, dayjs *(Thư viện 3D: Chưa chốt)* | Chốt khi khởi tạo | [ADR-0003](docs/dev-logs/adr/0003-frontend-nextjs-app-router.md) |
+| Ngôn ngữ | TypeScript (cả FE và BE) | TypeScript `5.9.3` | [ADR-0002](docs/dev-logs/adr/0002-repo-structure-and-typescript.md) |
+| Frontend | Next.js (App Router), Tailwind CSS, `shadcn/ui`, TanStack Query, axios, react-hook-form + zod, lucide-react, framer-motion, dayjs, `three` + `@react-three/fiber` + `@react-three/drei` (Phase 2) | `next` `16.5.3`, `react` `19.3.1`, `tailwindcss` `4.3.3`, `framer-motion` `15.0.3`, `@tanstack/react-query` `5.108.8`, `zod` `4.6.7` | [ADR-0003](docs/dev-logs/adr/0003-frontend-nextjs-app-router.md), [ADR-0012](docs/dev-logs/adr/0012-frontend-3d-library.md) |
 | Backend | Node.js LTS, NestJS, `@nestjs/cqrs`, `class-validator` + `class-transformer`, `@nestjs/swagger`, `helmet`, `@nestjs/throttler`, CORS tích hợp (`app.enableCors()`) | Node.js 22 LTS (`22.18.0`), `@nestjs/core` `11.2.14` (`@nestjs/cqrs` `11.0.3`, `@nestjs/swagger` `11.4.8`) | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md), [ADR-0011](docs/dev-logs/adr/0011-clean-architecture-and-cqrs.md) |
 | ORM | Prisma | `6.19.3` | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
 | Tài liệu API | Markdown `docs/api-spec/api-spec.md` (nguồn chuẩn) + Swagger UI (`@nestjs/swagger` khi dev) | — | [ADR-0004](docs/dev-logs/adr/0004-backend-nestjs-and-prisma.md) |
@@ -22,7 +22,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 | Cache | Redis tùy chọn (rate limit, cache, dự phòng BullMQ Phase 3; tắt được) | Chốt khi khởi tạo | [ADR-0005](docs/dev-logs/adr/0005-database-postgresql-and-redis.md) |
 | Tìm kiếm | PostgreSQL (Prisma + Full-Text Search / `pg_trgm`) cho tìm kiếm/lọc văn bản; tìm kiếm bằng hình ảnh đi qua `AiModule` *(chi tiết `pgvector`/embedding: Chưa chốt — Phase 2/3)* | — | [ADR-0005](docs/dev-logs/adr/0005-database-postgresql-and-redis.md) |
 | Xác thực | JWT tự làm trên NestJS (access ngắn hạn + refresh xoay vòng lưu hash DB) + OTP email | — | [ADR-0006](docs/dev-logs/adr/0006-authentication-jwt-and-otp.md) |
-| Lưu file | Cloudinary chỉ dùng cho ảnh công khai Phase 1 (`JPEG/PNG/WebP`, tối đa `5 MB/ảnh`; không lưu ảnh quét phòng riêng tư); hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline *(file 3D `.glb`/`.gltf` & ảnh quét phòng tạm TTL: Chưa chốt — Phase 2/3)* | Chốt khi khởi tạo | — |
+| Lưu file | Cloudinary cho ảnh công khai Phase 1 (`JPEG/PNG/WebP`, tối đa `5 MB/ảnh`); **Cloudflare R2** (S3-compatible, 2 bucket: `public` cho `.glb`/`.gltf`, `private` cho `PrivateFile` & `scan-images/` TTL `24h`); hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline | Chốt khi khởi tạo | [ADR-0013](docs/dev-logs/adr/0013-3d-model-and-private-storage.md) |
 | Email | Mailpit (Docker local khi dev) + Resend hoặc Brevo HTTP API (khi deploy) | — | [ADR-0009](docs/dev-logs/adr/0009-deployment-vercel-and-render.md) |
 | Lập lịch job | `@nestjs/schedule` (dev) + GitHub Actions scheduled workflow gọi endpoint nội bộ bảo vệ bằng `CRON_SECRET` khi deploy trên Render gói free | Chốt khi khởi tạo | [ADR-0009](docs/dev-logs/adr/0009-deployment-vercel-and-render.md) |
 | Thanh toán | COD + Stripe Test Mode (webhook, idempotency, partial/full refund) | Chốt khi khởi tạo | [ADR-0007](docs/dev-logs/adr/0007-payment-stripe-sandbox.md) |
@@ -46,7 +46,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 - **Server state, HTTP & Realtime:** `@tanstack/react-query`, `axios`, `socket.io-client`
 - **Form & Validate & Ngày giờ:** `react-hook-form`, `@hookform/resolvers`, `zod`, `dayjs` (locale `vi`)
 - **Công cụ dev & Chất lượng:** `eslint`, `prettier`
-- *(Thư viện 3D bổ sung sau khi chốt ở mục Chưa chốt.)*
+- **Đồ họa & không gian 3D (Phase 2):** `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three` *(cài ở `T-34`, khớp phiên bản React 19)*
 
 ### Backend
 
@@ -54,7 +54,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 - **CSDL & ORM & Cache:** `@prisma/client`, `prisma` (v6), driver Redis tùy chọn (`ioredis`; `@nestjs/bullmq` chỉ cài khi bật hàng đợi xử lý bất đồng bộ ở Phase 3)
 - **Validate & Tài liệu API:** `class-validator`, `class-transformer`, `@nestjs/swagger`
 - **Bảo mật, Xác thực, Realtime & Lập lịch:** `@nestjs/jwt`, `@nestjs/passport`, `passport`, `passport-jwt`, `bcrypt`, `helmet`, `@nestjs/throttler`, `@nestjs/websockets`, `@nestjs/platform-socket.io`, `socket.io`, `@nestjs/schedule` *(không cài gói `cors` rời vì dùng `app.enableCors()` tích hợp sẵn trong NestJS; `@socket.io/redis-adapter` chỉ cần khi scale nhiều instance)*
-- **Upload & Lưu ảnh:** `multer`, `cloudinary` *(hỗ trợ `STORAGE_DRIVER=local` fallback khi dev offline)*
+- **Upload & Lưu trữ file:** `multer`, `cloudinary`, `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` *(Cloudflare R2 2 bucket; hỗ trợ `STORAGE_DRIVER=local` fallback khi dev offline)*
 - **Email:** `nodemailer` (kết nối Mailpit local khi dev) và SDK/HTTP client cho Resend hoặc Brevo khi deploy
 - **Thanh toán:** `stripe` (Test Mode)
 - **AI:** HTTP client / SDK adapter trong `AiModule` theo nhà cung cấp đã chốt (ưu tiên Gemini API / OpenAI-compatible)
@@ -92,9 +92,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 
 ## Chưa chốt
 
-1. **Phiên bản thư viện cụ thể:** Các phiên bản minor/patch của Next.js, NestJS, Prisma và gói phụ thuộc sẽ ghi phiên bản thật vào `STACK.md` ngay khi khởi tạo `FE_RendVyn/` và `BE_RendVyn/`.
-2. **Thư viện 3D cho Frontend (Phase 2):** Chưa chốt giữa Three.js + React Three Fiber, Three.js thuần, hoặc Babylon.js.
-3. **Lưu trữ file 3D (`.glb`/`.gltf`) và ảnh quét phòng tạm có TTL (Phase 2/3):** Đã chọn Cloudinary cho ảnh công khai Phase 1; nơi lưu model 3D và ảnh quét phòng riêng tư có hạn tự xóa (S3-compatible / Cloudflare R2 / Supabase Storage / giải pháp khác) để chốt trước Phase 2/3.
-4. **Nhà cung cấp AI cụ thể & AI vision/3D (Phase 3):** Đã chốt kiến trúc `AiModule` dạng adapter, nhưng chưa chốt dùng Gemini API hay nhà cung cấp OpenAI-compatible cụ thể, và chưa chốt công nghệ tái dựng 3D từ ảnh ở Phase 3.
-5. **Dịch vụ deploy CSDL và Email production:** Chưa chốt chọn **Supabase** hay **Neon** cho PostgreSQL production, và **Resend** hay **Brevo** HTTP API cho gửi email production.
-6. **Cơ chế tìm kiếm sản phẩm bằng hình ảnh (Phase 2/3):** Đã chọn đi qua `AiModule`; chi tiết kỹ thuật lưu và truy vấn vector đặc trưng (`pgvector` trên PostgreSQL hay giải pháp embedding qua model) để chốt ở Phase 2/3.
+1. **Phiên bản thư viện cụ thể:** Các phiên bản minor/patch của các gói phụ thuộc chưa cài sẽ ghi phiên bản thật vào `STACK.md` ngay khi cài ở từng task.
+2. **Nhà cung cấp AI cụ thể & AI vision/3D (Phase 3):** Đã chốt kiến trúc `AiModule` dạng adapter, nhưng chưa chốt dùng Gemini API hay nhà cung cấp OpenAI-compatible cụ thể, và chưa chốt công nghệ tái dựng 3D từ ảnh ở Phase 3.
+3. **Dịch vụ deploy CSDL và Email production:** Chưa chốt chọn **Supabase** hay **Neon** cho PostgreSQL production, và **Resend** hay **Brevo** HTTP API cho gửi email production.
+4. **Cơ chế tìm kiếm sản phẩm bằng hình ảnh (Phase 2/3):** Đã chọn đi qua `AiModule`; chi tiết kỹ thuật lưu và truy vấn vector đặc trưng (`pgvector` trên PostgreSQL hay giải pháp embedding qua model) để chốt ở Phase 2/3.

@@ -1,11 +1,27 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 
 # Đặc tả API chi tiết: Module `auth`
 
 Tham chiếu quy ước chung tại [api-conventions.md](../api-conventions.md), quy tắc `BR-AUTH-03`, story `US-06` và bảng `User`, `RefreshToken`, `OtpCode` trong [database-design.md](../../database/database-design.md). Mọi endpoint xác thực đều áp dụng giới hạn tần suất (`@nestjs/throttler`).
+
+## Cookie Refresh Token
+
+Theo [ADR-0014](../../dev-logs/adr/0014-refresh-token-httponly-cookie.md), Refresh Token **không bao giờ** nằm trong body, chỉ truyền qua cookie:
+
+| Thuộc tính | Giá trị |
+| --- | --- |
+| Tên | `rendvyn_refresh_token` |
+| `HttpOnly` | Có, JavaScript không đọc được |
+| `SameSite` | `Strict` |
+| `Secure` | Bật khi `NODE_ENV=production` |
+| `Path` | `/api/auth` |
+| `Max-Age` | `7 ngày`, khớp `JWT_REFRESH_EXPIRES_IN` |
+| `Domain` | Không đặt |
+
+Xóa cookie bằng `Set-Cookie` cùng tên, cùng `Path` với `Max-Age=0`.
 
 ---
 
@@ -119,7 +135,7 @@ Tham chiếu quy ước chung tại [api-conventions.md](../api-conventions.md),
 ## POST /api/auth/login
 
 - **Quyền:** Công khai (`GUEST`)
-- **Mục tiêu:** Xác thực email/mật khẩu, kiểm tra `emailVerifiedAt` và `UserStatus === ACTIVE`, cấp Access Token (`15m`) và Refresh Token (`7d`, lưu hash trong `RefreshToken`).
+- **Mục tiêu:** Xác thực email/mật khẩu, kiểm tra `emailVerifiedAt` và `UserStatus === ACTIVE`, cấp Access Token (`15m`) trong body và Refresh Token (`7d`, lưu hash trong `RefreshToken`) qua cookie.
 
 **Request Body:**
 
@@ -138,7 +154,6 @@ Tham chiếu quy ước chung tại [api-conventions.md](../api-conventions.md),
   "message": "Đăng nhập thành công",
   "data": {
     "accessToken": "<jwt_access_token>",
-    "refreshToken": "<refresh_token>",
     "expiresInSeconds": 900,
     "user": {
       "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -159,16 +174,10 @@ Tham chiếu quy ước chung tại [api-conventions.md](../api-conventions.md),
 
 ## POST /api/auth/refresh
 
-- **Quyền:** Công khai (có `refreshToken` hợp lệ)
-- **Mục tiêu:** Xác minh Refresh Token hash trong `RefreshToken` chưa hết hạn/thu hồi, thu hồi token cũ và phát cặp Access + Refresh Token mới (rotation).
+- **Quyền:** Công khai (có cookie Refresh Token hợp lệ)
+- **Mục tiêu:** Xác minh Refresh Token hash trong `RefreshToken` chưa hết hạn/thu hồi, thu hồi token cũ và phát Access Token mới trong body, Refresh Token mới qua cookie (rotation).
 
-**Request Body:**
-
-```json
-{
-  "refreshToken": "<refresh_token>"
-}
-```
+**Request Body:** không có. Refresh Token đọc từ cookie `rendvyn_refresh_token`.
 
 **Response thành công (`200`):**
 
@@ -178,28 +187,21 @@ Tham chiếu quy ước chung tại [api-conventions.md](../api-conventions.md),
   "message": "Làm mới phiên đăng nhập thành công",
   "data": {
     "accessToken": "<new_jwt_access_token>",
-    "refreshToken": "<new_refresh_token>",
     "expiresInSeconds": 900
   }
 }
 ```
 
-**Bảng mã lỗi:** `400` (thiếu token), `401` (`REFRESH_TOKEN_INVALID` hoặc `REFRESH_TOKEN_EXPIRED`), `403` (`ACCOUNT_LOCKED` nếu tài khoản đã bị khóa).
+**Bảng mã lỗi:** `401` (`REFRESH_TOKEN_INVALID` khi thiếu cookie hoặc token sai, `REFRESH_TOKEN_EXPIRED`), `403` (`ACCOUNT_LOCKED` nếu tài khoản đã bị khóa). Cả hai trường hợp đều xóa cookie.
 
 ---
 
 ## POST /api/auth/logout
 
 - **Quyền:** Đã đăng nhập (`CUSTOMER`, `SELLER`, `ADMIN`)
-- **Mục tiêu:** Thu hồi `RefreshToken` hiện tại (hoặc toàn bộ phiên của user) và ngắt toàn bộ socket trong room `user:<userId>`.
+- **Mục tiêu:** Thu hồi `RefreshToken` hiện tại (hoặc toàn bộ phiên của user), xóa cookie và ngắt toàn bộ socket trong room `user:<userId>`.
 
-**Request Body:**
-
-```json
-{
-  "refreshToken": "<refresh_token>"
-}
-```
+**Request Body:** không có. Refresh Token đọc từ cookie `rendvyn_refresh_token`.
 
 **Response thành công (`200`):**
 

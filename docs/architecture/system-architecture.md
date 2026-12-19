@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 
 # Kiến trúc hệ thống
@@ -218,8 +218,8 @@ sequenceDiagram
 ## 5. Xác thực và phân quyền
 
 - **Cơ chế Token & OTP (cấu hình qua biến môi trường):**
-  - **Access Token (JWT):** thời hạn **`15 phút`**, gửi qua header `Authorization: Bearer <token>`, chứa `sub` (`userId`), danh sách `roles` và `tokenVersion`.
-  - **Refresh Token:** thời hạn **`7 ngày`**, lưu dạng **hash** trong bảng `RefreshToken` kèm cơ chế **xoay vòng (rotation)** khi làm mới và thu hồi toàn bộ khi đăng xuất hoặc bị khóa tài khoản.
+  - **Access Token (JWT):** thời hạn **`15 phút`**, gửi qua header `Authorization: Bearer <token>`, FE chỉ giữ trong bộ nhớ, chứa `sub` (`userId`), danh sách `roles` và `tokenVersion`.
+  - **Refresh Token:** thời hạn **`7 ngày`**, lưu dạng **hash** trong bảng `RefreshToken` kèm cơ chế **xoay vòng (rotation)** khi làm mới và thu hồi toàn bộ khi đăng xuất hoặc bị khóa tài khoản. Phía trình duyệt chỉ nằm trong cookie `httpOnly`, FE không đọc được; REST API đi qua `/api/*` trên domain FE, Next.js `rewrites` chuyển tiếp sang BE ([ADR-0014](../dev-logs/adr/0014-refresh-token-httponly-cookie.md)).
   - **OTP Email:** thời hạn **`5 phút`** cho xác minh email và quên mật khẩu; lưu dạng **hash** trong `OtpCode`, giới hạn số lần gửi lại và số lần nhập sai bằng `@nestjs/throttler`.
 - **Kiểm tra 3 lớp trên Backend:**
   1. `JwtAuthGuard`: xác thực Access Token và kiểm tra tài khoản đang `UserStatus = ACTIVE` (nếu `LOCKED` từ chối `403 ACCOUNT_LOCKED` theo `BR-AUTH-03`).
@@ -245,6 +245,7 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | **Stripe Test Mode** | Thanh toán trực tuyến Sandbox, webhook, hoàn tiền toàn phần/một phần | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Giao dịch giữ `PENDING`/`FAILED`, không trừ `totalStock`, cho phép thanh toán lại hoặc chuyển sang `COD`; dùng lớp mock trong Jest |
 | **Cloudinary** | Lưu ảnh công khai Phase 1 (sản phẩm, biến thể, đánh giá, logo/ảnh bìa công khai của shop; `<= 5 MB/ảnh`, JPEG/PNG/WebP; tài liệu xác minh shop và bằng chứng trả hàng/tranh chấp đi qua kho riêng tư `PrivateFile`) | `STORAGE_DRIVER`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Trả `502`/`503` kèm thông báo thử lại, không làm hỏng bản ghi chính; dùng `STORAGE_DRIVER=local` khi dev offline hoặc mock trong test |
+| **Cloudflare R2 (S3-compatible)** | Tách 2 bucket theo [ADR-0013](../dev-logs/adr/0013-3d-model-and-private-storage.md): bucket `public` lưu mô hình `.glb`/`.gltf` đã duyệt; bucket `private` lưu `PrivateFile` (cấp Presigned URL ngắn hạn) và prefix `scan-images/` (Lifecycle TTL `24h`, đồng bộ `PURGED` qua cron) | `STORAGE_DRIVER`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BUCKET`, `R2_PRIVATE_BUCKET`, `R2_PUBLIC_URL`, `R2_PRESIGNED_URL_TTL_SECONDS` | Trả `502`/`503` kèm thông báo thử lại; dùng `STORAGE_DRIVER=local` khi dev offline hoặc mock trong Jest |
 | **Email (`Mailpit` / `Resend` hoặc `Brevo`)** | Gửi OTP xác minh/quên mật khẩu và email thông báo vận hành | `MAIL_DRIVER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_API_KEY`, `MAIL_FROM` | Gửi OTP lỗi trả `503` báo gửi lại; email thông báo chạy qua `EventBus` ngoài transaction nên không làm lỗi đơn hàng |
 | **AI Provider (`AiModule`)** | Gợi ý bố trí & sản phẩm thay thế theo ngân sách; tìm kiếm/tái dựng Phase 2–3 | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS` | Áp timeout chặt và fallback; **không** làm gián đoạn duyệt hàng, giỏ hàng, thanh toán và thiết kế thủ công (`BR-AI-05`) |
 | **Redis (tùy chọn)** | Rate limit, cache tìm kiếm/sản phẩm, dự phòng queue BullMQ Phase 3 | `REDIS_URL` | Khi `REDIS_URL` trống hoặc mất kết nối, tự fallback sang bộ nhớ cục bộ (in-memory) và bỏ qua cache |
@@ -268,5 +269,5 @@ sequenceDiagram
 
 ## Chưa chốt
 
-- **Hạng mục kỹ thuật chưa chốt kế thừa từ `STACK.md`:** Thư viện 3D FE (`shadcn/ui` đã chốt cho UI); lưu trữ file 3D `.glb`/`.gltf` & ảnh quét phòng tạm TTL (Phase 2/3); nhà cung cấp AI cụ thể & cơ chế tìm kiếm bằng hình ảnh (`pgvector`); chọn giữa Supabase vs Neon và Resend vs Brevo khi deploy.
+- **Hạng mục kỹ thuật chưa chốt kế thừa từ `STACK.md`:** Nhà cung cấp AI cụ thể & cơ chế tìm kiếm bằng hình ảnh (`pgvector`); chọn giữa Supabase vs Neon và Resend vs Brevo khi deploy. *(Thư viện 3D FE và lưu trữ Cloudflare R2 đã chốt ở [ADR-0012](../dev-logs/adr/0012-frontend-3d-library.md) và [ADR-0013](../dev-logs/adr/0013-3d-model-and-private-storage.md).)*
 - **Chi tiết Phase 3 (tái dựng ảnh 3D):** Quy trình gọi hàng đợi BullMQ (Redis) nếu tác vụ AI tái dựng ảnh vượt ngưỡng thời gian request HTTP thông thường sẽ chốt trước khi triển khai Phase 3.
