@@ -30,8 +30,34 @@ const INITIAL_STATE: AuthState = {
 };
 
 let state = INITIAL_STATE;
+// Tăng mỗi khi phiên bắt đầu hoặc kết thúc để bỏ kết quả refresh/getMe cũ (CWE-613).
+let sessionVersion = 0;
 const stateListeners = new Set<() => void>();
 const endListeners = new Set<(event: SessionEndEvent) => void>();
+
+function readSessionFlag() {
+  try {
+    return localStorage.getItem(SESSION_FLAG_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function writeSessionFlag() {
+  try {
+    localStorage.setItem(SESSION_FLAG_KEY, '1');
+  } catch {
+    // Bỏ qua khi trình duyệt chặn localStorage (Private Mode / iframe).
+  }
+}
+
+function clearSessionFlag() {
+  try {
+    localStorage.removeItem(SESSION_FLAG_KEY);
+  } catch {
+    // Bỏ qua khi trình duyệt chặn localStorage.
+  }
+}
 
 function setState(patch: Partial<AuthState>) {
   state = { ...state, ...patch };
@@ -42,6 +68,7 @@ function setState(patch: Partial<AuthState>) {
 export const authSession = {
   getState: () => state,
   getServerState: () => INITIAL_STATE,
+  getVersion: () => sessionVersion,
 
   subscribe(listener: () => void) {
     stateListeners.add(listener);
@@ -57,7 +84,7 @@ export const authSession = {
     };
   },
 
-  hasFlag: () => localStorage.getItem(SESSION_FLAG_KEY) !== null,
+  hasFlag: () => readSessionFlag(),
 
   setAccessToken: (accessToken: string) => setState({ accessToken }),
 
@@ -67,10 +94,14 @@ export const authSession = {
 
   setRestoreError: (error: unknown) => setState({ status: 'error', error }),
 
-  setGuest: () => setState({ ...INITIAL_STATE, status: 'guest' }),
+  setGuest: () => {
+    sessionVersion += 1;
+    setState({ ...INITIAL_STATE, status: 'guest' });
+  },
 
   start(user: CurrentUser, accessToken: string) {
-    localStorage.setItem(SESSION_FLAG_KEY, '1');
+    sessionVersion += 1;
+    writeSessionFlag();
     setState({
       status: 'authenticated',
       user,
@@ -82,7 +113,8 @@ export const authSession = {
 
   end(reason: SessionEndReason, message?: string) {
     if (state.status === 'guest') return;
-    localStorage.removeItem(SESSION_FLAG_KEY);
+    sessionVersion += 1;
+    clearSessionFlag();
     setState({ ...INITIAL_STATE, status: 'guest', endReason: reason });
     endListeners.forEach((listener) => listener({ reason, message }));
   },

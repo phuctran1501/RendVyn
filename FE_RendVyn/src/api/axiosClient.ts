@@ -20,20 +20,24 @@ const REFRESH_LOCK = 'rendvyn-auth-refresh';
 const baseURL = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 
 /** Trả thẳng body `{ success, message, data }`, khai báo kiểu: `axiosClient.get<never, ApiResponse<T>>()`. */
-export const axiosClient = axios.create({ baseURL });
+export const axiosClient = axios.create({ baseURL, withCredentials: true });
 
 // Không qua interceptor để 401 của chính request refresh không gọi refresh lần nữa.
-const refreshClient = axios.create({ baseURL });
+const refreshClient = axios.create({ baseURL, withCredentials: true });
 
 async function requestAccessToken() {
   const tokenBefore = authSession.getState().accessToken;
+  const versionBefore = authSession.getVersion();
   try {
     const response =
       await refreshClient.post<ApiResponse<{ accessToken: string }>>(
         '/auth/refresh',
       );
-    // Phiên đã đổi hoặc kết thúc trong lúc chờ: bỏ kết quả này.
-    if (authSession.getState().accessToken !== tokenBefore) {
+    // Phiên đã đổi hoặc kết thúc (vd: tab khác đăng xuất) trong lúc chờ: bỏ kết quả này.
+    if (
+      authSession.getVersion() !== versionBefore ||
+      authSession.getState().accessToken !== tokenBefore
+    ) {
       throw new Error('Phiên đăng nhập đã thay đổi');
     }
     const { accessToken } = response.data.data;

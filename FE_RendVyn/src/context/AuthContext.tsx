@@ -46,11 +46,14 @@ async function restoreSession() {
     return;
   }
   authSession.setRestoring();
+  const versionBefore = authSession.getVersion();
   try {
     await refreshAccessToken();
     const { data: user } = await authApi.getMe();
     const { accessToken } = authSession.getState();
-    if (accessToken) authSession.start(user, accessToken);
+    if (accessToken && authSession.getVersion() === versionBefore) {
+      authSession.start(user, accessToken);
+    }
   } catch (error) {
     // Hết phiên hoặc bị khóa thì axiosClient đã kết thúc phiên. Còn lại là lỗi mạng hoặc máy chủ.
     if (authSession.getState().status === 'loading') {
@@ -60,8 +63,12 @@ async function restoreSession() {
 }
 
 async function refreshUser() {
+  const versionBefore = authSession.getVersion();
   const { data: user } = await authApi.getMe();
-  if (authSession.getState().status === 'authenticated') {
+  if (
+    authSession.getVersion() === versionBefore &&
+    authSession.getState().status === 'authenticated'
+  ) {
     authSession.setUser(user);
   }
 }
@@ -118,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (logoutError) {
       // Phiên đã kết thúc (401, bị khóa) coi như xong. Lỗi mạng thì cookie vẫn còn, phải báo để thử lại.
       if (authSession.getState().status !== 'guest') throw logoutError;
+      router.replace(ROUTES.LOGIN);
       return;
     }
     authSession.end('logout');

@@ -65,7 +65,7 @@ function ToastItem({
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="pointer-events-auto flex items-center gap-3 rounded-card border border-line bg-white py-1 pr-1 pl-4 shadow-card-hover"
+      className="pointer-events-auto flex items-center gap-3 rounded-card border border-line bg-white py-1 pr-1 pl-4 shadow-raised"
     >
       <Icon
         aria-hidden
