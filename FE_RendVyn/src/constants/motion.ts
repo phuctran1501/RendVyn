@@ -2,7 +2,7 @@ import type { Variants } from 'framer-motion';
 
 // Preset khớp mục 10 trong DESIGN_SYSTEM.md, thời lượng tính bằng giây.
 // Component dùng qua hook useMotionPreset để tôn trọng chế độ giảm chuyển động.
-// Preset scene chạy theo vị trí cuộn, dựng cùng trang chủ.
+// Preset scene chạy theo vị trí cuộn nên không có thời lượng, xem SCENE_RANGE.
 export const MOTION_DURATION = {
   fade: 0.15,
   lift: 0.2,
@@ -52,3 +52,6 @@ export const REDUCED_MOTION_PRESETS: Record<MotionPreset, Variants> = {
   added: MOTION_PRESETS.fade,
   reveal: { hidden: {}, visible: {} },
 };
+
+/** Preset scene: cảnh ở hero phóng nhẹ khi cuộn từ đầu tới hết khối. Giảm chuyển động thì đứng yên. */
+export const SCENE_RANGE = { progress: [0, 1], scale: [1, 1.08] };
