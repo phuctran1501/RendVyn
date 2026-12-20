@@ -1,0 +1,43 @@
+# Cron định kỳ cho Backend trên Render (đánh thức, kiểm tra sống và chạy 4 job nội bộ).
+# Đặt biến repo BE_PRODUCTION_URL (hoặc STAGING). 4 job /api/internal/jobs/* chỉ bật khi đặt
+# biến repo ENABLE_INTERNAL_JOBS=true và secret CRON_SECRET khớp với Render.
+name: Cron
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cron-production
+  cancel-in-progress: false
+
+jobs:
+  cron:
+    name: Kiểm tra sức khỏe & chạy job nội bộ
+    if: vars.BE_PRODUCTION_URL != '' || vars.STAGING != ''
+    runs-on: ubuntu-latest
+    env:
+      BE_URL: ${{ vars.BE_PRODUCTION_URL || vars.STAGING }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      ENABLE_INTERNAL_JOBS: ${{ vars.ENABLE_INTERNAL_JOBS }}
+    steps:
+      - name: Đánh thức & kiểm tra sức khỏe BE
+        run: |
+          curl --fail --silent --show-error --max-time 60 "$BE_URL/api/health"
+          echo ""
+
+      - name: Chạy các job nội bộ (bật sau khi hoàn thành module scheduler)
+        if: env.ENABLE_INTERNAL_JOBS == 'true' && env.CRON_SECRET != ''
+        run: |
+          for job in orders-autocomplete orders-sla-timeout payments-expire scan-images-purge; do
+            echo "Gọi POST /api/internal/jobs/$job"
+            curl --fail --silent --show-error --max-time 60 \
+              -X POST \
+              -H "x-cron-secret: $CRON_SECRET" \
+              "$BE_URL/api/internal/jobs/$job"
+            echo ""
+          done
