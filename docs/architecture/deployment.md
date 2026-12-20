@@ -1,19 +1,20 @@
 ---
 status: approved
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 # Triển khai
 
-Nơi chạy từng phần của hệ thống, biến môi trường theo môi trường và cách deploy theo [STACK.md](../../STACK.md). RENDVYN dùng **Vercel** cho Frontend (`FE_RendVyn/`, Next.js), **Render** cho Backend (`BE_RendVyn/`, NestJS) và **PostgreSQL** (Docker local khi dev/test; Supabase hoặc Neon khi deploy), quản lý gói bằng `pnpm`.
+Nơi chạy từng phần của hệ thống, biến môi trường theo môi trường và cách deploy theo [STACK.md](../../STACK.md). RENDVYN dùng **Vercel** cho Frontend (`FE_RendVyn/`, Next.js), **Render** cho Backend (`BE_RendVyn/`, NestJS) và **PostgreSQL** (Docker local khi dev/test; **Supabase** khi deploy), quản lý gói bằng `pnpm`.
 
 ## 1. Môi trường
 
 | Môi trường | FE (`FE_RendVyn/`) | BE (`BE_RendVyn/`) | CSDL & Cache | URL | Deploy khi |
 | --- | --- | --- | --- | --- | --- |
 | **Local** | `pnpm dev` (Next.js) | `pnpm start:dev` (NestJS) | PostgreSQL + test DB riêng + Redis (tùy chọn) + Mailpit qua Docker Compose | `http://localhost:3000` (FE), `http://localhost:4000` (BE) | Chạy tay |
-| **Preview** | Vercel Preview qua `.github/workflows/preview.yml` | Không tạo bản preview riêng; trỏ tới BE staging/production ghi ở mục 5 | Theo BE mục tiêu | Tự sinh và comment vào PR | Mở hoặc đẩy commit lên PR |
-| **Production** | Vercel (`FE_RendVyn`) | Render Web Service (`BE_RendVyn`) | PostgreSQL (Supabase hoặc Neon) + Redis tùy chọn | _Chưa deploy_ | Đẩy/merge lên `main` |
+| **Preview** | Vercel Preview (Vercel Git Integration tự gắn cho từng nhánh/PR) | Trỏ tới BE staging/production qua `API_PROXY_TARGET` | Supabase | Tự sinh cho từng nhánh/PR trên GitHub Deployments | Mở hoặc đẩy commit lên nhánh/PR |
+| **Staging** | — | Render Web Service (`BE_RendVyn`) | Supabase | `https://rendvyn.onrender.com` | Đẩy/merge lên `develop` (gắn GitHub Deployments) |
+| **Production** | Vercel (`FE_RendVyn`) | Render Web Service (`BE_RendVyn`) | Supabase | FE: `https://rend-vyn.vercel.app`, BE: `https://rendvyn.onrender.com` | Đẩy/merge lên `main` |
 
 ## 2. Biến môi trường
 
@@ -75,21 +76,25 @@ Nơi chạy từng phần của hệ thống, biến môi trường theo môi tr
   2. **Build Command:** `pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm build`.
   3. **Start Command:** `node dist/main.js`.
   4. Khai báo đầy đủ biến môi trường ở mục 2.3 trên Render Environment (không bật `prisma migrate deploy` tự động trong lệnh build; chỉ DB Lead chạy migration tay kèm snapshot trước khi deploy theo [database-design.md](../database/database-design.md)).
-- **Cron chống ngủ trên Render free:**
-  - Thiết lập GitHub Actions scheduled workflow dùng `CRON_SECRET` gọi `POST /api/internal/jobs/orders-autocomplete`, `/payments-expire`, và `/scan-images-purge`.
+- **Cron chống ngủ & chạy job nội bộ (`.github/workflows/cron.yml`):**
+  - Chạy định kỳ mỗi giờ (`0 * * * *`) gọi `GET $BE_PRODUCTION_URL/api/health` để đánh thức và kiểm tra sức khỏe BE trên Render.
+  - Khi module `scheduler` (`T-25`) hoàn thành, đặt biến repo `ENABLE_INTERNAL_JOBS=true` và secret `CRON_SECRET` để workflow gọi thêm 4 endpoint `POST /api/internal/jobs/orders-autocomplete`, `/orders-sla-timeout`, `/payments-expire`, `/scan-images-purge`.
 
 ## 4. Hiện link trên GitHub
 
-`.github/workflows/deployments.yml` gắn môi trường `Production` vào mục **Deployments** của repo sau mỗi lần push lên `main`.
+`.github/workflows/deployments.yml` gắn hai môi trường `Production` (khi push lên `main`) và `Staging` (khi push lên `develop`) vào mục **Deployments** của repo trên GitHub.
 
-- Đặt biến repo `PRODUCTION_URL` ở **Settings > Secrets and variables > Actions > Variables**. Chưa đặt thì workflow bỏ qua.
+- Đặt biến repo ở **Settings > Secrets and variables > Actions > Variables**:
+  - `PRODUCTION` = `https://rend-vyn.vercel.app`
+  - `STAGING` = `https://rendvyn.onrender.com`
+  - `BE_PRODUCTION_URL` = `https://rendvyn.onrender.com` (dùng cho `cron.yml`)
 - Chỉ cần secret `RENDER_DEPLOY_HOOK` khi đã tắt tự động deploy trên Render và muốn GitHub kích hoạt deploy.
 
-## 5. Preview cho PR
+## 5. Preview cho nhánh và PR
 
-`.github/workflows/preview.yml` deploy FE lên Vercel cho mỗi PR, gắn môi trường `Preview` vào mục **Deployments** và comment link vào PR. Mỗi lần đẩy commit, comment cũ được sửa lại thay vì thêm comment mới. BE không có bản preview riêng.
+Dự án đang dùng **Vercel Git Integration** mặc định để tự động tạo và gắn môi trường **`Preview`** cho từng nhánh/PR vào mục **Deployments** của GitHub (không cần đặt 3 secret `VERCEL_*`).
 
-**Bật lên:**
+Chỉ chuyển sang `.github/workflows/preview.yml` khi muốn GitHub Actions tự comment link preview vào PR:
 
 1. Nối repo vào Vercel như mục 3, Root Directory là `FE_RendVyn`.
 2. Tắt tự tạo preview của Vercel để không deploy hai lần: **Project Settings > Git > Ignored Build Step**, chọn Custom, nhập `if [ "$VERCEL_ENV" = "preview" ]; then exit 0; else exit 1; fi`. Production trên `main` vẫn tự deploy như cũ.
@@ -116,6 +121,4 @@ Chưa đặt đủ 3 secret thì workflow bỏ qua, không báo lỗi. PR từ r
 
 ## Chưa chốt
 
-- Lựa chọn cuối cùng cho DB production (**Supabase** vs **Neon**) và dịch vụ Email HTTP API (**Resend** vs **Brevo**).
-- Tên miền production thực tế (chỉ điền sau khi đã tạo service trên Vercel và Render).
-- Chu kỳ chạy cụ thể của GitHub Actions scheduled workflow (`CRON_SECRET`).
+- Lựa chọn dịch vụ Email HTTP API (**Resend** vs **Brevo**) cho module `mail` (`T-07`).

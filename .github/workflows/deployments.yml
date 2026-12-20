@@ -1,11 +1,11 @@
-# Gắn môi trường Production vào mục Deployments của repo trên GitHub.
-# Không đoán URL: chỉ chạy khi đã đặt biến repo PRODUCTION_URL.
+# Gắn môi trường Production và Staging vào mục Deployments của repo trên GitHub.
+# Môi trường Preview do Vercel Git Integration tự gắn cho từng nhánh/PR.
 # Hướng dẫn ở docs/architecture/deployment.md mục 4.
 name: Deployments
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
@@ -15,11 +15,11 @@ permissions:
 jobs:
   production:
     name: Production
-    if: vars.PRODUCTION_URL != ''
+    if: (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main') && vars.PRODUCTION != ''
     runs-on: ubuntu-latest
     environment:
       name: Production
-      url: ${{ vars.PRODUCTION_URL }}
+      url: ${{ vars.PRODUCTION }}
     env:
       RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
@@ -29,4 +29,15 @@ jobs:
         run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK" > /dev/null
 
       - name: Ghi lại URL
-        run: echo "Production tại ${{ vars.PRODUCTION_URL }}"
+        run: echo "Production tại ${{ vars.PRODUCTION }}"
+
+  staging:
+    name: Staging
+    if: (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop') && vars.STAGING != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: Staging
+      url: ${{ vars.STAGING }}
+    steps:
+      - name: Ghi lại URL
+        run: echo "Staging tại ${{ vars.STAGING }}"
