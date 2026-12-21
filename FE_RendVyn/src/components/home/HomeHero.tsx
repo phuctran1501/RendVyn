@@ -1,95 +1,106 @@
 'use client';
 
-import {
-  motion,
-  useScroll,
-  useTransform,
-  type MotionStyle,
-} from 'framer-motion';
-import { ArrowRight, Box, Layers } from 'lucide-react';
-import Link from 'next/link';
+import { useReducedMotion } from 'framer-motion';
 import { useRef } from 'react';
-import { HeroRoomScene } from '@/components/home/HeroRoomScene';
-import { Button } from '@/components/ui/button';
+import { HeroCopy } from '@/components/home/hero/HeroCopy';
+import { HeroSceneCopy } from '@/components/home/hero/HeroSceneCopy';
+import { HeroScrollHint } from '@/components/home/hero/HeroScrollHint';
+import { FloorPlanScene } from '@/components/home/hero/FloorPlanScene';
+import { HeroPalettePicker } from '@/components/home/hero/HeroPalettePicker';
+import { HeroRoomStage } from '@/components/home/hero/HeroRoomStage';
+import { HeroRuler } from '@/components/home/hero/HeroRuler';
+import { HeroShopPanel } from '@/components/home/hero/HeroShopPanel';
+import { HeroSkipButton } from '@/components/home/hero/HeroSkipButton';
+import { HeroStaticScenes } from '@/components/home/hero/HeroStaticScenes';
+import { useHeroPalette } from '@/components/home/hero/useHeroPalette';
+import { useHeroParallax } from '@/components/home/hero/useHeroParallax';
+import { useHeroProgress } from '@/components/home/hero/useHeroProgress';
+import { useShopSelection } from '@/components/home/hero/useShopSelection';
+import { useIntroStart } from '@/components/home/hero/useIntroStart';
 import {
-  HERO_HEADER_PX,
-  HERO_SCROLL,
-  HERO_STAGE_FIT_CLASS,
-  HOME_PRODUCTS_ID,
-} from '@/constants/home';
-import { ROUTES } from '@/constants/routes';
+  HERO_COPY_BOX_CLASS,
+  HERO_ROOM_BOX_CLASS,
+} from '@/components/home/hero/layout-classes';
+import { HERO_FRAME_CLASS } from '@/constants/home';
+import { cn } from '@/lib/utils';
 
 /**
- * Desktop: section cao, khung sticky dưới header giữ cảnh phòng, tiến độ cuộn dựng đồ vào phòng.
- * Điện thoại hoặc giảm chuyển động: ảnh tĩnh rồi tới chữ, không ghim (chọn nhánh bằng CSS).
+ * Đoạn mở đầu trang chủ: section cao, khung sticky dưới header, tiến độ p dựng từng cảnh.
+ * Gồm 6 cảnh. Bản động và bản tĩnh đều có trong HTML, CSS chọn bản theo giảm chuyển động
+ * (tránh lệch hydration); hook useReducedMotion chỉ dùng để tắt vòng lặp khung hình.
  */
 export function HomeHero() {
+  const reduced = Boolean(useReducedMotion());
   const sectionRef = useRef<HTMLElement>(null);
-  // Tiến độ 0 khi khung bắt đầu dính, 1 khi khung hết dính.
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: [`start ${HERO_HEADER_PX}px`, 'end end'],
-  });
-  const textOpacity = useTransform(
-    scrollYProgress,
-    HERO_SCROLL.textFade,
-    [1, 0],
-  );
-  // Chữ mờ hẳn thì không nhận focus hay click, cuộn ngược lại thì dùng được.
-  const textVisibility = useTransform(scrollYProgress, (value) =>
-    value >= HERO_SCROLL.textFade[1] ? 'hidden' : 'visible',
-  );
-
-  const textVars = {
-    '--hero-text-o': textOpacity,
-    '--hero-text-v': textVisibility,
-  } as MotionStyle;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const { p, scrollToP } = useHeroProgress(sectionRef, frameRef, !reduced);
+  const parallax = useHeroParallax(p, !reduced);
+  const { started, onImageLoad } = useIntroStart();
+  const { palette, select } = useHeroPalette(p);
+  const { active, point } = useShopSelection(p);
 
   return (
     <section
       ref={sectionRef}
-      className="border-b border-line bg-white motion-safe:lg:h-[280svh]"
+      aria-label="Giới thiệu RENDVYN"
+      className="h-auto border-b border-line bg-surface motion-safe:h-[760vh] motion-safe:max-[900px]:h-[560vh]"
     >
-      {/* Giá trị 61px và 122px khớp HERO_HEADER_PX. */}
-      <div className="relative motion-safe:lg:sticky motion-safe:lg:top-[61px] motion-safe:lg:h-[calc(100svh-61px)] motion-safe:lg:overflow-clip">
-        <HeroRoomScene progress={scrollYProgress} />
-        <div className="motion-safe:lg:absolute motion-safe:lg:inset-0">
-          <div className={HERO_STAGE_FIT_CLASS}>
-            <motion.div
-              style={textVars}
-              className="mx-auto flex w-full max-w-7xl flex-col items-start gap-4 px-4 py-4 md:gap-6 md:px-6 md:py-8 lg:px-8 motion-safe:lg:absolute motion-safe:lg:top-[21%] motion-safe:lg:left-[max(26%,calc(50%-50vw+2rem))] motion-safe:lg:mx-0 motion-safe:lg:w-[min(36rem,calc(100vw-4rem))] motion-safe:lg:gap-4 motion-safe:lg:max-w-none motion-safe:lg:p-0 motion-safe:lg:opacity-(--hero-text-o) motion-safe:lg:[visibility:var(--hero-text-v)]"
-            >
-              <h1 className="text-display text-balance text-ink-strong">
-                Đo vừa phòng rồi mới mua
-              </h1>
-              <p className="max-w-prose text-ink">
-                Nội thất từ nhiều cửa hàng, món nào cũng ghi rõ kích thước. Xem
-                thử trong phòng 3D, hoặc mua ngay như bình thường.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Button asChild>
-                  <Link href={ROUTES.SAMPLE_ROOMS}>
-                    <Box aria-hidden strokeWidth={1.5} />
-                    Khám phá không gian 3D mẫu
-                  </Link>
-                </Button>
-                <Button asChild variant="secondary">
-                  {/* Khách chưa đăng nhập được guard của /rooms dẫn sang trang đăng nhập. */}
-                  <Link href={ROUTES.ROOMS}>
-                    <Layers aria-hidden strokeWidth={1.5} />
-                    Tạo phòng 3D của tôi
-                  </Link>
-                </Button>
-              </div>
-              <a
-                href={`#${HOME_PRODUCTS_ID}`}
-                className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 motion-safe:lg:text-ink-strong hover:underline focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:outline-none"
-              >
-                Bỏ qua, xem sản phẩm
-                <ArrowRight aria-hidden strokeWidth={1.5} className="size-4" />
-              </a>
-            </motion.div>
+      <div
+        ref={frameRef}
+        className={cn(
+          HERO_FRAME_CLASS,
+          'overflow-clip',
+          // Bố cục cột mặt bằng và cột shop của cảnh 5 (FloorPlanScene, HeroShopPanel dùng chung).
+          '[--hero-gap:clamp(2rem,4vw,5rem)] [--hero-panel:clamp(22rem,36vw,38rem)]',
+        )}
+      >
+        <div
+          role="img"
+          data-hero-room
+          aria-label="Phòng khách trống đón nắng sớm. Cuộn xuống để xem đồ nội thất vào chỗ"
+          className={cn(
+            HERO_ROOM_BOX_CLASS,
+            'motion-reduce:hidden',
+            // Nền tối chỉ để khỏi nháy trắng trước khi ảnh tối tải xong; về sau là nền sáng để cảnh 4 ngả phòng không lộ mảng tối.
+            started ? 'bg-page' : 'bg-primary-950',
+          )}
+        >
+          <div>
+            <HeroRoomStage
+              p={p}
+              parallax={parallax}
+              started={started}
+              palette={palette}
+              onDarkLoad={onImageLoad}
+            />
+            <FloorPlanScene p={p} parallax={parallax} active={active} />
           </div>
+        </div>
+        <div className={cn(HERO_COPY_BOX_CLASS, 'motion-reduce:hidden')}>
+          <HeroCopy p={p} parallax={parallax} started={started} />
+        </div>
+        <div className="motion-reduce:hidden">
+          <HeroSceneCopy p={p} parallax={parallax} />
+          <HeroPalettePicker
+            p={p}
+            parallax={parallax}
+            palette={palette}
+            onSelect={select}
+          />
+          <HeroShopPanel
+            p={p}
+            parallax={parallax}
+            active={active}
+            onPoint={point}
+          />
+          <HeroScrollHint p={p} started={started} />
+        </div>
+        <HeroStaticScenes />
+        <div className="motion-reduce:hidden">
+          <HeroRuler p={p} onSelect={scrollToP} />
+        </div>
+        <div className="motion-reduce:hidden">
+          <HeroSkipButton p={p} />
         </div>
       </div>
     </section>

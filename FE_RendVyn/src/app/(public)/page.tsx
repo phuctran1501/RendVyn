@@ -2,16 +2,15 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import {
-  FeaturedCategories,
-  FeaturedCategoriesSkeleton,
-} from '@/components/home/FeaturedCategories';
-import {
   FeaturedProducts,
   FeaturedProductsSkeleton,
 } from '@/components/home/FeaturedProducts';
+import { HomeChatButton } from '@/components/home/HomeChatButton';
+import { HomeBuyingQuestions } from '@/components/home/HomeBuyingQuestions';
+import { HomeRoomFitCta } from '@/components/home/HomeRoomFitCta';
 import { HomeHero } from '@/components/home/HomeHero';
 import { Reveal } from '@/components/home/Reveal';
-import { SpatialIntro } from '@/components/home/SpatialIntro';
+import { RoomFitDialog } from '@/components/home/RoomFitDialog';
 import { CONTAINER_CLASS } from '@/components/layout/styles';
 import { Button } from '@/components/ui/button';
 import { HOME_PRODUCTS_ID } from '@/constants/home';
@@ -22,24 +21,13 @@ export default function HomePage() {
   return (
     <>
       <HomeHero />
-      <section
-        aria-labelledby="home-categories"
-        className={cn(CONTAINER_CLASS, 'flex flex-col gap-4 py-12')}
-      >
-        <h2 id="home-categories" className="text-headline text-ink-strong">
-          Danh mục nổi bật
-        </h2>
-        <Suspense fallback={<FeaturedCategoriesSkeleton />}>
-          <FeaturedCategories />
-        </Suspense>
-      </section>
-      {/* scroll-mt chừa chỗ cho header dính, trên điện thoại header cao hai hàng. */}
+      {/* scroll-mt chừa chỗ cho header nổi. */}
       <section
         id={HOME_PRODUCTS_ID}
         aria-labelledby="home-products"
         className={cn(
           CONTAINER_CLASS,
-          'flex scroll-mt-32 flex-col gap-4 pb-12 md:scroll-mt-20',
+          'flex scroll-mt-24 flex-col gap-4 pt-16 pb-12 md:pt-24',
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -58,8 +46,13 @@ export default function HomePage() {
         </Suspense>
       </section>
       <Reveal>
-        <SpatialIntro />
+        <HomeBuyingQuestions />
       </Reveal>
+      <Reveal>
+        <HomeRoomFitCta />
+      </Reveal>
+      <RoomFitDialog />
+      <HomeChatButton />
     </>
   );
 }

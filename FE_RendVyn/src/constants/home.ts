@@ -1,136 +1,92 @@
+import { ROOM_IMAGES } from '@/constants/home-images';
+import type { HeroPaletteId } from '@/constants/home-palette';
+
 /** Đích của nút "Bỏ qua" ở hero trang chủ. */
 export const HOME_PRODUCTS_ID = 'san-pham-noi-bat';
 
-// TODO: nạp cảnh 3D mẫu đè lên cảnh ảnh này khi có trình xem 3D (T-34).
+/**
+ * Khung sticky của hero phải khớp header nổi và bottom nav (components/layout/FloatingHeader, BottomNav):
+ * header nổi đè lên cảnh nên khung bắt đầu từ mép trên; dưới md chỉ trừ bottom nav cao 4rem + 1px viền (65px).
+ * Đổi chiều cao bottom nav thì sửa chuỗi class dưới đây.
+ */
+export const HERO_FRAME_CLASS =
+  'sticky top-0 h-[calc(100svh-65px-env(safe-area-inset-bottom))] md:h-svh';
 
-const HERO_IMAGE_DIR = '/images/home';
+/** Thời gian chờ tối đa (ms) cho ảnh tối trước khi cảnh 1 tự chạy. */
+export const HERO_IMAGE_WAIT_MS = 1200;
 
-export const HERO_ROOM_IMAGES = {
-  empty: `${HERO_IMAGE_DIR}/room-empty.jpg`,
-  furnished: `${HERO_IMAGE_DIR}/room-furnished.jpg`,
-  width: 2048,
-  height: 1024,
+/** Tiến độ cuộn p của đoạn mở đầu đi từ 0 đến giá trị này. */
+export const HERO_P_MAX = 5;
+
+/** Hệ số làm mượt p mỗi khung hình. */
+export const HERO_P_SMOOTHING = 0.11;
+
+/** Ảnh phẳng phòng đủ đồ theo bảng màu (bản tĩnh khi giảm chuyển động). */
+export const heroFurnishedSrc = (palette: HeroPaletteId) =>
+  ROOM_IMAGES.furnished[palette];
+
+export const HERO_IMAGES = {
+  empty: ROOM_IMAGES.empty,
+  emptyDark: ROOM_IMAGES.emptyDark,
+  furnishedStatic: ROOM_IMAGES.furnished['suong-som'],
 } as const;
 
-/** Hệ toạ độ của "sân khấu" 2:1, mọi vị trí đồ và đường đo tính theo hệ này. */
-export const HERO_STAGE = { width: 1024, height: 512 } as const;
+export interface HeroScene {
+  /** Số hiện trên thước cảnh. */
+  id: number;
+  /** Giá trị p khi cuộn tới cảnh này. */
+  p: number;
+}
 
-/** Chiều cao header dính ở desktop (px). Phải khớp `top-[61px]` và `calc(100svh-61px)` ở HomeHero. */
-export const HERO_HEADER_PX = 61;
+/** Điểm tới của thước cảnh, đúng đặc tả mục 0. */
+export const HERO_SCENES: readonly HeroScene[] = [
+  { id: 1, p: 0 },
+  { id: 2, p: 2 },
+  { id: 3, p: 2.5 },
+  { id: 4, p: 3.75 },
+  { id: 5, p: 4.95 },
+];
 
 /**
- * Sân khấu 2:1 phủ kín khung kiểu cover: rộng bằng max(khung, 2 x chiều cao khung).
- * Chỉ áp ở desktop khi không giảm chuyển động.
+ * Mouse parallax: cả căn phòng nghiêng như một khối 3D theo chuột (yêu cầu của người dùng, thay đặc tả
+ * cũ trượt lệch từng lớp theo độ sâu). mx, my nằm trong -0.5 tới 0.5.
  */
-export const HERO_STAGE_FIT_CLASS =
-  'motion-safe:lg:absolute motion-safe:lg:top-1/2 motion-safe:lg:left-1/2 motion-safe:lg:aspect-[2/1] motion-safe:lg:h-auto motion-safe:lg:w-[max(100%,calc(200svh-122px))] motion-safe:lg:-translate-x-1/2 motion-safe:lg:-translate-y-1/2';
-
-/** Mốc tiến độ cuộn (0 đến 1) của đoạn khung được ghim. */
-export const HERO_SCROLL = {
-  /** Khối chữ mờ đi trước khi thảm xuất hiện. */
-  textFade: [0.08, 0.16] as number[],
-  /** Cảnh phủ ảnh phòng đủ đồ để che vết ghép, rồi giữ nguyên tới hết đoạn ghim. */
-  furnishedFade: [0.88, 0.95] as number[],
-  /** Độ trượt từ trên xuống khi đồ vào chỗ, tính theo chiều cao của chính món đồ. */
-  itemOffset: '-20%',
+export const HERO_PARALLAX = {
+  smoothing: 0.06,
+  /** Góc nghiêng (độ) khi mx hoặc my đạt 1; thực tế tối đa nửa giá trị này. */
+  rotateY: 7,
+  rotateX: 4,
+  perspective: 1400,
+  /** Khung phòng phóng sẵn để khi nghiêng tối đa không lộ mép ảnh. */
+  roomScale: 1.09,
+  /** Chữ cảnh trôi ngược chiều nhẹ: px khi mx hoặc my đạt 1 (tối đa nửa giá trị này). */
+  textShiftX: 14,
+  textShiftY: 6,
+  /** Cảnh 4 và mặt bằng tắt parallax: p bắt đầu tắt, tắt hẳn, bắt đầu bật lại, bật hẳn. */
+  offRange: [3.25, 3.4, 4.45, 4.6],
 } as const;
 
-type Box = readonly [left: number, top: number, width: number, height: number];
+/** Cảnh 1: mốc thời gian chạy tự động (giây) và mốc theo cuộn (p). */
+export const HERO_INTRO = {
+  sunDelay: 0.25,
+  sunDuration: 3,
+  titleStart: 0.5,
+  wordStagger: 0.075,
+  wordDuration: 1.1,
+  descAt: 1.3,
+  actionsAt: 1.5,
+  /** Dòng gợi ý cuộn hiện sau hai nút. */
+  hintAt: 1.9,
+  textFade: [0.62, 0.86] as const,
+  textLift: 44,
+  raysOff: [1.7, 2.2] as const,
+} as const;
 
-export interface HeroItem {
-  id: string;
-  src: string;
-  /** Kích thước ảnh gốc, dùng cho next/image. */
-  size: readonly [width: number, height: number];
-  box: Box;
-  /** Đoạn tiến độ cuộn mà món đồ hiện ra. */
-  range: number[];
-}
-
-export const HERO_ITEMS: readonly HeroItem[] = [
-  {
-    id: 'rug',
-    src: `${HERO_IMAGE_DIR}/rug.png`,
-    size: [1492, 190],
-    box: [151, 356, 746, 95],
-    // Ảnh thảm dính vệt chân sofa ở mép sau nên thảm và sofa phải vào cùng lúc.
-    range: [0.2, 0.32],
-  },
-  {
-    id: 'sofa',
-    src: `${HERO_IMAGE_DIR}/sofa.png`,
-    size: [790, 250],
-    box: [332, 239, 395, 125],
-    range: [0.2, 0.32],
-  },
-  {
-    id: 'plant',
-    src: `${HERO_IMAGE_DIR}/plant.png`,
-    size: [259, 430],
-    box: [196.5, 135, 129.5, 215],
-    range: [0.4, 0.48],
-  },
-  {
-    id: 'armchair',
-    src: `${HERO_IMAGE_DIR}/armchair.png`,
-    size: [334, 280],
-    box: [95, 263, 167, 140],
-    range: [0.5, 0.58],
-  },
-  {
-    id: 'floor-lamp',
-    src: `${HERO_IMAGE_DIR}/floor-lamp.png`,
-    size: [120, 392],
-    box: [737, 157, 60, 196],
-    range: [0.6, 0.67],
-  },
-  {
-    id: 'sideboard',
-    src: `${HERO_IMAGE_DIR}/sideboard.png`,
-    size: [256, 405],
-    box: [896, 190.5, 128, 202.5],
-    range: [0.69, 0.76],
-  },
-  {
-    id: 'round-table',
-    src: `${HERO_IMAGE_DIR}/round-table.png`,
-    size: [392, 266],
-    box: [426, 280, 196, 133],
-    range: [0.78, 0.86],
-  },
-];
-
-export interface HeroDimension {
-  id: string;
-  /** Đường và hai đầu mút, toạ độ hệ HERO_STAGE. */
-  path: string;
-  label: string;
-  /** Tâm nhãn số. */
-  labelAt: number[];
-  /** Độ mờ theo tiến độ cuộn: mốc vào và giá trị tương ứng. */
-  fade: { input: number[]; output: number[] };
-}
-
-export const HERO_DIMENSIONS: readonly HeroDimension[] = [
-  {
-    id: 'wall',
-    path: 'M226 74v10M870 74v10M226 79H870',
-    label: '420 cm',
-    labelAt: [548, 79],
-    fade: { input: [0.14, 0.2], output: [1, 0] },
-  },
-  {
-    id: 'height',
-    path: 'M223 92h10M223 322h10M228 92V322',
-    label: '270 cm',
-    labelAt: [228, 207],
-    fade: { input: [0.14, 0.2], output: [1, 0] },
-  },
-  {
-    id: 'sofa',
-    path: 'M334 222v10M725 222v10M334 227H725',
-    label: '228 cm',
-    labelAt: [529.5, 227],
-    fade: { input: [0.32, 0.38], output: [0, 1] },
-  },
-];
+/** Camera: zoom vào ở cảnh 1, thu về ở cảnh 2, rồi zoom nhẹ cuối cảnh 2 (mỗi đoạn easing vào-ra). */
+export const HERO_CAMERA = {
+  intro: [0, 0.9] as const,
+  introZoom: 1.13,
+  pullBack: [1.2, 1.5] as const,
+  settle: [1.95, 2.2] as const,
+  settleZoom: 1.08,
+} as const;
