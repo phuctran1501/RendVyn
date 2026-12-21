@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { CqrsModule } from '@nestjs/cqrs';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { GlobalExceptionFilter } from './shared/presentation/filters/global-exception.filter';
 import { ResponseInterceptor } from './shared/presentation/interceptors/response.interceptor';
@@ -25,6 +26,7 @@ import { PrismaModule } from './shared/infrastructure/prisma/prisma.module';
       ],
     }),
     PrismaModule,
+    AuthModule,
     HealthModule,
   ],
   providers: [

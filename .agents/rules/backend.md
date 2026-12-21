@@ -64,5 +64,10 @@ Mỗi module trong `BE_RendVyn/src/modules/<module>/` tổ chức thành 4 lớp
 - `BE_RendVyn/src/shared/presentation/filters/global-exception.filter.ts`: Chuẩn hóa lỗi `{ success: false, message, errorCode?, errors? }`, map Prisma `P2002`/`P2025`/`P2003`, log lỗi `500` kèm `requestId` và ẩn stack trace.
 - `BE_RendVyn/src/shared/presentation/pipes/validation-exception.factory.ts`: Chuyển lỗi `class-validator` thành mảng `[{ field, message }]`.
 - `BE_RendVyn/src/shared/presentation/middleware/request-id.middleware.ts`: Đọc/tạo `X-Request-Id` trên mọi HTTP request.
-- `BE_RendVyn/src/app.setup.ts`: Hàm `configureApp(app)` gắn `helmet`, `enableCors`, prefix `/api` và global `ValidationPipe` (dùng chung cho `main.ts` và E2E test).
+- `BE_RendVyn/src/app.setup.ts`: Hàm `configureApp(app)` gắn `helmet`, `cookie-parser`, `trust proxy`, `enableCors`, prefix `/api` và global `ValidationPipe` (dùng chung cho `main.ts` và E2E test).
 - `BE_RendVyn/src/modules/health/presentation/health.controller.ts`: Endpoint `GET /api/health` kiểm tra dịch vụ.
+- `BE_RendVyn/src/shared/domain/`: Enum dùng chung `Role`, `UserStatus`, `OtpPurpose` (khớp `docs/business/enum.md`).
+- `BE_RendVyn/src/shared/presentation/decorators/`: `@Roles(...roles)` và `@CurrentUser(field?)`.
+- `BE_RendVyn/src/shared/presentation/guards/`: `JwtAuthGuard` (xác thực Bearer JWT + kiểm tra `UserStatus === ACTIVE`, trả `403 ACCOUNT_LOCKED`) và `RolesGuard` (kiểm tra vai trò theo `@Roles()`).
+- `BE_RendVyn/src/modules/mail/`: `MailModule` (`@Module` export `MAIL_SENDER`), `IMailSender`, `SmtpMailSender` (Mailpit local qua `nodemailer`), template tập trung tại `domain/mail.templates.ts` và hằng số tại `domain/mail.constants.ts`.
+- `BE_RendVyn/src/modules/auth/`: `AuthModule` (`@Global()`, export `AUTH_REPOSITORY`, `TOKEN_SERVICE`, `JwtAuthGuard`, `RolesGuard`), 8 endpoint `/api/auth/*`, cookie HttpOnly `rendvyn_refresh_token` (`refresh-cookie.helper.ts`), `UserLoggedOutEvent`.
