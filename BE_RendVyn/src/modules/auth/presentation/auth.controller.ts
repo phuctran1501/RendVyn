@@ -68,14 +68,16 @@ import {
 
 const AUTH_THROTTLE_OPTIONS = {
   default: {
-    ttl: Number(
-      process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_TTL_MS] ??
-        AUTH_DEFAULTS.THROTTLE_TTL_MS,
-    ),
-    limit: Number(
-      process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_LIMIT] ??
-        AUTH_DEFAULTS.THROTTLE_LIMIT,
-    ),
+    ttl: () =>
+      Number(
+        process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_TTL_MS] ??
+          AUTH_DEFAULTS.THROTTLE_TTL_MS,
+      ),
+    limit: () =>
+      Number(
+        process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_LIMIT] ??
+          AUTH_DEFAULTS.THROTTLE_LIMIT,
+      ),
   },
 };
 
