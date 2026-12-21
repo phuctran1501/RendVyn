@@ -10,6 +10,8 @@ describe('Health & Global HTTP Pipeline (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
+    process.env.JWT_ACCESS_SECRET ??= 'e2e-health-test-secret';
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })

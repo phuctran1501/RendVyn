@@ -64,10 +64,19 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+      MAIL_HOST: localhost
+      MAIL_PORT: '1025'
+      MAIL_FROM: no-reply@rendvyn.local
+      MAILPIT_API_URL: http://localhost:8025
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4

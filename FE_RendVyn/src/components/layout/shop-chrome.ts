@@ -1,7 +1,7 @@
 import { ROUTES } from '@/constants/routes';
 
 interface ShopChrome {
-  header: 'full' | 'minimal' | 'none';
+  header: 'full' | 'floating' | 'minimal' | 'none';
   hasFooter: boolean;
   hasBottomNav: boolean;
 }
@@ -30,6 +30,9 @@ const isRoomStudio = (pathname: string) =>
   pathname !== ROUTES.ROOM_NEW && /^\/rooms\/[^/]+$/.test(pathname);
 
 export function getShopChrome(pathname: string): ShopChrome {
+  if (pathname === ROUTES.HOME) {
+    return { header: 'floating', hasFooter: true, hasBottomNav: true };
+  }
   if (MINIMAL_ROUTES.includes(pathname)) return MINIMAL_CHROME;
   if (pathname === ROUTES.SAMPLE_ROOMS) {
     return { header: 'full', hasFooter: false, hasBottomNav: false };

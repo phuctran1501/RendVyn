@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-19
+updated: 2026-12-20
 name: "RENDVYN"
 description: "Căn hộ hiện đại, tối giản, hơi lạnh; căn phòng và sản phẩm là nhân vật chính"
 source: "FE_RendVyn/src/assets/styles/theme.css"
@@ -251,6 +251,8 @@ Component nền trong `FE_RendVyn/src/components/ui/`:
 | --- | --- | --- |
 | `Button` | `variant`: `primary`, `secondary`, `danger`; `size`: `default`, `icon`; `isLoading`, `asChild` | Mọi nút bấm |
 | `Input`, `Label` | Thuộc tính HTML chuẩn, `aria-invalid` khi lỗi | Ô nhập trong form |
+| `Select` | Thuộc tính HTML chuẩn của `<select>` | Chọn một giá trị từ danh sách ngắn, ví dụ danh mục, sắp xếp, biến thể |
+| `Textarea` | Thuộc tính HTML chuẩn, `aria-invalid` khi lỗi | Nội dung nhiều dòng, ví dụ phản hồi, lý do báo cáo |
 | `Badge` | `tone`: `success`, `warning`, `danger`, `info`, `neutral` | Huy hiệu trạng thái, tông lấy từ `src/constants/statuses.ts` |
 | `Card` | `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` | Khối nội dung tĩnh |
 | `Dialog` | `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter` | Hộp thoại |
@@ -266,6 +268,9 @@ Component ghép trong `FE_RendVyn/src/components/common/`:
 | `ErrorState` | `error`, `onRetry`, `isRetrying` | Gọi API lỗi, tự hiện `message` từ BE |
 | `ConfirmDialog` | `open`, `onOpenChange`, `variant`: `primary`, `danger`; `isLoading`, `onConfirm` | Xác nhận hành động quan trọng |
 | `StatusBadge` | `type` (ví dụ `order`), `status` | Huy hiệu cho 9 enum ở mục 3 |
+| `MediaImage` | `src`, `alt`, `loading`; tỷ lệ khung qua `className` | Ảnh sản phẩm, đánh giá; thiếu ảnh hoặc tải lỗi thì giữ khung trung tính |
+| `NumberField` | `label`, `error`, còn lại như `Input` | Ô nhập số nguyên có nhãn và lỗi ngay bên dưới |
+| `Pagination` | `page`, `totalPages`, `onPageChange`, `isLoading` | Chuyển trang của danh sách, tự ẩn khi chỉ có một trang |
 
 Khung trang nằm trong `FE_RendVyn/src/components/layout/`: `ShopLayout`, `AccountLayout`, `DashboardLayout` và guard ở `RouteGuards.tsx`. Toast gọi qua `useToast()`.
 

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AccountMenu } from '@/components/layout/AccountMenu';
+import { FloatingHeader } from '@/components/layout/FloatingHeader';
 import { Logo } from '@/components/layout/Logo';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { SearchForm } from '@/components/layout/SearchForm';
@@ -68,6 +69,7 @@ export function ShopHeader() {
 
   if (header === 'none') return null;
   if (header === 'full') return <FullHeader />;
+  if (header === 'floating') return <FloatingHeader />;
 
   return (
     <header className="border-b border-line bg-white">
