@@ -152,8 +152,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 
-export function useAuth() {
+const HYDRATING_AUTH = {
+  status: 'loading',
+  user: null,
+  error: null,
+  endReason: null,
+  isLoading: true,
+  isAuthenticated: false,
+  hasRole: () => false,
+} satisfies Partial<AuthContextValue>;
+
+const subscribeNothing = () => () => {};
+
+export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
+  // Khối trong Suspense có thể hydrate sau khi phiên đã khôi phục xong. Lần render đó phải
+  // giống HTML từ server (đang tải), nếu không React báo lỗi hydration.
+  const isHydrated = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
   if (!context) throw new Error('useAuth phải nằm trong AuthProvider');
-  return context;
+  return isHydrated ? context : { ...context, ...HYDRATING_AUTH };
 }

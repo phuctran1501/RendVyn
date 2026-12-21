@@ -5,10 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useId, useState, type SubmitEvent } from 'react';
 import { ICON_BUTTON_CLASS } from '@/components/layout/styles';
 import { Input } from '@/components/ui/input';
+import { MAX_KEYWORD_LENGTH } from '@/constants/product-filters';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
-
-const MAX_KEYWORD_LENGTH = 100;
 
 export function SearchForm() {
   const router = useRouter();

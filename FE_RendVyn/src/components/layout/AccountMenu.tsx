@@ -43,7 +43,11 @@ function LoginLink() {
       >
         <User aria-hidden strokeWidth={1.5} className="size-5" />
       </Link>
-      <Button asChild variant="secondary" className="hidden sm:inline-flex">
+      <Button
+        asChild
+        variant="secondary"
+        className="hidden shrink-0 whitespace-nowrap sm:inline-flex"
+      >
         <Link href={ROUTES.LOGIN}>Đăng nhập</Link>
       </Button>
     </>
