@@ -66,17 +66,40 @@ import {
   setRefreshCookie,
 } from './refresh-cookie.helper';
 
+function parsePositiveInt(raw: string | undefined, fallback: number): number {
+  if (!raw) {
+    return fallback;
+  }
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 const AUTH_THROTTLE_OPTIONS = {
   default: {
     ttl: () =>
-      Number(
-        process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_TTL_MS] ??
-          AUTH_DEFAULTS.THROTTLE_TTL_MS,
+      parsePositiveInt(
+        process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_TTL_MS],
+        AUTH_DEFAULTS.THROTTLE_TTL_MS,
       ),
     limit: () =>
-      Number(
-        process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_LIMIT] ??
-          AUTH_DEFAULTS.THROTTLE_LIMIT,
+      parsePositiveInt(
+        process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_LIMIT],
+        AUTH_DEFAULTS.THROTTLE_LIMIT,
+      ),
+  },
+};
+
+const REFRESH_THROTTLE_OPTIONS = {
+  default: {
+    ttl: () =>
+      parsePositiveInt(
+        process.env[AUTH_ENV_KEYS.AUTH_THROTTLE_TTL_MS],
+        AUTH_DEFAULTS.THROTTLE_TTL_MS,
+      ),
+    limit: () =>
+      parsePositiveInt(
+        process.env[AUTH_ENV_KEYS.AUTH_REFRESH_THROTTLE_LIMIT],
+        AUTH_DEFAULTS.REFRESH_THROTTLE_LIMIT,
       ),
   },
 };
@@ -161,6 +184,7 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
+  @Throttle(REFRESH_THROTTLE_OPTIONS)
   @ResponseMessage(AUTH_MESSAGES.REFRESH_SUCCESS)
   @ApiOperation({
     summary: 'Xoay vòng Refresh Token qua cookie và cấp Access Token mới',

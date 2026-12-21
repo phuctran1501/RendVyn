@@ -1,12 +1,22 @@
+import { ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { DomainError } from '../../../shared/domain/domain.error';
 import { OtpPurpose } from '../../../shared/domain/otp-purpose.enum';
+import { Role } from '../../../shared/domain/role.enum';
+import { UserStatus } from '../../../shared/domain/user-status.enum';
 import { IUnitOfWork } from '../../../shared/application/unit-of-work.interface';
+import { JwtAuthGuard } from '../../../shared/presentation/guards/jwt-auth.guard';
+import { RolesGuard } from '../../../shared/presentation/guards/roles.guard';
+import { AuthenticatedRequest } from '../../../shared/presentation/types/authenticated-request.interface';
 import { IMailSender } from '../../mail/application/mail-sender.interface';
 import {
+  AccountLockedError,
   OtpInvalidError,
   OtpMaxAttemptsError,
   RefreshTokenInvalidError,
 } from '../domain/auth.errors';
 import {
+  AuthUserRecord,
   IAuthRepository,
   OtpCodeRecord,
   RefreshTokenRecord,
@@ -57,7 +67,7 @@ describe('Auth Application Security Logic', () => {
     const incrementOtpAttempts = jest
       .fn()
       .mockResolvedValue({ ...otpRecord, attempts: 5 });
-    const markOtpUsed = jest.fn().mockResolvedValue(undefined);
+    const markOtpUsed = jest.fn().mockResolvedValue(true);
     const authRepository = {
       findLatestOtp: jest.fn().mockResolvedValue(otpRecord),
       incrementOtpAttempts,
@@ -181,5 +191,140 @@ describe('Auth Application Security Logic', () => {
     expect(result).toEqual({ otpExpiresInSeconds: 300 });
     expect(findUserByEmail).toHaveBeenCalledWith('unknown@example.com');
     expect(sendOtpEmail).not.toHaveBeenCalled();
+  });
+
+  it('blocks concurrent refresh reuse when revokeRefreshTokenById returns false', async () => {
+    const activeToken: RefreshTokenRecord = {
+      id: 'rt-concurrent',
+      userId: 'user-7',
+      tokenHash: 'hash:shared-token',
+      expiresAt: new Date(Date.now() + 60_000),
+      revokedAt: null,
+      createdAt: new Date(Date.now() - 10_000),
+    };
+    const activeUser: AuthUserRecord = {
+      id: 'user-7',
+      email: 'user7@example.com',
+      passwordHash: 'hashed',
+      fullName: 'User 7',
+      phone: null,
+      avatarUrl: null,
+      roles: [Role.CUSTOMER],
+      status: UserStatus.ACTIVE,
+      emailVerifiedAt: new Date(),
+    };
+
+    const createRefreshToken = jest.fn();
+    const revokeAllUserRefreshTokens = jest.fn().mockResolvedValue(undefined);
+    const authRepository = {
+      findRefreshTokenByHash: jest.fn().mockResolvedValue(activeToken),
+      findUserById: jest.fn().mockResolvedValue(activeUser),
+      revokeRefreshTokenById: jest.fn().mockResolvedValue(false),
+      createRefreshToken,
+      revokeAllUserRefreshTokens,
+    } as unknown as IAuthRepository;
+
+    const unitOfWork: IUnitOfWork = {
+      runInTransaction: jest.fn((work: (tx: unknown) => Promise<unknown>) =>
+        work({}),
+      ),
+    };
+
+    const handler = new RefreshTokenHandler(
+      authRepository,
+      createMockTokenService(),
+      unitOfWork,
+    );
+
+    await expect(
+      handler.execute(new RefreshTokenCommand('shared-token')),
+    ).rejects.toBeInstanceOf(RefreshTokenInvalidError);
+
+    expect(createRefreshToken).not.toHaveBeenCalled();
+    expect(revokeAllUserRefreshTokens).toHaveBeenCalledWith(
+      'user-7',
+      expect.any(Date),
+    );
+  });
+
+  it('JwtAuthGuard rejects missing/invalid bearer token (401) and locked user (403)', async () => {
+    const lockedUser: AuthUserRecord = {
+      id: 'user-locked',
+      email: 'locked@example.com',
+      passwordHash: 'hashed',
+      fullName: 'Locked User',
+      phone: null,
+      avatarUrl: null,
+      roles: [Role.CUSTOMER],
+      status: UserStatus.LOCKED,
+      emailVerifiedAt: new Date(),
+    };
+
+    const authRepository = {
+      findUserById: jest.fn().mockResolvedValue(lockedUser),
+    } as unknown as IAuthRepository;
+
+    const tokenService = createMockTokenService({
+      verifyAccessToken: jest.fn().mockResolvedValue({
+        sub: 'user-locked',
+        email: 'locked@example.com',
+        roles: [Role.CUSTOMER],
+      }),
+    });
+
+    const guard = new JwtAuthGuard(tokenService, authRepository);
+    const makeContext = (authorization?: string) =>
+      ({
+        switchToHttp: () => ({
+          getRequest: () =>
+            ({
+              headers: authorization ? { authorization } : {},
+              cookies: {},
+            }) as AuthenticatedRequest,
+        }),
+      }) as ExecutionContext;
+
+    await expect(guard.canActivate(makeContext())).rejects.toMatchObject({
+      statusCode: 401,
+    });
+
+    await expect(
+      guard.canActivate(makeContext('Basic abc')),
+    ).rejects.toMatchObject({
+      statusCode: 401,
+    });
+
+    await expect(
+      guard.canActivate(makeContext('Bearer valid-token')),
+    ).rejects.toBeInstanceOf(AccountLockedError);
+  });
+
+  it('RolesGuard enforces @Roles metadata (403 when missing, true when matched)', () => {
+    const reflector = {
+      getAllAndOverride: jest.fn().mockReturnValue([Role.ADMIN]),
+    } as unknown as Reflector;
+    const guard = new RolesGuard(reflector);
+
+    const makeContext = (roles: Role[]) =>
+      ({
+        getHandler: () => ({}),
+        getClass: () => ({}),
+        switchToHttp: () => ({
+          getRequest: () =>
+            ({
+              user: {
+                id: 'u-1',
+                email: 'u1@example.com',
+                roles,
+                status: UserStatus.ACTIVE,
+              },
+            }) as AuthenticatedRequest,
+        }),
+      }) as ExecutionContext;
+
+    expect(() => guard.canActivate(makeContext([Role.CUSTOMER]))).toThrow(
+      DomainError,
+    );
+    expect(guard.canActivate(makeContext([Role.ADMIN]))).toBe(true);
   });
 });

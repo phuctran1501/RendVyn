@@ -9,6 +9,7 @@ import { UserStatus } from '../../../../shared/domain/user-status.enum';
 import {
   AccountLockedError,
   EmailAlreadyVerifiedError,
+  OtpInvalidError,
   UserNotFoundError,
 } from '../../domain/auth.errors';
 import {
@@ -71,7 +72,10 @@ export class VerifyEmailHandler implements ICommandHandler<
     });
 
     await this.unitOfWork.runInTransaction(async (tx) => {
-      await this.authRepository.markOtpUsed(otp.id, now, tx);
+      const marked = await this.authRepository.markOtpUsed(otp.id, now, tx);
+      if (!marked) {
+        throw new OtpInvalidError();
+      }
       await this.authRepository.markUserEmailVerified(user.id, now, tx);
     });
 

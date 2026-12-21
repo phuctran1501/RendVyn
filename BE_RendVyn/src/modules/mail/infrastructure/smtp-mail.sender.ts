@@ -25,7 +25,11 @@ export class SmtpMailSender implements IMailSender {
     const host =
       this.configService.get<string>(MAIL_ENV_KEYS.HOST) ?? MAIL_DEFAULTS.HOST;
     const rawPort = this.configService.get<string>(MAIL_ENV_KEYS.PORT);
-    const port = rawPort ? Number(rawPort) : MAIL_DEFAULTS.PORT;
+    const parsedPort = rawPort ? Number(rawPort) : Number.NaN;
+    const port =
+      Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535
+        ? parsedPort
+        : MAIL_DEFAULTS.PORT;
     const rawSecure = this.configService.get<string>(MAIL_ENV_KEYS.SECURE);
     const secure = rawSecure
       ? rawSecure.trim().toLowerCase() === String(true)

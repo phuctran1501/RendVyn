@@ -92,14 +92,14 @@ export class ResendOtpHandler implements ICommandHandler<
     const codeHash = this.tokenService.hashOpaqueValue(otpCode);
     const expiresAt = new Date(now.getTime() + otpExpiresInSeconds * 1000);
 
-    await this.unitOfWork.runInTransaction(async (tx) => {
+    const createdOtp = await this.unitOfWork.runInTransaction(async (tx) => {
       await this.authRepository.invalidateActiveOtps(
         email,
         command.purpose,
         now,
         tx,
       );
-      await this.authRepository.createOtpCode(
+      return this.authRepository.createOtpCode(
         {
           userId: user.id,
           email,
@@ -119,6 +119,9 @@ export class ResendOtpHandler implements ICommandHandler<
         expiresInMinutes: Math.ceil(otpExpiresInSeconds / 60),
       });
     } catch {
+      await this.authRepository
+        .deleteOtpById(createdOtp.id)
+        .catch(() => undefined);
       throw new MailDeliveryFailedError();
     }
 

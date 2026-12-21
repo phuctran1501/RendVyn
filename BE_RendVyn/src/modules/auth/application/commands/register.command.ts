@@ -76,32 +76,33 @@ export class RegisterHandler implements ICommandHandler<
     const otpExpiresInSeconds = this.tokenService.getOtpExpiresInSeconds();
     const expiresAt = new Date(Date.now() + otpExpiresInSeconds * 1000);
 
-    const user = await this.unitOfWork.runInTransaction(async (tx) => {
-      const createdUser = await this.authRepository.createUser(
-        {
-          email,
-          passwordHash,
-          fullName: command.fullName.trim(),
-          phone: command.phone?.trim() || null,
-          roles: [Role.CUSTOMER],
-          status: UserStatus.ACTIVE,
-        },
-        tx,
-      );
+    const { createdUser: user, createdOtp } =
+      await this.unitOfWork.runInTransaction(async (tx) => {
+        const createdUser = await this.authRepository.createUser(
+          {
+            email,
+            passwordHash,
+            fullName: command.fullName.trim(),
+            phone: command.phone?.trim() || null,
+            roles: [Role.CUSTOMER],
+            status: UserStatus.ACTIVE,
+          },
+          tx,
+        );
 
-      await this.authRepository.createOtpCode(
-        {
-          userId: createdUser.id,
-          email,
-          purpose: OtpPurpose.VERIFY_EMAIL,
-          codeHash,
-          expiresAt,
-        },
-        tx,
-      );
+        const otp = await this.authRepository.createOtpCode(
+          {
+            userId: createdUser.id,
+            email,
+            purpose: OtpPurpose.VERIFY_EMAIL,
+            codeHash,
+            expiresAt,
+          },
+          tx,
+        );
 
-      return createdUser;
-    });
+        return { createdUser, createdOtp: otp };
+      });
 
     try {
       await this.mailSender.sendOtpEmail({
@@ -111,6 +112,9 @@ export class RegisterHandler implements ICommandHandler<
         expiresInMinutes: Math.ceil(otpExpiresInSeconds / 60),
       });
     } catch {
+      await this.authRepository
+        .deleteOtpById(createdOtp.id)
+        .catch(() => undefined);
       throw new MailDeliveryFailedError();
     }
 

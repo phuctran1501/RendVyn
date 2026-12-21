@@ -103,7 +103,7 @@ export interface IAuthRepository {
     id: string,
     revokedAt: Date,
     tx?: TransactionContext,
-  ): Promise<void>;
+  ): Promise<boolean>;
   revokeRefreshTokenByHash(
     userId: string,
     tokenHash: string,
@@ -135,5 +135,10 @@ export interface IAuthRepository {
     id: string,
     tx?: TransactionContext,
   ): Promise<OtpCodeRecord>;
-  markOtpUsed(id: string, usedAt: Date, tx?: TransactionContext): Promise<void>;
+  markOtpUsed(
+    id: string,
+    usedAt: Date,
+    tx?: TransactionContext,
+  ): Promise<boolean>;
+  deleteOtpById(id: string, tx?: TransactionContext): Promise<void>;
 }

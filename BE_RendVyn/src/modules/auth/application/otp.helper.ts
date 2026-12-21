@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, timingSafeEqual } from 'node:crypto';
 import {
   IAuthRepository,
   OtpCodeRecord,
@@ -22,9 +22,16 @@ export function normalizeEmail(email: string): string {
  * Sinh mã OTP chỉ gồm chữ số ngẫu nhiên an toàn bằng `crypto.randomInt`.
  */
 export function generateNumericOtpCode(length: number): string {
-  const min = 10 ** (length - 1);
-  const max = 10 ** length;
-  return String(randomInt(min, max));
+  return String(randomInt(0, 10 ** length)).padStart(length, '0');
+}
+
+function hashesMatchConstantTime(expected: string, actual: string): boolean {
+  const expectedBuffer = Buffer.from(expected, 'utf8');
+  const actualBuffer = Buffer.from(actual, 'utf8');
+  if (expectedBuffer.length !== actualBuffer.length) {
+    return false;
+  }
+  return timingSafeEqual(expectedBuffer, actualBuffer);
 }
 
 /**
@@ -57,7 +64,7 @@ export async function verifyActiveOtpOrThrow(params: {
   }
 
   const candidateHash = tokenService.hashOpaqueValue(otpCode);
-  if (latestOtp.codeHash !== candidateHash) {
+  if (!hashesMatchConstantTime(latestOtp.codeHash, candidateHash)) {
     const updated = await authRepository.incrementOtpAttempts(latestOtp.id);
     if (updated.attempts >= maxAttempts) {
       await authRepository.markOtpUsed(latestOtp.id, now);

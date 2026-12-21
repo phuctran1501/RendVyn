@@ -92,12 +92,15 @@ export class RefreshTokenHandler implements ICommandHandler<
       now.getTime() + this.tokenService.getRefreshExpiresInMs(),
     );
 
-    await this.unitOfWork.runInTransaction(async (tx) => {
-      await this.authRepository.revokeRefreshTokenById(
+    const rotated = await this.unitOfWork.runInTransaction(async (tx) => {
+      const revoked = await this.authRepository.revokeRefreshTokenById(
         existingToken.id,
         now,
         tx,
       );
+      if (!revoked) {
+        return false;
+      }
       await this.authRepository.createRefreshToken(
         {
           userId: user.id,
@@ -106,7 +109,19 @@ export class RefreshTokenHandler implements ICommandHandler<
         },
         tx,
       );
+      return true;
     });
+
+    if (!rotated) {
+      this.logger.warn(
+        AUTH_LOG_MESSAGES.REFRESH_TOKEN_REUSE_DETECTED(existingToken.userId),
+      );
+      await this.authRepository.revokeAllUserRefreshTokens(
+        existingToken.userId,
+        now,
+      );
+      throw new RefreshTokenInvalidError();
+    }
 
     const accessToken = await this.tokenService.signAccessToken({
       sub: user.id,

@@ -69,7 +69,10 @@ export class ResetPasswordHandler implements ICommandHandler<
     const passwordHash = await this.passwordHasher.hash(command.newPassword);
 
     await this.unitOfWork.runInTransaction(async (tx) => {
-      await this.authRepository.markOtpUsed(otp.id, now, tx);
+      const marked = await this.authRepository.markOtpUsed(otp.id, now, tx);
+      if (!marked) {
+        throw new OtpInvalidError();
+      }
       await this.authRepository.updateUserPassword(user.id, passwordHash, tx);
       await this.authRepository.revokeAllUserRefreshTokens(user.id, now, tx);
     });

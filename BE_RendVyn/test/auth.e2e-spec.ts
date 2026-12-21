@@ -1,5 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
@@ -118,6 +120,34 @@ async function fetchLatestOtpFromMailpit(email: string): Promise<string> {
   throw new Error(`Không tìm thấy OTP trong Mailpit cho email ${email}`);
 }
 
+function resolveTestDatabaseUrl(): string | undefined {
+  if (process.env.TEST_DATABASE_URL?.trim()) {
+    return process.env.TEST_DATABASE_URL.trim();
+  }
+
+  const envFilePath = resolve(__dirname, '..', '.env');
+  if (!existsSync(envFilePath)) {
+    return undefined;
+  }
+
+  const lines = readFileSync(envFilePath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('TEST_DATABASE_URL=')) {
+      continue;
+    }
+    const rawValue = trimmed.slice('TEST_DATABASE_URL='.length).trim();
+    const unquoted =
+      (rawValue.startsWith('"') && rawValue.endsWith('"')) ||
+      (rawValue.startsWith("'") && rawValue.endsWith("'"))
+        ? rawValue.slice(1, -1)
+        : rawValue;
+    return unquoted || undefined;
+  }
+
+  return undefined;
+}
+
 describe('Auth Module (e2e with postgres_test + Mailpit)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
@@ -125,17 +155,24 @@ describe('Auth Module (e2e with postgres_test + Mailpit)', () => {
   const makeEmail = (label: string) => `${RUN_PREFIX}${label}@rendvyn.test`;
 
   beforeAll(async () => {
+    const testDatabaseUrl = resolveTestDatabaseUrl();
+    if (!testDatabaseUrl) {
+      throw new Error(
+        'Thiếu TEST_DATABASE_URL. Hãy cấu hình biến môi trường hoặc BE_RendVyn/.env trước khi chạy E2E auth.',
+      );
+    }
+
+    process.env.TEST_DATABASE_URL = testDatabaseUrl;
+    process.env.DATABASE_URL = testDatabaseUrl;
+    process.env.DIRECT_URL = testDatabaseUrl;
+
     process.env.JWT_ACCESS_SECRET ??= 'e2e-auth-test-access-secret';
     process.env.JWT_REFRESH_SECRET ??= 'e2e-auth-test-refresh-secret';
     process.env.AUTH_THROTTLE_LIMIT ??= '1000';
+    process.env.AUTH_REFRESH_THROTTLE_LIMIT ??= '1000';
     process.env.MAIL_HOST ??= 'localhost';
     process.env.MAIL_PORT ??= '1025';
     process.env.MAIL_FROM ??= 'no-reply@rendvyn.local';
-
-    if (process.env.TEST_DATABASE_URL) {
-      process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
-      process.env.DIRECT_URL = process.env.TEST_DATABASE_URL;
-    }
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],

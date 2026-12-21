@@ -159,11 +159,12 @@ export class PrismaAuthRepository implements IAuthRepository {
     id: string,
     revokedAt: Date,
     tx?: TransactionContext,
-  ): Promise<void> {
-    await this.getClient(tx).refreshToken.updateMany({
+  ): Promise<boolean> {
+    const result = await this.getClient(tx).refreshToken.updateMany({
       where: { id, revokedAt: null },
       data: { revokedAt },
     });
+    return result.count === 1;
   }
 
   async revokeRefreshTokenByHash(
@@ -244,10 +245,17 @@ export class PrismaAuthRepository implements IAuthRepository {
     id: string,
     usedAt: Date,
     tx?: TransactionContext,
-  ): Promise<void> {
-    await this.getClient(tx).otpCode.update({
-      where: { id },
+  ): Promise<boolean> {
+    const result = await this.getClient(tx).otpCode.updateMany({
+      where: { id, usedAt: null },
       data: { usedAt },
+    });
+    return result.count === 1;
+  }
+
+  async deleteOtpById(id: string, tx?: TransactionContext): Promise<void> {
+    await this.getClient(tx).otpCode.deleteMany({
+      where: { id },
     });
   }
 }

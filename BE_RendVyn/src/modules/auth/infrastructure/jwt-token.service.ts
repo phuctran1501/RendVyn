@@ -19,6 +19,14 @@ const DURATION_MULTIPLIERS_IN_SECONDS: Record<string, number> = {
   d: 24 * 60 * 60,
 };
 
+function parsePositiveInt(raw: string | undefined, fallback: number): number {
+  if (!raw) {
+    return fallback;
+  }
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 function parseDurationToSeconds(raw: string): number {
   const match = raw
     .trim()
@@ -75,16 +83,18 @@ export class JwtTokenService implements ITokenService {
     const rawMaxAttempts = this.configService.get<string>(
       AUTH_ENV_KEYS.OTP_MAX_ATTEMPTS,
     );
-    this.otpMaxAttempts = rawMaxAttempts
-      ? Number(rawMaxAttempts)
-      : AUTH_DEFAULTS.OTP_MAX_ATTEMPTS;
+    this.otpMaxAttempts = parsePositiveInt(
+      rawMaxAttempts,
+      AUTH_DEFAULTS.OTP_MAX_ATTEMPTS,
+    );
 
     const rawCooldown = this.configService.get<string>(
       AUTH_ENV_KEYS.OTP_RESEND_COOLDOWN_SECONDS,
     );
-    this.otpResendCooldownSeconds = rawCooldown
-      ? Number(rawCooldown)
-      : AUTH_DEFAULTS.OTP_RESEND_COOLDOWN_SECONDS;
+    this.otpResendCooldownSeconds = parsePositiveInt(
+      rawCooldown,
+      AUTH_DEFAULTS.OTP_RESEND_COOLDOWN_SECONDS,
+    );
   }
 
   async signAccessToken(payload: AccessTokenPayload): Promise<string> {
