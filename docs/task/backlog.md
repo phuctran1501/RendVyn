@@ -37,7 +37,7 @@ Danh sách công việc chia theo từng task issue cho **nhóm 3 thành viên F
 | `T-05` | `[SETUP] Dựng layout 5 vùng, axiosClient refresh 401, AuthContext & SocketProvider` | `US-06`, `US-21` | `BR-AUTH-03`, `BR-NOTIF-02` | FE | — | `todo` | Route guard `(authenticated)/(customer)/(seller)/(admin)` |
 | `T-06` | `[SETUP] Cấu hình GitHub Actions CI (gitleaks, sync-agents, contrast, lint, build, test)` | — | — | hạ tầng | — | `todo` | Chạy `pnpm` trên Node 22 |
 | `T-07` | `[FEATURE] Xây dựng module auth (đăng ký, OTP email, đăng nhập, refresh rotation, quên MK)` | `US-06` | `BR-AUTH-03` | BE | — | `todo` | Kèm `mail` Mailpit + `@nestjs/throttler` |
-| `T-08` | `[UI] Dựng các trang xác thực (/login, /register, /forgot-password) & trang /403` | `US-06` | `BR-AUTH-03` | FE | — | `todo` | Viết `/page-spec` trước khi code |
+| `T-08` | `[UI] Dựng các trang xác thực (/login, /register, /forgot-password), /403 & thiết kế lại trang 404` | `US-06` | `BR-AUTH-03` | FE | — | `todo` | Gồm thiết kế lại `not-found.tsx` đồng bộ thẻ lỗi `/403` |
 | `T-09` | `[FEATURE] Xây dựng module users (hồ sơ, địa chỉ 2 cấp, wishlist, ADMIN khóa/mở tài khoản)` | `US-06`, `US-09`, `US-12` | `BR-AUTH-03`, `BR-CATALOG-04` | BE | — | `todo` | `LOCKED` ngắt Socket.IO room `user:<id>` |
 | `T-10` | `[UI] Dựng cụm trang tài khoản (/account, /account/addresses, /account/wishlist, /admin/users)` | `US-06`, `US-09`, `US-12` | `BR-AUTH-03`, `BR-CATALOG-04` | FE | — | `todo` | Dùng chung `(authenticated)` cho `/account` |
 | `T-11` | `[FEATURE] Xây dựng module storage (Cloudinary public-images & PrivateFile Signed URL)` | `US-07`, `US-08`, `US-18` | `BR-CATALOG-05` | BE | — | `todo` | Fallback `STORAGE_DRIVER=local` |
