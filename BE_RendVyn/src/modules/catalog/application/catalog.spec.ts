@@ -46,6 +46,8 @@ function categoryRepoMock(): jest.Mocked<ICategoryRepository> {
     findById: jest.fn(),
     existsBySlug: jest.fn(),
     listLinks: jest.fn(),
+    lockHierarchy: jest.fn(),
+    lockForUpdate: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
     countChildren: jest.fn(),
@@ -61,6 +63,7 @@ function brandRepoMock(): jest.Mocked<IBrandRepository> {
     existsByNameOrSlug: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
+    lockForUpdate: jest.fn(),
     countProducts: jest.fn(),
     delete: jest.fn(),
   };
@@ -179,7 +182,7 @@ describe('Category commands (BR-CATALOG-01)', () => {
       slug: 'phong-khach',
       isActive: true,
     });
-    const handler = new UpdateCategoryHandler(repo);
+    const handler = new UpdateCategoryHandler(repo, passThroughUnitOfWork);
 
     await expectDomainError(
       handler.execute(
@@ -205,7 +208,7 @@ describe('Category commands (BR-CATALOG-01)', () => {
       { id: ROOT_ID, parentId: null },
       { id: CHILD_ID, parentId: ROOT_ID },
     ]);
-    const handler = new UpdateCategoryHandler(repo);
+    const handler = new UpdateCategoryHandler(repo, passThroughUnitOfWork);
 
     await expectDomainError(
       handler.execute(
@@ -215,10 +218,13 @@ describe('Category commands (BR-CATALOG-01)', () => {
       CATALOG_ERROR_CODES.CATEGORY_PARENT_INVALID,
     );
     expect(repo.update.mock.calls).toHaveLength(0);
+    // Đổi danh mục cha phải khóa cây trước khi kiểm tra vòng lặp.
+    expect(repo.lockHierarchy.mock.calls).toHaveLength(1);
   });
 
-  it('xóa danh mục: 409 CATEGORY_IN_USE khi còn danh mục con hoặc sản phẩm', async () => {
+  it('sửa danh mục: chặn chọn chính nó làm cha dù client gửi UUID khác hoa thường', async () => {
     const repo = categoryRepoMock();
+    // DB luôn trả id chữ thường, handler phải so sánh bằng id từ DB.
     repo.findById.mockResolvedValue({
       id: ROOT_ID,
       parentId: null,
@@ -226,6 +232,36 @@ describe('Category commands (BR-CATALOG-01)', () => {
       slug: 'phong-khach',
       isActive: true,
     });
+    repo.listLinks.mockResolvedValue([{ id: ROOT_ID, parentId: null }]);
+    const handler = new UpdateCategoryHandler(repo, passThroughUnitOfWork);
+
+    await expectDomainError(
+      handler.execute(
+        new UpdateCategoryCommand(ROOT_ID, {
+          parentId: ROOT_ID.toUpperCase(),
+        }),
+      ),
+      400,
+      CATALOG_ERROR_CODES.CATEGORY_PARENT_INVALID,
+    );
+    expect(repo.update.mock.calls).toHaveLength(0);
+  });
+
+  it('xóa danh mục: 404 khi không tồn tại', async () => {
+    const repo = categoryRepoMock();
+    repo.lockForUpdate.mockResolvedValue(false);
+    const handler = new DeleteCategoryHandler(repo, passThroughUnitOfWork);
+
+    await expectDomainError(
+      handler.execute(new DeleteCategoryCommand(ROOT_ID)),
+      404,
+      CATALOG_ERROR_CODES.CATEGORY_NOT_FOUND,
+    );
+  });
+
+  it('xóa danh mục: 409 CATEGORY_IN_USE khi còn danh mục con hoặc sản phẩm', async () => {
+    const repo = categoryRepoMock();
+    repo.lockForUpdate.mockResolvedValue(true);
     repo.countChildren.mockResolvedValue(0);
     repo.countProducts.mockResolvedValue(3);
     const handler = new DeleteCategoryHandler(repo, passThroughUnitOfWork);
@@ -254,12 +290,7 @@ describe('Brand commands (BR-CATALOG-01)', () => {
 
   it('xóa thương hiệu: 409 BRAND_IN_USE khi đang gắn sản phẩm', async () => {
     const repo = brandRepoMock();
-    repo.findById.mockResolvedValue({
-      id: ROOT_ID,
-      name: 'Baya',
-      slug: 'baya',
-      logoUrl: null,
-    });
+    repo.lockForUpdate.mockResolvedValue(true);
     repo.countProducts.mockResolvedValue(1);
     const handler = new DeleteBrandHandler(repo, passThroughUnitOfWork);
 

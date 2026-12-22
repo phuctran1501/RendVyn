@@ -34,8 +34,9 @@ export class DeleteBrandHandler implements ICommandHandler<
 
   async execute(command: DeleteBrandCommand): Promise<null> {
     await this.unitOfWork.runInTransaction(async (tx) => {
-      const brand = await this.brandRepository.findById(command.id, tx);
-      if (!brand) {
+      // Khóa dòng trước khi đếm: gắn sản phẩm mới vào thương hiệu này phải chờ.
+      const exists = await this.brandRepository.lockForUpdate(command.id, tx);
+      if (!exists) {
         throw new BrandNotFoundError();
       }
 

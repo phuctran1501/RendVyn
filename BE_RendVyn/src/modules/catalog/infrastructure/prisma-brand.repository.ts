@@ -76,6 +76,13 @@ export class PrismaBrandRepository implements IBrandRepository {
     });
   }
 
+  async lockForUpdate(id: string, tx: TransactionContext): Promise<boolean> {
+    const rows = await this.getClient(tx).$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "Brand" WHERE "id" = ${id}::uuid FOR UPDATE
+    `;
+    return rows.length > 0;
+  }
+
   countProducts(id: string, tx?: TransactionContext): Promise<number> {
     return this.getClient(tx).product.count({ where: { brandId: id } });
   }

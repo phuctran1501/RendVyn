@@ -6,14 +6,21 @@ import {
   CATALOG_MESSAGES,
 } from '../../domain/catalog.constants';
 
-/** "a, b,,a" -> ["a", "b"]: tách dấu phẩy, bỏ khoảng trắng, bỏ rỗng và trùng. */
+/**
+ * "a, B,,a" hoặc `?ids=a&ids=B` -> ["a", "b"]: tách dấu phẩy, bỏ khoảng trắng,
+ * đưa về chữ thường (UUID không phân biệt hoa thường), bỏ rỗng và trùng.
+ */
 function splitIds({ value }: { value: unknown }): unknown {
-  if (typeof value !== 'string') {
+  const parts = typeof value === 'string' ? [value] : value;
+  if (
+    !Array.isArray(parts) ||
+    !parts.every((part) => typeof part === 'string')
+  ) {
     return value;
   }
-  const ids = value
-    .split(',')
-    .map((id) => id.trim())
+  const ids = parts
+    .flatMap((part) => part.split(','))
+    .map((id) => id.trim().toLowerCase())
     .filter((id) => id.length > 0);
   return [...new Set(ids)];
 }

@@ -37,6 +37,8 @@ export interface IBrandRepository {
   ): Promise<boolean>;
   create(input: CreateBrandInput): Promise<BrandRecord>;
   update(id: string, input: UpdateBrandInput): Promise<BrandRecord>;
+  /** Khóa dòng thương hiệu tới hết transaction. Trả `false` khi không tồn tại. */
+  lockForUpdate(id: string, tx: TransactionContext): Promise<boolean>;
   countProducts(id: string, tx?: TransactionContext): Promise<number>;
   delete(id: string, tx?: TransactionContext): Promise<void>;
 }

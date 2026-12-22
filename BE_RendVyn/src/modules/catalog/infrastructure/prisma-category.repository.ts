@@ -12,6 +12,8 @@ import {
 
 type PrismaExecutor = PrismaService | Prisma.TransactionClient;
 
+const CATEGORY_HIERARCHY_LOCK_KEY = 'catalog:category-hierarchy';
+
 const CATEGORY_SELECT = {
   id: true,
   parentId: true,
@@ -57,10 +59,24 @@ export class PrismaCategoryRepository implements ICategoryRepository {
     return found !== null;
   }
 
-  listLinks(): Promise<CategoryLink[]> {
-    return this.prisma.category.findMany({
+  listLinks(tx?: TransactionContext): Promise<CategoryLink[]> {
+    return this.getClient(tx).category.findMany({
       select: { id: true, parentId: true },
     });
+  }
+
+  async lockHierarchy(tx: TransactionContext): Promise<void> {
+    // Advisory lock theo transaction, tự nhả khi commit hoặc rollback.
+    await this.getClient(tx).$queryRaw`
+      SELECT 1 AS "locked" FROM pg_advisory_xact_lock(hashtext(${CATEGORY_HIERARCHY_LOCK_KEY}))
+    `;
+  }
+
+  async lockForUpdate(id: string, tx: TransactionContext): Promise<boolean> {
+    const rows = await this.getClient(tx).$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "Category" WHERE "id" = ${id}::uuid FOR UPDATE
+    `;
+    return rows.length > 0;
   }
 
   create(input: CreateCategoryInput): Promise<CategoryRecord> {
@@ -70,8 +86,12 @@ export class PrismaCategoryRepository implements ICategoryRepository {
     });
   }
 
-  update(id: string, input: UpdateCategoryInput): Promise<CategoryRecord> {
-    return this.prisma.category.update({
+  update(
+    id: string,
+    input: UpdateCategoryInput,
+    tx?: TransactionContext,
+  ): Promise<CategoryRecord> {
+    return this.getClient(tx).category.update({
       where: { id },
       data: input,
       select: CATEGORY_SELECT,

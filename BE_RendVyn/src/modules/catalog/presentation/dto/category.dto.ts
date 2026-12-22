@@ -11,7 +11,11 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { CATALOG_LIMITS } from '../../domain/catalog.constants';
-import { emptyToUndefined, trimString } from './transform.helpers';
+import {
+  emptyToUndefined,
+  lowerCaseString,
+  trimString,
+} from './transform.helpers';
 
 export class CreateCategoryDto {
   @ApiProperty({ example: 'Sofa & Ghế thư giãn' })
@@ -36,6 +40,7 @@ export class CreateCategoryDto {
 
   @ApiPropertyOptional({ example: null, nullable: true, format: 'uuid' })
   @IsOptional()
+  @Transform(lowerCaseString)
   @IsUUID()
   parentId?: string | null;
 
@@ -60,6 +65,7 @@ export class UpdateCategoryDto {
     description: 'Truyền null để đưa về danh mục gốc',
   })
   @IsOptional()
+  @Transform(lowerCaseString)
   @IsUUID()
   parentId?: string | null;
 

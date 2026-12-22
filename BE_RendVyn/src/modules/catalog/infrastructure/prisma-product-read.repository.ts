@@ -86,7 +86,9 @@ export class PrismaProductReadRepository implements IProductReadRepository {
     };
   }
 
-  async findForCompare(ids: string[]): Promise<CompareProductView[]> {
+  async findForCompare(rawIds: string[]): Promise<CompareProductView[]> {
+    // PostgreSQL trả UUID chữ thường, chuẩn hóa để tra Map không lệch hoa thường.
+    const ids = [...new Set(rawIds.map((id) => id.toLowerCase()))];
     const products = await this.prisma.product.findMany({
       where: { ...PUBLIC_PRODUCT_WHERE, id: { in: ids } },
       select: {

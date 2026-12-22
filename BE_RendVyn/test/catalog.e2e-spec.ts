@@ -448,6 +448,16 @@ describe('Catalog Module (e2e with postgres_test)', () => {
         CATALOG_ERROR_CODES.CATEGORY_PARENT_INVALID,
       );
 
+      // UUID viết hoa vẫn bị chặn chọn chính nó làm cha.
+      const selfParent = await request(server)
+        .patch(`/api/admin/categories/${category.id.toUpperCase()}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ parentId: category.id })
+        .expect(400);
+      expect((selfParent.body as Envelope<null>).errorCode).toBe(
+        CATALOG_ERROR_CODES.CATEGORY_PARENT_INVALID,
+      );
+
       await request(server)
         .patch(`/api/admin/categories/${MISSING_ID}`)
         .set('Authorization', `Bearer ${adminToken}`)
@@ -717,12 +727,28 @@ describe('Catalog Module (e2e with postgres_test)', () => {
       ]);
     });
 
+    it('UUID viết hoa vẫn ra đúng sản phẩm', async () => {
+      const res = await request(server)
+        .get('/api/products/compare')
+        .query({ ids: `${ids.sofa.toUpperCase()},${ids.lamp}` })
+        .expect(200);
+      expect(
+        (res.body as Envelope<Array<{ id: string }>>).data.map((p) => p.id),
+      ).toEqual([ids.sofa, ids.lamp]);
+    });
+
     it('400 khi ít hơn 2, nhiều hơn 4 hoặc sai định dạng UUID', async () => {
       await request(server)
         .get(`/api/products/compare?ids=${ids.sofa}`)
         .expect(400);
       await request(server)
         .get(`/api/products/compare?ids=${ids.sofa},${ids.sofa}`)
+        .expect(400);
+      // Tham số lặp (?ids=a&ids=a) cũng bỏ trùng như dạng dấu phẩy.
+      await request(server)
+        .get(
+          `/api/products/compare?ids=${ids.sofa}&ids=${ids.sofa.toUpperCase()}`,
+        )
         .expect(400);
       await request(server)
         .get(

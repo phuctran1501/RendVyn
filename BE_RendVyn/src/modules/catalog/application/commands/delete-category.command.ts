@@ -19,7 +19,7 @@ export class DeleteCategoryCommand {
 
 /**
  * Chỉ xóa danh mục chưa có sản phẩm hoặc danh mục con; ngược lại 409 CATEGORY_IN_USE.
- * Kiểm tra và xóa trong cùng transaction.
+ * Khóa dòng, kiểm tra và xóa trong cùng transaction.
  */
 @CommandHandler(DeleteCategoryCommand)
 export class DeleteCategoryHandler implements ICommandHandler<
@@ -35,15 +35,23 @@ export class DeleteCategoryHandler implements ICommandHandler<
 
   async execute(command: DeleteCategoryCommand): Promise<null> {
     await this.unitOfWork.runInTransaction(async (tx) => {
-      const category = await this.categoryRepository.findById(command.id, tx);
-      if (!category) {
+      // Khóa dòng trước khi đếm: thêm con hoặc sản phẩm trỏ tới danh mục này phải chờ.
+      const exists = await this.categoryRepository.lockForUpdate(
+        command.id,
+        tx,
+      );
+      if (!exists) {
         throw new CategoryNotFoundError();
       }
 
-      const [childCount, productCount] = await Promise.all([
-        this.categoryRepository.countChildren(command.id, tx),
-        this.categoryRepository.countProducts(command.id, tx),
-      ]);
+      const childCount = await this.categoryRepository.countChildren(
+        command.id,
+        tx,
+      );
+      const productCount = await this.categoryRepository.countProducts(
+        command.id,
+        tx,
+      );
       if (childCount > 0 || productCount > 0) {
         throw new CategoryInUseError();
       }

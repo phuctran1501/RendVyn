@@ -22,3 +22,8 @@ export function toOptionalNumber({ value }: { value: unknown }): unknown {
   const trimmed = value.trim();
   return trimmed === '' ? undefined : Number(trimmed);
 }
+
+/** UUID không phân biệt hoa thường: đưa về chữ thường để so sánh với id trong DB. */
+export function lowerCaseString({ value }: { value: unknown }): unknown {
+  return typeof value === 'string' ? value.trim().toLowerCase() : value;
+}
