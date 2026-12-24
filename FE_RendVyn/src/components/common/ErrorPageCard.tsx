@@ -1,14 +1,21 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import type { LucideIcon } from 'lucide-react';
+import { type LucideIcon, SearchX, ShieldAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { AUTH_MOTION } from '@/constants/auth';
 import { useMotionPreset } from '@/hooks/useMotionPreset';
 
+export type ErrorPageIcon = 'shield-alert' | 'search-x';
+
+const ERROR_PAGE_ICONS: Record<ErrorPageIcon, LucideIcon> = {
+  'shield-alert': ShieldAlert,
+  'search-x': SearchX,
+};
+
 interface ErrorPageCardProps {
-  icon: LucideIcon;
+  icon: ErrorPageIcon;
   code: string;
   title: string;
   description: string;
@@ -16,12 +23,13 @@ interface ErrorPageCardProps {
 }
 
 export function ErrorPageCard({
-  icon: Icon,
+  icon,
   code,
   title,
   description,
   actions,
 }: ErrorPageCardProps) {
+  const Icon = ERROR_PAGE_ICONS[icon];
   const prefersReducedMotion = useReducedMotion();
   const fadePreset = useMotionPreset('fade');
 

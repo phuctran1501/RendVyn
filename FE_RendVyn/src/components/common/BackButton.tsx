@@ -6,20 +6,24 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { AUTH_MOTION } from '@/constants/auth';
 import { ROUTES } from '@/constants/routes';
+import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 
 interface BackButtonProps {
   label?: string;
   fallbackHref?: string;
+  preferAccountWhenAuthenticated?: boolean;
   className?: string;
 }
 
 export function BackButton({
   label = 'Quay lại trang trước',
   fallbackHref = ROUTES.HOME,
+  preferAccountWhenAuthenticated = false,
   className,
 }: BackButtonProps) {
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
   const prefersReducedMotion = useReducedMotion();
 
   function handleBack() {
@@ -27,7 +31,11 @@ export function BackButton({
       router.back();
       return;
     }
-    router.push(fallbackHref);
+    const target =
+      preferAccountWhenAuthenticated && isAuthenticated
+        ? ROUTES.ACCOUNT
+        : fallbackHref;
+    router.push(target);
   }
 
   return (
