@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-19
+updated: 2026-12-24
 preset: react-express-prisma (tùy biến sang Next.js + NestJS + TypeScript)
 ---
 
@@ -22,7 +22,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 | Cache | Redis tùy chọn (rate limit, cache, dự phòng BullMQ Phase 3; tắt được) | Chốt khi khởi tạo | [ADR-0005](docs/dev-logs/adr/0005-database-postgresql-and-redis.md) |
 | Tìm kiếm | PostgreSQL (Prisma + Full-Text Search / `pg_trgm`) cho tìm kiếm/lọc văn bản; tìm kiếm bằng hình ảnh đi qua `AiModule` *(chi tiết `pgvector`/embedding: Chưa chốt — Phase 2/3)* | — | [ADR-0005](docs/dev-logs/adr/0005-database-postgresql-and-redis.md) |
 | Xác thực | JWT tự làm trên NestJS (access ngắn hạn trong bộ nhớ + refresh xoay vòng lưu hash DB và đặt trong cookie `httpOnly` qua Next.js `rewrites` proxy) + OTP email | — | [ADR-0006](docs/dev-logs/adr/0006-authentication-jwt-and-otp.md), [ADR-0014](docs/dev-logs/adr/0014-refresh-token-httponly-cookie.md) |
-| Lưu file | Cloudinary cho ảnh công khai Phase 1 (`JPEG/PNG/WebP`, tối đa `5 MB/ảnh`); **Cloudflare R2** (S3-compatible, 2 bucket: `public` cho `.glb`/`.gltf`, `private` cho `PrivateFile` & `scan-images/` TTL `24h`); hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline | Chốt khi khởi tạo | [ADR-0013](docs/dev-logs/adr/0013-3d-model-and-private-storage.md) |
+| Lưu file | Cloudinary cho ảnh công khai Phase 1 (`JPEG/PNG/WebP`, tối đa `5 MB/ảnh`); **Supabase Storage** (S3-compatible, `forcePathStyle: true`, 2 bucket: `public` cho `.glb`/`.gltf`, `private` cho `PrivateFile` & `scan-images/` TTL `24h` qua cron); hỗ trợ fallback `STORAGE_DRIVER=local` khi dev offline | Chốt khi khởi tạo | [ADR-0015](docs/dev-logs/adr/0015-supabase-storage-s3-compatible.md) *(thay thế [ADR-0013](docs/dev-logs/adr/0013-3d-model-and-private-storage.md))* |
 | Email | Mailpit (Docker local khi dev) + Resend hoặc Brevo HTTP API (khi deploy) | — | [ADR-0009](docs/dev-logs/adr/0009-deployment-vercel-and-render.md) |
 | Lập lịch job | `@nestjs/schedule` (dev) + GitHub Actions scheduled workflow gọi endpoint nội bộ bảo vệ bằng `CRON_SECRET` khi deploy trên Render gói free | Chốt khi khởi tạo | [ADR-0009](docs/dev-logs/adr/0009-deployment-vercel-and-render.md) |
 | Thanh toán | COD + Stripe Test Mode (webhook, idempotency, partial/full refund) | Chốt khi khởi tạo | [ADR-0007](docs/dev-logs/adr/0007-payment-stripe-sandbox.md) |
@@ -54,7 +54,7 @@ Bản chốt công nghệ của dự án. Agent chỉ dùng công nghệ và th�
 - **CSDL & ORM & Cache:** `@prisma/client`, `prisma` (v6), driver Redis tùy chọn (`ioredis`; `@nestjs/bullmq` chỉ cài khi bật hàng đợi xử lý bất đồng bộ ở Phase 3)
 - **Validate & Tài liệu API:** `class-validator`, `class-transformer`, `@nestjs/swagger`
 - **Bảo mật, Xác thực, Realtime & Lập lịch:** `@nestjs/jwt`, `@nestjs/passport`, `passport`, `passport-jwt`, `bcrypt`, `cookie-parser`, `@types/cookie-parser`, `helmet`, `@nestjs/throttler`, `@nestjs/websockets`, `@nestjs/platform-socket.io`, `socket.io`, `@nestjs/schedule` *(không cài gói `cors` rời vì dùng `app.enableCors()` tích hợp sẵn trong NestJS; `@socket.io/redis-adapter` chỉ cần khi scale nhiều instance)*
-- **Upload & Lưu trữ file:** `multer`, `cloudinary`, `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` *(Cloudflare R2 2 bucket; hỗ trợ `STORAGE_DRIVER=local` fallback khi dev offline)*
+- **Upload & Lưu trữ file:** `multer`, `cloudinary`, `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` *(Supabase Storage S3-compatible 2 bucket; hỗ trợ `STORAGE_DRIVER=local` fallback khi dev offline)*
 - **Email:** `nodemailer` (kết nối Mailpit local khi dev) và SDK/HTTP client cho Resend hoặc Brevo khi deploy
 - **Thanh toán:** `stripe` (Test Mode)
 - **AI:** HTTP client / SDK adapter trong `AiModule` theo nhà cung cấp đã chốt (ưu tiên Gemini API / OpenAI-compatible)

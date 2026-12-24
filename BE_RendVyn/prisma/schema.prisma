@@ -825,7 +825,7 @@ model PrivateFile {
   id           String   @id @default(uuid()) @db.Uuid
   ownerId      String   @db.Uuid
   resourceType String
-  resourceId   String   @db.Uuid
+  resourceId   String?  @db.Uuid
   storageKey   String   @unique
   mimeType     String
   sizeBytes    Int
