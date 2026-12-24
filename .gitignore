@@ -129,3 +129,4 @@ graphify-out/
 *.db
 local_storage/
 data/
+temp/
