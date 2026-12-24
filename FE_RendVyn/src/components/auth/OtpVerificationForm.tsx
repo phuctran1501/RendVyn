@@ -126,7 +126,7 @@ export function OtpVerificationForm({
         ) : null}
       </AnimatePresence>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <Label htmlFor="otpCode">Mã OTP</Label>
         <Input
           id="otpCode"
@@ -145,19 +145,12 @@ export function OtpVerificationForm({
             },
           })}
         />
-        <AnimatePresence initial={false}>
-          {errors.otpCode ? (
-            <motion.p
-              initial={{ opacity: 0, y: -2 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: AUTH_MOTION.DURATION_FAST }}
-              className="text-label text-danger-strong"
-            >
-              {errors.otpCode.message}
-            </motion.p>
-          ) : null}
-        </AnimatePresence>
+        <p
+          aria-live="polite"
+          className="min-h-5 text-label leading-5 text-danger-strong"
+        >
+          {errors.otpCode?.message ?? ''}
+        </p>
       </div>
 
       <div className="flex flex-col gap-2.5">

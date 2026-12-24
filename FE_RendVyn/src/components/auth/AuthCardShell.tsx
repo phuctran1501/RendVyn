@@ -2,14 +2,6 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { AUTH_MOTION } from '@/constants/auth';
 import { useMotionPreset } from '@/hooks/useMotionPreset';
 import { cn } from '@/lib/utils';
@@ -34,14 +26,13 @@ export function AuthCardShell({
   const fadePreset = useMotionPreset('fade');
 
   return (
-    <section className="flex flex-1 items-center justify-center bg-page px-4 py-10 md:py-16">
+    <section className="flex flex-1 items-start justify-center bg-page px-4 py-8 sm:items-center md:py-12">
       <motion.div
-        layout={!prefersReducedMotion}
         variants={
           prefersReducedMotion
             ? fadePreset
             : {
-                hidden: { opacity: 0, y: 12 },
+                hidden: { opacity: 0, y: 10 },
                 visible: {
                   opacity: 1,
                   y: 0,
@@ -54,30 +45,25 @@ export function AuthCardShell({
         }
         initial="hidden"
         animate="visible"
-        transition={{
-          layout: {
-            duration: AUTH_MOTION.DURATION_ENTER,
-            ease: AUTH_MOTION.EASE_OUT_EXPO,
-          },
-        }}
-        className={cn('w-full', maxWidthClassName)}
+        className={cn(
+          'w-full min-w-0 rounded-card border border-line bg-white p-6 shadow-card md:p-7',
+          maxWidthClassName,
+        )}
       >
-        <Card className="shadow-card gap-6 p-6 md:p-8">
-          <CardHeader className="gap-2 text-center">
-            <CardTitle className="text-headline tracking-[-0.02em] text-ink-strong">
-              {title}
-            </CardTitle>
-            <CardDescription className="text-body text-muted">
-              {description}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>{children}</CardContent>
-          {footer ? (
-            <CardFooter className="justify-center border-t border-line pt-5 text-label text-muted">
-              {footer}
-            </CardFooter>
-          ) : null}
-        </Card>
+        <div className="mb-6 flex flex-col gap-1.5 text-center">
+          <h1 className="text-headline leading-tight tracking-[-0.02em] text-ink-strong">
+            {title}
+          </h1>
+          <p className="text-label leading-relaxed text-muted">{description}</p>
+        </div>
+
+        <div className="min-w-0">{children}</div>
+
+        {footer ? (
+          <div className="mt-6 border-t border-line pt-4 text-center text-label text-muted">
+            {footer}
+          </div>
+        ) : null}
       </motion.div>
     </section>
   );
