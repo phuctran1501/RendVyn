@@ -4,6 +4,10 @@ import { UploadPrivateFileHandler } from './application/commands/upload-private-
 import { UploadPublicImageHandler } from './application/commands/upload-public-image.command';
 import { GetPrivateFileAccessHandler } from './application/queries/get-private-file-access.query';
 import {
+  IPublicObjectStorage,
+  UploadPublicObjectInput,
+} from './domain/public-object-storage.interface';
+import {
   DEFAULT_STORAGE_DRIVER,
   PRIVATE_FILE_REPOSITORY,
   PRIVATE_FILE_STORAGE,
@@ -69,8 +73,14 @@ const QUERY_HANDLERS = [GetPrivateFileAccessHandler];
         configService: ConfigService,
         localAdapter: LocalStorageAdapter,
         s3Adapter: S3PrivateFileStorage | null,
-      ) =>
-        isLocalDriver(configService) || !s3Adapter ? localAdapter : s3Adapter,
+      ): IPublicObjectStorage =>
+        isLocalDriver(configService) || !s3Adapter
+          ? localAdapter
+          : {
+              upload: (input: UploadPublicObjectInput) =>
+                s3Adapter.upload(input),
+              delete: (key: string) => s3Adapter.deletePublicObject(key),
+            },
     },
     {
       provide: PRIVATE_FILE_REPOSITORY,

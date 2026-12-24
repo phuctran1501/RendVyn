@@ -226,6 +226,17 @@ describe('Storage Module (e2e with STORAGE_DRIVER=local + postgres_test)', () =>
       expect(body.data.publicId).toMatch(/^rendvyn\/products\//);
       expect(body.data.mimeType).toBe('image/png');
       expect(body.data.sizeBytes).toBe(VALID_PNG.length);
+
+      const staticRes = await request(app.getHttpServer() as App)
+        .get(body.data.url)
+        .buffer(true)
+        .parse((res, callback) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk: Buffer) => chunks.push(chunk));
+          res.on('end', () => callback(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+      expect((staticRes.body as Buffer).equals(VALID_PNG)).toBe(true);
     });
 
     it('trả 400 khi giả đuôi .jpg nhưng nội dung là SVG hoặc PDF', async () => {
@@ -414,6 +425,13 @@ describe('Storage Module (e2e with STORAGE_DRIVER=local + postgres_test)', () =>
         .get(`/api/storage/private-files/${uploadedPdfId}`)
         .set('Authorization', `Bearer ${adminToken}`)
         .expect(200);
+
+      const dbRecord = await prisma.privateFile.findUnique({
+        where: { id: uploadedPdfId },
+      });
+      await request(app.getHttpServer() as App)
+        .get(`/local-storage/private-files/${dbRecord?.storageKey}`)
+        .expect(404);
     });
   });
 });

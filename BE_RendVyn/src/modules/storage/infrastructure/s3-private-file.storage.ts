@@ -28,6 +28,21 @@ import {
 } from '../domain/storage.errors';
 import { getExtensionForMimeType } from './file-signature.helper';
 
+function isS3NotFoundError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+  const err = error as {
+    name?: string;
+    $metadata?: { httpStatusCode?: number };
+  };
+  return (
+    err.name === 'NoSuchKey' ||
+    err.name === 'NotFound' ||
+    err.$metadata?.httpStatusCode === 404
+  );
+}
+
 /**
  * Adapter lưu trữ chuẩn S3-compatible (mặc định Supabase Storage theo ADR-0015,
  * tương thích Backblaze B2 / Cloudflare R2 / MinIO khi đổi biến môi trường S3_*):
@@ -177,6 +192,9 @@ export class S3PrivateFileStorage
       if (error instanceof PrivateFileNotFoundError) {
         throw error;
       }
+      if (isS3NotFoundError(error)) {
+        throw new PrivateFileNotFoundError();
+      }
       this.logger.error(
         `S3 getStream failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
       );
@@ -200,8 +218,28 @@ export class S3PrivateFileStorage
     }
   }
 
+  async deletePublicObject(key: string): Promise<void> {
+    const sanitizedKey = key.replaceAll('\\', '/').replace(/^\/+/, '');
+    try {
+      await this.s3Client.send(
+        new DeleteObjectCommand({
+          Bucket: this.publicBucket,
+          Key: sanitizedKey,
+        }),
+      );
+    } catch (error) {
+      this.logger.error(
+        `S3 public object delete failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+      throw new StorageProviderError();
+    }
+  }
+
   async deleteByPrefix(prefix: string): Promise<number> {
-    const normalizedPrefix = prefix.replace(/^\/+/, '');
+    const cleanedPrefix = prefix
+      .replaceAll('\\', '/')
+      .replace(/^\/+|\/+$/g, '');
+    const normalizedPrefix = cleanedPrefix ? `${cleanedPrefix}/` : '';
     let continuationToken: string | undefined;
     let deletedCount = 0;
 
@@ -220,7 +258,7 @@ export class S3PrivateFileStorage
           .filter((key): key is string => Boolean(key));
 
         if (keys.length > 0) {
-          await this.s3Client.send(
+          const deleteResult = await this.s3Client.send(
             new DeleteObjectsCommand({
               Bucket: this.privateBucket,
               Delete: {
@@ -229,7 +267,17 @@ export class S3PrivateFileStorage
               },
             }),
           );
-          deletedCount += keys.length;
+          const failedErrors = deleteResult.Errors ?? [];
+          deletedCount += keys.length - failedErrors.length;
+          if (failedErrors.length > 0) {
+            const failedKeys = failedErrors
+              .map((entry) => entry.Key ?? '<unknown>')
+              .join(', ');
+            this.logger.error(
+              `S3 deleteByPrefix partial failure for keys: ${failedKeys}`,
+            );
+            throw new StorageProviderError();
+          }
         }
 
         continuationToken = listed.IsTruncated
@@ -239,6 +287,9 @@ export class S3PrivateFileStorage
 
       return deletedCount;
     } catch (error) {
+      if (error instanceof StorageProviderError) {
+        throw error;
+      }
       this.logger.error(
         `S3 deleteByPrefix failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
       );

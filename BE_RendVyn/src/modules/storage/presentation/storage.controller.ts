@@ -23,7 +23,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { memoryStorage } from 'multer';
 import { CurrentUser } from '../../../shared/presentation/decorators/current-user.decorator';
 import { ResponseMessage } from '../../../shared/presentation/decorators/response-message.decorator';
 import { JwtAuthGuard } from '../../../shared/presentation/guards/jwt-auth.guard';
@@ -76,7 +75,6 @@ export class StorageController {
   })
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: memoryStorage(),
       limits: { fileSize: MAX_STORAGE_FILE_SIZE_BYTES },
     }),
   )
@@ -123,7 +121,6 @@ export class StorageController {
   })
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: memoryStorage(),
       limits: { fileSize: MAX_STORAGE_FILE_SIZE_BYTES },
     }),
   )
@@ -180,6 +177,8 @@ export class StorageController {
 
     result.stream.on('error', () => {
       if (!res.headersSent) {
+        res.removeHeader('Content-Length');
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
         res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
           success: false,
           message: 'Không thể đọc tệp riêng tư',
@@ -187,6 +186,12 @@ export class StorageController {
         });
       } else {
         res.end();
+      }
+    });
+
+    res.on('close', () => {
+      if (!result.stream.destroyed) {
+        result.stream.destroy();
       }
     });
 

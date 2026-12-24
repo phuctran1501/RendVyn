@@ -141,7 +141,8 @@ export class LocalStorageAdapter
       };
     }
 
-    const relativeKey = `public-objects/${input.key.replace(/^\/+/, '')}`;
+    const sanitizedKey = input.key.replaceAll('\\', '/').replace(/^\/+/, '');
+    const relativeKey = `public-objects/${sanitizedKey}`;
     const filePath = this.resolveSafePath(relativeKey);
 
     await mkdir(path.dirname(filePath), { recursive: true });
@@ -149,7 +150,7 @@ export class LocalStorageAdapter
 
     return {
       url: `/local-storage/${relativeKey}`,
-      key: input.key,
+      key: sanitizedKey,
       sizeBytes: input.buffer.length,
     };
   }
@@ -204,9 +205,12 @@ export class LocalStorageAdapter
       return;
     }
 
+    const sanitizedKey = keyOrPublicId
+      .replaceAll('\\', '/')
+      .replace(/^\/+/, '');
     const candidates = [
-      `private-files/${keyOrPublicId}`,
-      `public-objects/${keyOrPublicId}`,
+      `private-files/${sanitizedKey}`,
+      `public-objects/${sanitizedKey}`,
     ];
     for (const candidate of candidates) {
       const filePath = this.resolveSafePath(candidate);

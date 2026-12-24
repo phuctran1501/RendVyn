@@ -98,6 +98,19 @@ describe('LocalStorageAdapter', () => {
     expect(await adapter.deleteByPrefix('scan-images/room-1')).toBe(0);
   });
 
+  it('chuẩn hóa key public-object khi có dấu / ở đầu và xóa được bằng key trả về', async () => {
+    const glbBuffer = Buffer.from('glTF sample bytes', 'ascii');
+    const uploaded = await adapter.upload({
+      buffer: glbBuffer,
+      contentType: 'model/gltf-binary',
+      key: '/models/chair.glb',
+    });
+
+    expect(uploaded.key).toBe('models/chair.glb');
+    expect(uploaded.url).toBe('/local-storage/public-objects/models/chair.glb');
+    await expect(adapter.delete(uploaded.key)).resolves.toBeUndefined();
+  });
+
   it('chặn đứng tấn công path traversal', async () => {
     await expect(adapter.getStream('../../etc/passwd')).rejects.toThrow(
       StorageValidationError,

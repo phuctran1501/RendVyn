@@ -1,8 +1,15 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import type { Express } from 'express';
 import helmet from 'helmet';
+import * as path from 'node:path';
+import {
+  DEFAULT_LOCAL_STORAGE_DIR,
+  DEFAULT_STORAGE_DRIVER,
+  STORAGE_ENV_KEYS,
+} from './modules/storage/domain/storage.constants';
 import { validationExceptionFactory } from './shared/presentation/pipes/validation-exception.factory';
 
 /**
@@ -56,6 +63,30 @@ export function configureApp(app: INestApplication): void {
     origin: corsOrigins,
     credentials: true,
   });
+
+  // Chỉ mở static cho 2 thư mục công khai khi STORAGE_DRIVER=local; tuyệt đối không lộ private-files/
+  const storageDriver = (
+    configService.get<string>(STORAGE_ENV_KEYS.DRIVER) ?? DEFAULT_STORAGE_DRIVER
+  )
+    .trim()
+    .toLowerCase();
+  if (storageDriver === 'local') {
+    const expressApp = app as NestExpressApplication;
+    if (typeof expressApp.useStaticAssets === 'function') {
+      const localDir =
+        configService.get<string>(STORAGE_ENV_KEYS.LOCAL_STORAGE_DIR) ??
+        DEFAULT_LOCAL_STORAGE_DIR;
+      const baseStorageDir = path.resolve(process.cwd(), localDir);
+
+      expressApp.useStaticAssets(path.join(baseStorageDir, 'public-images'), {
+        prefix: '/local-storage/public-images/',
+      });
+      expressApp.useStaticAssets(path.join(baseStorageDir, 'public-objects'), {
+        prefix: '/local-storage/public-objects/',
+      });
+    }
+  }
+
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
     new ValidationPipe({
