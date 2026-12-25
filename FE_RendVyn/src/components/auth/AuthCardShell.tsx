@@ -30,23 +30,25 @@ export function AuthCardShell({
         initial="hidden"
         animate="visible"
         className={cn(
-          'w-full min-w-0 rounded-card border border-line bg-white p-6 shadow-card md:p-7',
+          'w-full min-w-0 rounded-card border border-line bg-white p-6 shadow-card md:p-8',
           maxWidthClassName,
         )}
       >
-        <div className="mb-6 flex flex-col gap-1.5 text-center">
-          <h1 className="text-headline leading-tight tracking-[-0.02em] text-ink-strong">
+        <header className="mb-6 flex flex-col gap-1.5 text-left">
+          <h1 className="text-headline leading-[1.25] tracking-[-0.025em] text-balance text-ink-strong">
             {title}
           </h1>
-          <p className="text-label leading-relaxed text-muted">{description}</p>
-        </div>
+          <p className="text-body leading-relaxed text-pretty text-muted">
+            {description}
+          </p>
+        </header>
 
         <div className="min-w-0">{children}</div>
 
         {footer ? (
-          <div className="mt-6 border-t border-line pt-4 text-center text-label text-muted">
+          <footer className="mt-6 border-t border-line pt-4 text-center text-label font-normal text-muted">
             {footer}
-          </div>
+          </footer>
         ) : null}
       </motion.div>
     </section>

@@ -18,7 +18,7 @@ export default function ForbiddenPage() {
       description={AUTH_MESSAGES.FORBIDDEN_DESCRIPTION}
       actions={
         <>
-          <Button asChild className="w-full sm:w-auto">
+          <Button asChild className="w-full whitespace-nowrap sm:w-auto">
             <Link href={ROUTES.HOME}>
               <Home aria-hidden strokeWidth={1.5} />
               Về trang chủ

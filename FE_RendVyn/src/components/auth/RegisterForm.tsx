@@ -187,7 +187,7 @@ export function RegisterForm() {
               ease: AUTH_MOTION.EASE_OUT_EXPO,
             }}
             onSubmit={handleSubmit(onSubmitRegister)}
-            className="flex min-w-0 flex-col gap-3.5"
+            className="flex min-w-0 flex-col gap-1"
             noValidate
           >
             <AnimatePresence initial={false}>
@@ -209,51 +209,31 @@ export function RegisterForm() {
                     duration: AUTH_MOTION.DURATION_ENTER,
                     ease: AUTH_MOTION.EASE_OUT_EXPO,
                   }}
-                  className="rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-label text-danger-strong"
+                  className="mb-3 rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-label font-normal text-danger-strong"
                 >
                   {serverError}
                 </motion.div>
               ) : null}
             </AnimatePresence>
 
-            <div className="grid grid-cols-1 gap-x-3.5 gap-y-1 sm:grid-cols-2">
-              <div className="flex min-w-0 flex-col gap-1">
-                <Label htmlFor="reg-fullName">Họ và tên</Label>
-                <Input
-                  id="reg-fullName"
-                  autoComplete="name"
-                  placeholder="Nguyễn Văn An"
-                  aria-invalid={Boolean(errors.fullName)}
-                  {...register('fullName')}
-                />
-                <p
-                  aria-live="polite"
-                  className="min-h-5 text-label leading-5 text-danger-strong"
-                >
-                  {errors.fullName?.message ?? ''}
-                </p>
-              </div>
-
-              <div className="flex min-w-0 flex-col gap-1">
-                <Label htmlFor="reg-phone">Số điện thoại</Label>
-                <Input
-                  id="reg-phone"
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="0901234567"
-                  aria-invalid={Boolean(errors.phone)}
-                  {...register('phone')}
-                />
-                <p
-                  aria-live="polite"
-                  className="min-h-5 text-label leading-5 text-danger-strong"
-                >
-                  {errors.phone?.message ?? ''}
-                </p>
-              </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="reg-fullName">Họ và tên</Label>
+              <Input
+                id="reg-fullName"
+                autoComplete="name"
+                placeholder="Nguyễn Văn An"
+                aria-invalid={Boolean(errors.fullName)}
+                {...register('fullName')}
+              />
+              <p
+                aria-live="polite"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
+              >
+                {errors.fullName?.message ?? ''}
+              </p>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="reg-email">Email</Label>
               <Input
                 id="reg-email"
@@ -265,13 +245,34 @@ export function RegisterForm() {
               />
               <p
                 aria-live="polite"
-                className="min-h-5 text-label leading-5 text-danger-strong"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
               >
                 {errors.email?.message ?? ''}
               </p>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <Label htmlFor="reg-phone">
+                Số điện thoại{' '}
+                <span className="font-normal text-muted">(tùy chọn)</span>
+              </Label>
+              <Input
+                id="reg-phone"
+                type="tel"
+                autoComplete="tel"
+                placeholder="0901234567"
+                aria-invalid={Boolean(errors.phone)}
+                {...register('phone')}
+              />
+              <p
+                aria-live="polite"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
+              >
+                {errors.phone?.message ?? ''}
+              </p>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="reg-password">Mật khẩu</Label>
               <PasswordInput
                 id="reg-password"
@@ -282,13 +283,13 @@ export function RegisterForm() {
               />
               <p
                 aria-live="polite"
-                className="min-h-5 text-label leading-5 text-danger-strong"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
               >
                 {errors.password?.message ?? ''}
               </p>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="reg-confirmPassword">Xác nhận mật khẩu</Label>
               <PasswordInput
                 id="reg-confirmPassword"
@@ -299,7 +300,7 @@ export function RegisterForm() {
               />
               <p
                 aria-live="polite"
-                className="min-h-5 text-label leading-5 text-danger-strong"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
               >
                 {errors.confirmPassword?.message ?? ''}
               </p>

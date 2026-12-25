@@ -41,7 +41,7 @@ export function BackButton({
       variant="secondary"
       onClick={handleBack}
       className={cn(
-        'w-full active:scale-[0.98] motion-reduce:active:scale-100 sm:w-auto',
+        'w-full whitespace-nowrap active:scale-[0.98] motion-reduce:active:scale-100 sm:w-auto',
         className,
       )}
     >

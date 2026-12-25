@@ -94,7 +94,7 @@ export function OtpVerificationForm({
       className="flex flex-col gap-5"
       noValidate
     >
-      <p className="text-center text-label text-muted">
+      <p className="text-left text-label font-normal leading-relaxed text-pretty text-muted">
         Mã {AUTH_LIMITS.OTP_LENGTH} chữ số đã gửi tới{' '}
         <span className="font-semibold text-ink-strong">{email}</span> (hiệu lực{' '}
         {AUTH_TIMING.OTP_EXPIRES_MINUTES} phút).
@@ -147,7 +147,7 @@ export function OtpVerificationForm({
         />
         <p
           aria-live="polite"
-          className="min-h-5 text-label leading-5 text-danger-strong"
+          className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
         >
           {errors.otpCode?.message ?? ''}
         </p>

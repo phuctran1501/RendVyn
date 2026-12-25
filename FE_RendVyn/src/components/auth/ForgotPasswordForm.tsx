@@ -165,7 +165,7 @@ export function ForgotPasswordForm() {
               ease: AUTH_MOTION.EASE_OUT_EXPO,
             }}
             onSubmit={resetForm.handleSubmit(onSubmitReset)}
-            className="flex min-w-0 flex-col gap-3.5"
+            className="flex min-w-0 flex-col gap-1"
             noValidate
           >
             <AnimatePresence initial={false}>
@@ -187,14 +187,14 @@ export function ForgotPasswordForm() {
                     duration: AUTH_MOTION.DURATION_ENTER,
                     ease: AUTH_MOTION.EASE_OUT_EXPO,
                   }}
-                  className="rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-label text-danger-strong"
+                  className="mb-3 rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-label font-normal text-danger-strong"
                 >
                   {serverError}
                 </motion.div>
               ) : null}
             </AnimatePresence>
 
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="reset-otpCode">Mã OTP</Label>
               <Input
                 id="reset-otpCode"
@@ -217,13 +217,13 @@ export function ForgotPasswordForm() {
               />
               <p
                 aria-live="polite"
-                className="min-h-5 text-label leading-5 text-danger-strong"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
               >
                 {resetForm.formState.errors.otpCode?.message ?? ''}
               </p>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="reset-newPassword">Mật khẩu mới</Label>
               <PasswordInput
                 id="reset-newPassword"
@@ -234,13 +234,13 @@ export function ForgotPasswordForm() {
               />
               <p
                 aria-live="polite"
-                className="min-h-5 text-label leading-5 text-danger-strong"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
               >
                 {resetForm.formState.errors.newPassword?.message ?? ''}
               </p>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="reset-confirmPassword">
                 Xác nhận mật khẩu mới
               </Label>
@@ -255,7 +255,7 @@ export function ForgotPasswordForm() {
               />
               <p
                 aria-live="polite"
-                className="min-h-5 text-label leading-5 text-danger-strong"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
               >
                 {resetForm.formState.errors.confirmPassword?.message ?? ''}
               </p>
@@ -304,7 +304,7 @@ export function ForgotPasswordForm() {
               ease: AUTH_MOTION.EASE_OUT_EXPO,
             }}
             onSubmit={emailForm.handleSubmit(onSubmitEmail)}
-            className="flex min-w-0 flex-col gap-4"
+            className="flex min-w-0 flex-col gap-1"
             noValidate
           >
             <AnimatePresence initial={false}>
@@ -326,14 +326,14 @@ export function ForgotPasswordForm() {
                     duration: AUTH_MOTION.DURATION_ENTER,
                     ease: AUTH_MOTION.EASE_OUT_EXPO,
                   }}
-                  className="rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-label text-danger-strong"
+                  className="mb-3 rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-label font-normal text-danger-strong"
                 >
                   {serverError}
                 </motion.div>
               ) : null}
             </AnimatePresence>
 
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="forgot-email">Email</Label>
               <Input
                 id="forgot-email"
@@ -345,7 +345,7 @@ export function ForgotPasswordForm() {
               />
               <p
                 aria-live="polite"
-                className="min-h-5 text-label leading-5 text-danger-strong"
+                className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
               >
                 {emailForm.formState.errors.email?.message ?? ''}
               </p>

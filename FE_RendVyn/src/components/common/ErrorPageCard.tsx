@@ -39,23 +39,27 @@ export function ErrorPageCard({
         animate="visible"
         className="w-full max-w-[480px]"
       >
-        <Card className="shadow-card p-6 text-center md:p-8">
-          <CardContent className="flex flex-col items-center gap-5 py-2">
-            <div className="flex items-center gap-3 text-primary">
-              <Icon aria-hidden strokeWidth={1.5} className="size-8" />
-              <span className="text-display leading-none tracking-[-0.03em] tabular-nums">
+        <Card className="shadow-card p-6 text-center md:p-10">
+          <CardContent className="flex flex-col items-center gap-6 py-1">
+            <div className="flex flex-col items-center gap-3">
+              <span className="flex size-12 items-center justify-center rounded-card border border-line bg-surface text-primary">
+                <Icon aria-hidden strokeWidth={1.5} className="size-6" />
+              </span>
+              <span className="text-display leading-none tracking-[-0.03em] text-primary tabular-nums">
                 {code}
               </span>
             </div>
 
             <div className="flex max-w-sm flex-col gap-2">
-              <h1 className="text-headline tracking-[-0.02em] text-ink-strong">
+              <h1 className="text-headline leading-[1.25] tracking-[-0.025em] text-balance text-ink-strong">
                 {title}
               </h1>
-              <p className="text-body text-muted">{description}</p>
+              <p className="text-body leading-relaxed text-pretty text-muted">
+                {description}
+              </p>
             </div>
 
-            <div className="mt-2 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+            <div className="mt-1 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
               {actions}
             </div>
           </CardContent>

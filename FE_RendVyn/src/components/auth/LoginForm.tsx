@@ -94,7 +94,7 @@ export function LoginForm() {
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex min-w-0 flex-col gap-4"
+        className="flex min-w-0 flex-col gap-1"
         noValidate
       >
         <AnimatePresence initial={false}>
@@ -116,7 +116,7 @@ export function LoginForm() {
                 duration: AUTH_MOTION.DURATION_ENTER,
                 ease: AUTH_MOTION.EASE_OUT_EXPO,
               }}
-              className="flex flex-col gap-2 rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-label text-danger-strong"
+              className="mb-3 flex flex-col gap-2 rounded-control border border-danger/30 bg-danger/10 px-4 py-3 text-label font-normal text-danger-strong"
             >
               <span>{serverError}</span>
               {unverifiedEmail ? (
@@ -132,7 +132,7 @@ export function LoginForm() {
           ) : null}
         </AnimatePresence>
 
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <Label htmlFor="login-email">Email</Label>
           <Input
             id="login-email"
@@ -144,13 +144,13 @@ export function LoginForm() {
           />
           <p
             aria-live="polite"
-            className="min-h-5 text-label leading-5 text-danger-strong"
+            className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
           >
             {errors.email?.message ?? ''}
           </p>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="login-password">Mật khẩu</Label>
             <Link
@@ -169,7 +169,7 @@ export function LoginForm() {
           />
           <p
             aria-live="polite"
-            className="min-h-5 text-label leading-5 text-danger-strong"
+            className="min-h-5 text-[0.8125rem] leading-5 font-normal text-danger-strong"
           >
             {errors.password?.message ?? ''}
           </p>
