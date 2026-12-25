@@ -1,8 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
-import { AUTH_MOTION } from '@/constants/auth';
 import { useMotionPreset } from '@/hooks/useMotionPreset';
 import { cn } from '@/lib/utils';
 
@@ -22,27 +21,12 @@ export function AuthCardShell({
   footer,
   maxWidthClassName = 'max-w-[420px]',
 }: AuthCardShellProps) {
-  const prefersReducedMotion = useReducedMotion();
   const fadePreset = useMotionPreset('fade');
 
   return (
     <section className="flex flex-1 items-start justify-center bg-page px-4 py-8 sm:items-center md:py-12">
       <motion.div
-        variants={
-          prefersReducedMotion
-            ? fadePreset
-            : {
-                hidden: { opacity: 0, y: 10 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: {
-                    duration: AUTH_MOTION.DURATION_ENTER,
-                    ease: AUTH_MOTION.EASE_OUT_EXPO,
-                  },
-                },
-              }
-        }
+        variants={fadePreset}
         initial="hidden"
         animate="visible"
         className={cn(

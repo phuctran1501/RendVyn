@@ -1,10 +1,9 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { type LucideIcon, SearchX, ShieldAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { AUTH_MOTION } from '@/constants/auth';
 import { useMotionPreset } from '@/hooks/useMotionPreset';
 
 export type ErrorPageIcon = 'shield-alert' | 'search-x';
@@ -30,27 +29,12 @@ export function ErrorPageCard({
   actions,
 }: ErrorPageCardProps) {
   const Icon = ERROR_PAGE_ICONS[icon];
-  const prefersReducedMotion = useReducedMotion();
   const fadePreset = useMotionPreset('fade');
 
   return (
     <section className="flex flex-1 items-center justify-center bg-page px-4 py-10 md:py-16">
       <motion.div
-        variants={
-          prefersReducedMotion
-            ? fadePreset
-            : {
-                hidden: { opacity: 0, y: 12 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: {
-                    duration: AUTH_MOTION.DURATION_ENTER,
-                    ease: AUTH_MOTION.EASE_OUT_EXPO,
-                  },
-                },
-              }
-        }
+        variants={fadePreset}
         initial="hidden"
         animate="visible"
         className="w-full max-w-[480px]"
