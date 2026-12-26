@@ -1,5 +1,6 @@
 ---
-status: accepted
+status: superseded
+superseded_by: 0015
 date: 2026-12-19
 deciders: Nhóm RENDVYN (Owner duyệt)
 supersedes:

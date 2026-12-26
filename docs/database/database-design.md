@@ -1,6 +1,6 @@
 ---
 status: approved
-updated: 2026-12-17
+updated: 2026-12-24
 ---
 
 # Thiết kế cơ sở dữ liệu
@@ -571,7 +571,7 @@ erDiagram
 | `id` | `UUID` | PK | Định danh file riêng tư |
 | `ownerId` | `UUID` | FK → `User.id`, Index | Người tải lên |
 | `resourceType` | `String` | Not Null | Loại tài nguyên (`SHOP_VERIFICATION`, `RETURN_EVIDENCE`, `DISPUTE_EVIDENCE`, `COD_REFUND_PROOF`) |
-| `resourceId` | `UUID` | Index, Not Null | ID đối tượng nghiệp vụ gắn liền để kiểm tra quyền truy cập |
+| `resourceId` | `UUID?` | Index, Nullable | ID đối tượng nghiệp vụ gắn liền để kiểm tra quyền truy cập (có thể trống khi tải tệp trước lúc tạo bản ghi chính) |
 | `storageKey` | `String` | Unique, Not Null | Đường dẫn/key lưu trong kho riêng tư |
 | `mimeType` | `String` | Not Null | Định dạng file (`image/jpeg`, `image/png`, `image/webp`, `application/pdf`) |
 | `sizeBytes` | `Int` | Not Null | Dung lượng file (`<= 5 MB`) |
