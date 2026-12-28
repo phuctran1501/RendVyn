@@ -23,27 +23,25 @@ version: 1.0.0
 | Update/change request | 🛑 Confirm scope |
 | Vague requirements | 🛑 Ask purpose, users, constraints |
 
-### 🧠 Memory Check (2026.5.13 — Before Questioning)
+### 🧠 Project Context Check (Before Questioning)
 
-> Before asking questions, check if past context exists:
+> Before asking questions, check existing approved project docs so you don't re-ask decided points:
 
 ```
-0. CHECK MEMORY — Does .agents/memory/MEMORY.md exist?
-   → YES: Read index. Apply relevant past decisions silently.
-          Skip questions already answered in memory.
-   → NO: Proceed with standard Socratic Gate.
+0. CHECK DOCS — Read relevant files: PRODUCT.md, STACK.md, docs/api-spec/, docs/task/.
+   → Apply relevant past decisions silently.
+   → Skip questions already answered in approved docs.
 ```
 
 ### 🚫 MANDATORY: 3 Questions Before Implementation
 
 1. **STOP** - Do NOT start coding
-2. **CHECK** - Read `.agents/memory/` for past context on this topic
-3. **ASK** - Minimum 3 questions (skip any already answered via memory):
+2. **CHECK** - Read relevant approved project docs for context on this topic
+3. **ASK** - Minimum 3 questions (skip any already answered in docs):
    - 🎯 Purpose: What problem are you solving?
    - 👥 Users: Who will use this?
    - 📦 Scope: Must-have vs nice-to-have?
 4. **WAIT** - Get response before proceeding
-5. **SAVE** - After brainstorming, save key decisions: `/remember [decision]`
 
 ---
 

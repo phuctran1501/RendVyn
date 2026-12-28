@@ -66,8 +66,10 @@ Mỗi module trong `BE_RendVyn/src/modules/<module>/` tổ chức thành 4 lớp
 - `BE_RendVyn/src/shared/presentation/middleware/request-id.middleware.ts`: Đọc/tạo `X-Request-Id` trên mọi HTTP request.
 - `BE_RendVyn/src/app.setup.ts`: Hàm `configureApp(app)` gắn `helmet`, `cookie-parser`, `trust proxy`, `enableCors`, prefix `/api` và global `ValidationPipe` (dùng chung cho `main.ts` và E2E test).
 - `BE_RendVyn/src/modules/health/presentation/health.controller.ts`: Endpoint `GET /api/health` kiểm tra dịch vụ.
-- `BE_RendVyn/src/shared/domain/`: Enum dùng chung `Role`, `UserStatus`, `OtpPurpose` (khớp `docs/business/enum.md`).
+- `BE_RendVyn/src/shared/domain/`: Enum dùng chung `Role`, `UserStatus`, `OtpPurpose`, `ProductStatus` (khớp `docs/business/enum.md`).
+- `BE_RendVyn/src/shared/presentation/pipes/uuid-param.pipe.ts`: `UuidParamPipe` / `uuidParamPipe` kiểm tra UUID param URL (sai trả `400 INVALID_ID`, chuẩn hóa chữ thường).
 - `BE_RendVyn/src/shared/presentation/decorators/`: `@Roles(...roles)` và `@CurrentUser(field?)`.
 - `BE_RendVyn/src/shared/presentation/guards/`: `JwtAuthGuard` (xác thực Bearer JWT + kiểm tra `UserStatus === ACTIVE`, trả `403 ACCOUNT_LOCKED`) và `RolesGuard` (kiểm tra vai trò theo `@Roles()`).
 - `BE_RendVyn/src/modules/mail/`: `MailModule` (`@Module` export `MAIL_SENDER`), `IMailSender`, `SmtpMailSender` (Mailpit local qua `nodemailer`), template tập trung tại `domain/mail.templates.ts` và hằng số tại `domain/mail.constants.ts`.
 - `BE_RendVyn/src/modules/auth/`: `AuthModule` (`@Global()`, export `AUTH_REPOSITORY`, `TOKEN_SERVICE`, `JwtAuthGuard`, `RolesGuard`), 8 endpoint `/api/auth/*`, cookie HttpOnly `rendvyn_refresh_token` (`refresh-cookie.helper.ts`), `UserLoggedOutEvent`.
+- `BE_RendVyn/src/modules/users/`: `UsersModule`, 11 endpoint `/api/users/me*` và `/api/admin/users*` (hồ sơ, địa chỉ 2 cấp, wishlist join đầy đủ không N+1, ADMIN khóa/mở tài khoản thu hồi `RefreshToken` và phát `UserStatusChangedEvent` để `T-29` ngắt Socket.IO room `user:<id>`).

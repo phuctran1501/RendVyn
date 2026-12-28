@@ -26,9 +26,15 @@ Quy ước chung cho mọi AI agent làm việc trong repo này. Nền tảng ch
 | `adr`            | Ghi một quyết định kỹ thuật hoặc thay thế ADR đã chốt             |
 | `new-module`     | Thêm module: đặc tả API, duyệt, rồi mới code các tầng             |
 | `design-system`  | Chốt bản sắc, màu, font, hình khối, chuyển động; kiểm tra tương phản |
-| `page-spec`      | Viết spec trang, duyệt, dựng trang, kiểm tra bằng trình duyệt      |
-| `done-check`     | Rà thay đổi theo Definition of Done trước khi báo xong hoặc tạo PR |
-| `playwright-cli` | Mở trình duyệt thật để kiểm tra trang, luồng, chụp snapshot       |
+| `page-spec`           | Viết spec trang, duyệt, dựng trang, kiểm tra bằng trình duyệt      |
+| `done-check`          | Rà thay đổi theo Definition of Done trước khi báo xong hoặc tạo PR |
+| `playwright-cli`      | Mở trình duyệt thật để kiểm tra trang, luồng, chụp snapshot        |
+| `brainstorming`       | Hỏi Socratic làm rõ yêu cầu & trade-off trước khi lập kế hoạch/code |
+| `plan-writing`        | Chia kế hoạch triển khai theo phase vào `temp/plans/`              |
+| `api-contract-sync`   | Đồng bộ contract 6 lớp giữa BE (`NestJS`) và FE (`Next.js`)        |
+| `git-commit`          | Commit an toàn theo Conventional Commits, không tự push            |
+| `auto-merge-resolver` | Merge/rebase/gỡ conflict kèm kiểm tra build và rollback an toàn    |
+| `skill-creating`      | Đóng gói quy trình lặp lại thành file `SKILL.md` tái sử dụng       |
 
 `playwright-cli` là skill bên thứ ba: không sửa file của nó, muốn cập nhật thì chạy `playwright-cli install --skills agents` rồi đồng bộ lại.
 
