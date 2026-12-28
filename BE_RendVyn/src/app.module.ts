@@ -7,6 +7,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { HealthModule } from './modules/health/health.module';
 import { StorageModule } from './modules/storage/storage.module';
+import { UsersModule } from './modules/users/users.module';
 import { GlobalExceptionFilter } from './shared/presentation/filters/global-exception.filter';
 import { ResponseInterceptor } from './shared/presentation/interceptors/response.interceptor';
 import { RequestIdMiddleware } from './shared/presentation/middleware/request-id.middleware';
@@ -31,6 +32,7 @@ import { PrismaModule } from './shared/infrastructure/prisma/prisma.module';
     AuthModule,
     CatalogModule,
     StorageModule,
+    UsersModule,
     HealthModule,
   ],
   providers: [
