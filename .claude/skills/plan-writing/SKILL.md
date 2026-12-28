@@ -92,20 +92,17 @@ This skill provides a framework for breaking down work into clear, actionable ta
 
 ---
 
-### Principle 4: Scripts Are Project-Specific
+### Principle 4: Verification Commands Are Project-Specific
 
-> 🔴 **DO NOT copy-paste script commands. Choose based on project type.**
+> 🔴 **Only list commands that actually exist in this repository (`RendVyn`).**
 
-| Project Type   | Relevant Scripts                          |
-| -------------- | ----------------------------------------- |
-| Frontend/React | `ux_audit.py`, `accessibility_checker.py` |
-| Backend/API    | `api_validator.py`, `security_scan.py`    |
-| Mobile         | `mobile_audit.py`                         |
-| Database       | `schema_validator.py`                     |
-| Full-stack     | Mix of above based on what you touched    |
-
-**Wrong:** Adding all scripts to every plan
-**Right:** Only scripts relevant to THIS task
+| Scope Touched | Relevant Verification Commands |
+| --- | --- |
+| Frontend (`FE_RendVyn/`) | `cd FE_RendVyn && pnpm run lint && pnpm run build` + browser check (`320/375/768/1280px`) |
+| Backend (`BE_RendVyn/`) | `cd BE_RendVyn && pnpm run lint && pnpm run build && pnpm test && pnpm run test:e2e` |
+| Database (`prisma/`) | `cd BE_RendVyn && pnpm exec prisma validate` |
+| Design (`DESIGN_SYSTEM.md`) | `node scripts/design/contrast.mjs` |
+| Agent config (`.agents/`) | `node scripts/sync-agents.mjs --check` |
 
 ---
 

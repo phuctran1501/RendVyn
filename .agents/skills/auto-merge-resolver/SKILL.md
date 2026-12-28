@@ -16,7 +16,7 @@ version: 1.1.0
 This skill establishes a safe, disciplined, and automated workflow for Git branch operations:
 1. **Branch Operations**: Merging (`git merge`), Rebasing (`git rebase`), or Cherry-picking (`git cherry-pick`) branches/commits upon explicit user instruction.
 2. **Context-Aware Conflict Resolution**: Detecting conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`), analyzing surrounding code intent, and intelligently reconciling code without breaking existing functionality.
-3. **Mandatory Verification**: Enforcing local builds (`Frontend: pnpm build`, `Backend: dotnet build`) before completing the merge/rebase.
+3. **Mandatory Verification**: Enforcing local checks (`FE_RendVyn`: `pnpm run lint && pnpm run build`, `BE_RendVyn`: `pnpm exec prisma generate && pnpm run lint && pnpm run build && pnpm test`) before completing the merge/rebase.
 4. **Safety & Rollback Guardrails**: Automatically aborting (`git merge --abort`, `git rebase --abort`, or `git cherry-pick --abort`) if conflicts or build failures cannot be resolved, restoring the repository to a pristine state. Never auto-pushing to remotes.
 
 ## When to Use
@@ -132,13 +132,13 @@ This skill establishes a safe, disciplined, and automated workflow for Git branc
 > A conflict resolution is NEVER complete until project builds succeed. Never mark a merge or rebase as done if compilation or typing is broken.
 
 1. **Run verification according to affected scope**:
-   - **Frontend changes**:
+   - **Frontend changes (`FE_RendVyn/`)**:
      ```bash
-     cd Frontend && pnpm exec tsc -b && pnpm exec vite build
+     cd FE_RendVyn && pnpm run lint && pnpm run build
      ```
-   - **Backend changes**:
+   - **Backend changes (`BE_RendVyn/`)**:
      ```bash
-     cd Backend && dotnet build
+     cd BE_RendVyn && pnpm exec prisma generate && pnpm run lint && pnpm run build && pnpm test
      ```
 2. **Handle verification failures**:
    - If build fails due to missing symbols, mismatching types, or duplicate declarations:
